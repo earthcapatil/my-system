@@ -33,6 +33,7 @@
         .btn {
             background: var(--accent); color: #000; border: none; padding: 10px 16px;
             border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+            text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
         }
         .btn-blue { background: var(--blue-btn); color: #fff; }
         .btn-green { background: var(--ok); color: #fff; }
@@ -42,17 +43,25 @@
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .wrap { max-width: 1060px; margin: 20px auto; padding: 0 15px; }
-        .status { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+        .status { margin-top: 10px; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
         .ok-txt { color: var(--ok); }
         .err-txt { color: var(--err); }
 
         /* Disconnected Screen */
         .connect-gate {
             background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 56px 24px; text-align: center; margin-top: 16px;
+            padding: 44px 20px; text-align: center; margin-top: 16px;
         }
-        .connect-gate h1 { font-size: 1.75rem; margin-bottom: 10px; }
-        .connect-gate p { color: var(--muted); margin-bottom: 24px; font-size: 1rem; }
+        .connect-gate h1 { font-size: 1.65rem; margin-bottom: 10px; }
+        .connect-gate p { color: var(--muted); margin-bottom: 22px; font-size: 0.95rem; max-width: 520px; margin-inline: auto; }
+        .wallet-options {
+            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px;
+        }
+        .helper-note {
+            margin-top: 18px; padding: 12px; border-radius: 10px; background: #11151d;
+            border: 1px solid var(--border); font-size: 0.82rem; color: var(--muted);
+            max-width: 540px; margin-inline: auto;
+        }
 
         /* Stats Strip */
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
@@ -98,7 +107,7 @@
             padding: 5px 10px; border-radius: 8px;
         }
         .level-card.locked .level-badge { background: #374151; color: #e5e7eb; }
-        .level-cost { font-size: 0.82rem; font-weight: 700; color: #fde68a; }
+        .level-cost { font-size: 0.85rem; font-weight: 800; color: #fde68a; }
 
         /* Matrix Tree Visual */
         .matrix-tree {
@@ -189,6 +198,7 @@
     <div class="logo">EARTH CAPITAL</div>
     <div class="header-right">
         <button id="connectBtn" class="btn btn-blue" type="button" onclick="connectWallet()">Connect Wallet</button>
+        <button id="disconnectBtn" class="btn btn-dark hidden" type="button" onclick="disconnectWallet()">Disconnect</button>
     </div>
 </header>
 
@@ -198,8 +208,15 @@
     <!-- SHOWN BEFORE WALLET IS CONNECTED -->
     <div id="disconnectedScreen" class="connect-gate">
         <h1>Connect Your Wallet</h1>
-        <p>To continue, please connect your wallet</p>
-        <button class="btn btn-blue" type="button" onclick="connectWallet()">Connect Wallet</button>
+        <p>Apna Web3 wallet (MetaMask, Trust Wallet, Binance) connect karein ya Preview Mode mein dashboard khol kar plans dekhein.</p>
+        <div class="wallet-options">
+            <button class="btn btn-blue" type="button" onclick="connectWallet()">Connect Web3 Wallet</button>
+            <a id="metamaskDeepLink" class="btn btn-light" href="#">Open in MetaMask App</a>
+            <button class="btn btn-green" type="button" onclick="connectPreviewWallet()">Enter Dashboard (Preview Mode)</button>
+        </div>
+        <div class="helper-note">
+            <strong>Note:</strong> Agar aap normal mobile browser (Chrome) use kar rahe hain, toh direct Web3 wallet detect nahi hota. Real BNB transaction ke liye <strong>MetaMask / Trust Wallet Browser</strong> mein kholein, ya abhi plans aur ROI dekhne ke liye <strong>Enter Dashboard</strong> dabayein.
+        </div>
     </div>
 
     <!-- SHOWN AFTER WALLET IS CONNECTED -->
@@ -208,6 +225,7 @@
             <div class="stat-card">
                 <div class="label">Connected Wallet</div>
                 <div id="walletAddr" class="val" style="font-size:0.92rem;">Not Connected</div>
+                <div id="walletModeBadge" class="sub-val">BSC Mainnet</div>
             </div>
             <div class="stat-card">
                 <div class="label">Wallet Balance (Exact Fund)</div>
@@ -284,23 +302,35 @@
     const MIN_WITHDRAW_BNB = 0.0001;
     const CYCLE_SECONDS = 24 * 60 * 60;
 
+    // UPDATED AFFORDABLE LEVEL COSTS & DAILY ROI %
     const LEVELS = [
-        { level: 1, bnb: 0.02, roiPct: 1 },
-        { level: 2, bnb: 0.04, roiPct: 2 },
-        { level: 3, bnb: 0.08, roiPct: 2.25 },
-        { level: 4, bnb: 0.16, roiPct: 2.5 },
-        { level: 5, bnb: 0.32, roiPct: 3 },
-        { level: 6, bnb: 0.64, roiPct: 3 },
-        { level: 7, bnb: 1.28, roiPct: 4 },
-        { level: 8, bnb: 2.56, roiPct: 6 }
+        { level: 1, bnb: 0.01, roiPct: 1.5 },
+        { level: 2, bnb: 0.02, roiPct: 2.0 },
+        { level: 3, bnb: 0.04, roiPct: 2.5 },
+        { level: 4, bnb: 0.08, roiPct: 3.0 },
+        { level: 5, bnb: 0.16, roiPct: 3.5 },
+        { level: 6, bnb: 0.32, roiPct: 4.0 },
+        { level: 7, bnb: 0.64, roiPct: 5.0 },
+        { level: 8, bnb: 1.28, roiPct: 6.0 }
     ];
 
     let provider = null;
     let signer = null;
     let userAddress = null;
+    let isPreviewMode = false;
+    let previewBnbBalance = 5.0;
     let bnbUsdPrice = 600;
     let availableBalance = 0;
     let levelStates = {};
+
+    // Set MetaMask Deep Link dynamically for current URL
+    (function setupDeepLink() {
+        const cleanUrl = window.location.href.replace(/^https?:\/\//, "");
+        const mmLink = document.getElementById("metamaskDeepLink");
+        if (mmLink) {
+            mmLink.href = "https://metamask.app.link/dapp/" + cleanUrl;
+        }
+    })();
 
     function initDefaultLevelStates() {
         levelStates = {};
@@ -310,15 +340,31 @@
     }
     initDefaultLevelStates();
 
+    function getInjectedProvider() {
+        if (window.ethereum) {
+            if (window.ethereum.providers && window.ethereum.providers.length) {
+                return window.ethereum.providers.find(p => p.isMetaMask) || window.ethereum.providers[0];
+            }
+            return window.ethereum;
+        }
+        if (window.BinanceChain) return window.BinanceChain;
+        if (window.trustwallet) return window.trustwallet;
+        return null;
+    }
+
     function syncWalletScreen() {
         const disc = document.getElementById("disconnectedScreen");
         const conn = document.getElementById("connectedDashboard");
+        const discBtn = document.getElementById("disconnectBtn");
+
         if (userAddress) {
             disc.classList.add("hidden");
             conn.classList.remove("hidden");
+            discBtn.classList.remove("hidden");
         } else {
             disc.classList.remove("hidden");
             conn.classList.add("hidden");
+            discBtn.classList.add("hidden");
         }
     }
 
@@ -330,7 +376,7 @@
                 bnbUsdPrice = parseFloat(data.price);
             }
         } catch (e) {
-            console.warn("Fallback BNB price used.");
+            // Keep fallback price
         }
     }
 
@@ -362,7 +408,7 @@
                 <div class="level-card ${isActive ? "" : "locked"}">
                     <div>
                         <div class="level-top">
-                            <span class="level-badge">${item.level} Level</span>
+                            <span class="level-badge">Level ${item.level}</span>
                             <span class="level-cost">${item.bnb} BNB</span>
                         </div>
 
@@ -383,65 +429,6 @@
                         </div>
 
                         <div class="level-meta">
-                            <span>ROI: ${item.roiPct}%</span>
+                            <span>ROI: ${item.roiPct}% / 24h</span>
                             <span>+${reward} BNB</span>
                         </div>
-
-                        ${isActive ? `
-                            <div class="level-timer-box">
-                                <div class="level-timer-label">24h Claim Timer</div>
-                                <div id="lvlTimer_${item.level}" class="level-timer-val">${formatHMS(rem)}</div>
-                            </div>
-                        ` : ""}
-                    </div>
-
-                    <div class="level-actions">
-                        ${isActive ? `
-                            <button id="lvlClaimBtn_${item.level}" class="level-btn btn-green" type="button" ${canClaim ? "" : "disabled"} onclick="claimLevel(${item.level})">
-                                Claim (${reward} BNB)
-                            </button>
-                            <div style="display:flex; gap:6px;">
-                                <button class="btn-outline" style="flex:1;" type="button" onclick="fastForwardLevel(${item.level})">
-                                    +24h Test
-                                </button>
-                                <button class="btn-outline" style="flex:1;" type="button" onclick="buyLevel(${item.level})">
-                                    Re-Buy
-                                </button>
-                            </div>
-                        ` : `
-                            <button class="level-btn btn-light" type="button" onclick="buyLevel(${item.level})">
-                                Activate (${item.bnb} BNB)
-                            </button>
-                        `}
-                    </div>
-                </div>
-            `;
-        }).join("");
-    }
-
-    function updateLevelTimersLive() {
-        for (const item of LEVELS) {
-            const st = levelStates[item.level];
-            if (!st || !st.active) continue;
-
-            const timerEl = document.getElementById(`lvlTimer_${item.level}`);
-            const claimBtn = document.getElementById(`lvlClaimBtn_${item.level}`);
-            if (!timerEl || !claimBtn) continue;
-
-            const rem = (st.nextClaimAt || 0) - Date.now();
-            timerEl.textContent = formatHMS(rem);
-            claimBtn.disabled = rem > 0;
-        }
-    }
-
-    function setStatus(id, text, type = "") {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = "status " + (type === "ok" ? "ok-txt" : type === "err" ? "err-txt" : "");
-        el.textContent = text;
-    }
-
-    function addLog(text) {
-        const box = document.getElementById("adminLog");
-        if (!box) return;
-        if (box.t
