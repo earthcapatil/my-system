@@ -17,7 +17,7 @@
             --border: #26334d;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
         header {
             display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
             padding: 14px 5%; background: var(--card); border-bottom: 1px solid var(--border);
@@ -27,16 +27,16 @@
         .nav-links { display: flex; gap: 8px; }
         .nav-btn {
             background: transparent; color: var(--muted); border: 1px solid var(--border);
-            padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;
+            padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
         }
         .nav-btn.active { background: rgba(243, 186, 47, 0.15); color: var(--accent); border-color: var(--accent); }
         .btn {
             background: var(--accent); color: #000; border: none; padding: 10px 16px;
-            border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s;
+            border-radius: 8px; font-weight: 700; cursor: pointer;
         }
-        .btn:hover:not(:disabled) { opacity: 0.9; }
+        .btn:hover:not(:disabled) { opacity: 0.92; }
         .btn-green { background: var(--ok); color: #fff; }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 10px; font-size: 0.8rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 7px 11px; font-size: 0.8rem; }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
         .wrap { max-width: 1080px; margin: 22px auto; padding: 0 15px; }
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
@@ -50,7 +50,7 @@
         .roi { display: inline-block; background: rgba(16,185,129,0.15); color: var(--ok); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; margin-bottom: 12px; }
         .full { width: 100%; }
         .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-        input, textarea {
+        input {
             flex: 1; min-width: 200px; padding: 11px 12px; border-radius: 8px;
             border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem;
         }
@@ -63,15 +63,13 @@
         .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.85rem; max-height: 260px; overflow-y: auto; }
         .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
 
-        /* Hero / Home Section */
         .hero {
             background: linear-gradient(135deg, #151e32 0%, #0f172a 100%);
-            border: 1px solid var(--border); border-radius: 16px; padding: 36px 24px; text-align: center;
+            border: 1px solid var(--border); border-radius: 16px; padding: 34px 24px; text-align: center;
         }
         .hero h1 { font-size: 2rem; color: var(--accent); margin-bottom: 12px; }
-        .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 22px; line-height: 1.6; }
+        .hero p { color: var(--muted); max-width: 660px; margin: 0 auto 22px; line-height: 1.6; }
 
-        /* Timer Box */
         .timer-card {
             background: linear-gradient(135deg, #17223b 0%, #111827 100%);
             border: 1px solid var(--accent); border-radius: 12px; padding: 20px; margin-top: 16px;
@@ -79,7 +77,6 @@
         }
         .timer-display { font-size: 2rem; font-weight: 800; font-family: monospace; color: var(--accent); letter-spacing: 2px; margin-top: 4px; }
 
-        /* Support Chat Widget */
         .chat-toggle {
             position: fixed; bottom: 20px; right: 20px; z-index: 100;
             background: var(--accent); color: #000; border: none; padding: 12px 18px;
@@ -117,15 +114,15 @@
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="status">Connect your Web3 wallet to view your live BNB & USD balance and manage your packages.</div>
+    <div id="globalStatus" class="status">Connect your wallet to enter the dashboard and view your exact BNB & USD balance.</div>
 
     <!-- HOME VIEW -->
     <div id="homeView" style="margin-top:16px;">
         <div class="hero">
             <h1>Welcome to EARTH CAPITAL</h1>
-            <p>Decentralized BNB Smart Chain Staking & Daily ROI Platform. Purchase a package slot, track your 24-hour reward cycle, claim daily returns, and earn across 7 referral levels.</p>
+            <p>BNB Smart Chain package staking platform. Claim your reward once every 24 hours, withdraw anytime with a minimum of 0.0001 BNB (5% fee), and earn across 7 referral levels.</p>
             <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-                <button class="btn" type="button" onclick="switchView('dashboard')">Open Dashboard</button>
+                <button class="btn" type="button" onclick="switchView('dashboard')">Enter Dashboard</button>
                 <button class="btn btn-green" type="button" onclick="connectWallet()">Connect Wallet</button>
             </div>
         </div>
@@ -134,22 +131,22 @@
             <div class="card">
                 <div class="label">Network</div>
                 <div class="val">BNB Smart Chain</div>
-                <div class="sub-val">BEP-20 Instant Execution</div>
+                <div class="sub-val">BEP-20 Instant</div>
             </div>
             <div class="card">
-                <div class="label">Daily ROI Range</div>
-                <div class="val">1% – 6% Daily</div>
-                <div class="sub-val">Claimable Every 24 Hours</div>
+                <div class="label">Claim Cycle</div>
+                <div class="val">Once / 24 Hours</div>
+                <div class="sub-val">Resets Automatically After Claim</div>
             </div>
             <div class="card">
-                <div class="label">Referral Program</div>
-                <div class="val">7 Levels Deep</div>
-                <div class="sub-val">Up to 17.3% Total Commission</div>
+                <div class="label">Withdrawals</div>
+                <div class="val">Min 0.0001 BNB</div>
+                <div class="sub-val">Unlimited Frequency • 5% Fee</div>
             </div>
             <div class="card">
-                <div class="label">Withdrawal Fee</div>
-                <div class="val">5% Flat Fee</div>
-                <div class="sub-val">Direct Wallet Payout</div>
+                <div class="label">Referral Levels</div>
+                <div class="val">7 Levels</div>
+                <div class="sub-val">6.0% down to 0.5%</div>
             </div>
         </div>
 
@@ -179,37 +176,37 @@
                 <div id="networkTag" class="sub-val">BSC Mainnet</div>
             </div>
             <div class="card">
-                <div class="label">Live Wallet Balance</div>
+                <div class="label">Wallet Fund (Exact Balance)</div>
                 <div id="bnbBal" class="val">0.0000 BNB</div>
                 <div id="usdBal" class="sub-val">$0.00 USD</div>
             </div>
             <div class="card">
-                <div class="label">Active Slots & Daily Return</div>
+                <div class="label">Active Slots & 24h Reward</div>
                 <div id="slotCount" class="val">0 Slots</div>
                 <div id="dailyRoiBnb" class="sub-val">0.0000 BNB / 24h</div>
             </div>
             <div class="card">
-                <div class="label">Available ROI Balance</div>
+                <div class="label">Available Claimable / Withdrawable</div>
                 <div id="availBal" class="val">0.0000 BNB</div>
                 <div id="availUsd" class="sub-val">$0.00 USD</div>
             </div>
         </div>
 
-        <!-- 24-HOUR ROI COUNTDOWN TIMER -->
+        <!-- 24-HOUR CLAIM TIMER -->
         <div class="timer-card">
             <div>
-                <div class="label">24-Hour ROI Claim Countdown</div>
+                <div class="label">24-Hour Claim Timer (1 Claim Every 24 Hours)</div>
                 <div id="roiTimer" class="timer-display">24:00:00</div>
                 <div id="timerHint" class="status" style="margin-top:4px; color:var(--muted);">
-                    Purchase any slot to start your 24-hour ROI countdown.
+                    Buy a package slot to start your 24-hour claim timer.
                 </div>
             </div>
             <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
                 <button id="claimBtn" class="btn btn-green" type="button" disabled onclick="claimDailyRoi()">
-                    Claim Daily ROI
+                    Claim Reward
                 </button>
-                <button class="btn btn-outline" type="button" onclick="fastForwardTimer()" title="Test 00:00:00 claim state">
-                    Fast-Forward 24h (Test)
+                <button class="btn btn-outline" type="button" onclick="fastForwardTimer()" title="Jump timer to 00:00:00 to test claim">
+                    Simulate 24h Complete (Test)
                 </button>
             </div>
         </div>
@@ -217,11 +214,11 @@
         <h2>Buy Slots (Joining Packages & Daily Return)</h2>
         <div id="slotsGrid" class="grid-slots"></div>
 
-        <h2>Withdraw ROI (5% Fee)</h2>
+        <h2>Withdraw (Min 0.0001 BNB • 5% Fee • Anytime)</h2>
         <div class="card">
-            <div class="label">Submit a withdrawal request. Your wallet address, gross amount, 5% fee, and net payable amount will be recorded in the system log.</div>
+            <div class="label">Withdraw any time (no 24h withdrawal cap). Minimum withdrawal is 0.0001 BNB. 5% fee applies.</div>
             <div class="row">
-                <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g. 0.02)" step="0.0001" min="0.0001">
+                <input type="number" id="wdAmount" placeholder="Min 0.0001 BNB (e.g. 0.0001)" step="0.0001" min="0.0001">
                 <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
             </div>
             <div id="wdStatus" class="status"></div>
@@ -242,10 +239,10 @@
         <button type="button" onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">&times;</button>
     </div>
     <div id="chatMessages" class="chat-messages">
-        <div class="msg msg-sys">Hello! Need help with deposits, ROI claims, or withdrawals? Send a message directly to our system.</div>
+        <div class="msg msg-sys">Hello! Send your message here and it goes directly to the system log.</div>
     </div>
     <div class="chat-input-area">
-        <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendSupportMessage()">
+        <input type="text" id="chatInput" placeholder="Type message..." onkeydown="if(event.key==='Enter') sendSupportMessage()">
         <button class="btn" type="button" style="padding:8px 12px;" onclick="sendSupportMessage()">Send</button>
     </div>
 </div>
@@ -254,32 +251,29 @@
     const FUNDING_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
     const BSC_CHAIN_ID = "0x38";
     const WITHDRAW_FEE_PCT = 5;
-    const CYCLE_SECONDS = 24 * 60 * 60; // 24 Hours
-
-    // Optional: Add your Telegram Bot Token & Chat ID to receive instant alerts on your device
-    const TG_BOT_TOKEN = "";
-    const TG_CHAT_ID = "";
+    const MIN_WITHDRAW_BNB = 0.0001;
+    const CYCLE_SECONDS = 24 * 60 * 60;
 
     const SLOTS = [
-        { id: 1, name: "Package 1", bnb: 0.1, roiPct: 1 },
-        { id: 2, name: "Package 2", bnb: 0.2, roiPct: 2 },
-        { id: 3, name: "Package 3", bnb: 0.4, roiPct: 2.25 },
-        { id: 4, name: "Package 4", bnb: 0.8, roiPct: 2.5 },
-        { id: 5, name: "Package 5", bnb: 1.6, roiPct: 3 },
-        { id: 6, name: "Package 6", bnb: 3.2, roiPct: 3 },
-        { id: 7, name: "Package 7", bnb: 6.4, roiPct: 4 },
-        { id: 8, name: "Package 8", bnb: 12.8, roiPct: 6 }
+        { id: 1, name: "Package 1", bnb: 0.02, roiPct: 1 },
+        { id: 2, name: "Package 2", bnb: 0.04, roiPct: 2 },
+        { id: 3, name: "Package 3", bnb: 0.08, roiPct: 2.25 },
+        { id: 4, name: "Package 4", bnb: 0.16, roiPct: 2.5 },
+        { id: 5, name: "Package 5", bnb: 0.32, roiPct: 3 },
+        { id: 6, name: "Package 6", bnb: 0.64, roiPct: 3 },
+        { id: 7, name: "Package 7", bnb: 1.28, roiPct: 4 },
+        { id: 8, name: "Package 8", bnb: 2.56, roiPct: 6 }
     ];
 
     let provider = null;
     let signer = null;
     let userAddress = null;
-    let bnbUsdPrice = 600; // Fallback price, updated live via API
+    let bnbUsdPrice = 600;
 
-    let availableBalance = 0; // Starts at 0; updates only from claimed ROI
+    let availableBalance = 0;
     let activeSlots = 0;
     let dailyRewardBnb = 0;
-    let nextClaimTimestamp = null; // Unix timestamp in ms
+    let nextClaimTimestamp = null;
 
     function switchView(view) {
         const home = document.getElementById("homeView");
@@ -308,7 +302,7 @@
                 bnbUsdPrice = parseFloat(data.price);
             }
         } catch (e) {
-            console.warn("Could not fetch live BNB price, using fallback.");
+            console.warn("Using fallback BNB price.");
         }
     }
 
@@ -344,22 +338,9 @@
         box.prepend(div);
     }
 
-    async function notifySystem(msg) {
-        if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
-        try {
-            await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chat_id: TG_CHAT_ID, text: msg })
-            });
-        } catch (e) {
-            console.error("Notification error:", e);
-        }
-    }
-
     function saveUserState() {
         if (!userAddress) return;
-        const key = "earth_cap_" + userAddress.toLowerCase();
+        const key = "earth_cap_v2_" + userAddress.toLowerCase();
         localStorage.setItem(key, JSON.stringify({
             availableBalance,
             activeSlots,
@@ -376,7 +357,7 @@
             nextClaimTimestamp = null;
             return;
         }
-        const key = "earth_cap_" + userAddress.toLowerCase();
+        const key = "earth_cap_v2_" + userAddress.toLowerCase();
         const saved = localStorage.getItem(key);
         if (saved) {
             try {
@@ -404,16 +385,20 @@
             });
         } catch (err) {
             if (err && err.code === 4902) {
-                await window.ethereum.request({
-                    method: "wallet_addEthereumChain",
-                    params: [{
-                        chainId: BSC_CHAIN_ID,
-                        chainName: "BNB Smart Chain",
-                        nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                        rpcUrls: ["https://bsc-dataseed.binance.org/"],
-                        blockExplorerUrls: ["https://bscscan.com/"]
-                    }]
-                });
+                try {
+                    await window.ethereum.request({
+                        method: "wallet_addEthereumChain",
+                        params: [{
+                            chainId: BSC_CHAIN_ID,
+                            chainName: "BNB Smart Chain",
+                            nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+                            rpcUrls: ["https://bsc-dataseed.binance.org/"],
+                            blockExplorerUrls: ["https://bscscan.com/"]
+                        }]
+                    });
+                } catch (addErr) {
+                    console.warn("Chain add skipped:", addErr);
+                }
             }
         }
     }
@@ -425,4 +410,18 @@
         document.getElementById("dailyRoiBnb").textContent = dailyRewardBnb.toFixed(4) + " BNB / 24h";
 
         if (!provider || !userAddress) {
-            document.getElementBy
+            document.getElementById("walletAddr").textContent = "Not Connected";
+            document.getElementById("bnbBal").textContent = "0.0000 BNB";
+            document.getElementById("usdBal").textContent = "$0.00 USD";
+            document.getElementById("connectBtn").textContent = "Connect Wallet";
+            return;
+        }
+
+        document.getElementById("walletAddr").textContent = userAddress;
+        document.getElementById("connectBtn").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+
+        try {
+            await fetchLiveBnbPrice();
+            const wei = await provider.getBalance(userAddress);
+            const bnb = parseFloat(ethers.utils.formatEther(wei));
+            const us
