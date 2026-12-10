@@ -3,263 +3,477 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EARTH CAPITAL</title>
+    <title>EARTH CAPITAL — BNB Smart Chain Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
     <style>
         :root {
-            --bg: #0f1115;
-            --card: #181b22;
-            --blue-grad: linear-gradient(160deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
-            --accent: #f3ba2f;
-            --blue-btn: #2563eb;
-            --text: #ffffff;
-            --muted: #9ca3af;
+            --bg: #070b14;
+            --bg-elevated: #0e1626;
+            --card: rgba(19, 29, 49, 0.88);
+            --card-hover: rgba(25, 38, 64, 0.96);
+            --accent: #f5b927;
+            --accent-hover: #ffca42;
+            --accent-soft: rgba(245, 185, 39, 0.14);
+            --text: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --muted: #8b9bb4;
             --ok: #10b981;
+            --ok-soft: rgba(16, 185, 129, 0.15);
             --err: #f87171;
-            --border: #2a2f3d;
+            --err-soft: rgba(248, 113, 113, 0.14);
+            --border: rgba(148, 163, 184, 0.16);
+            --border-strong: rgba(245, 185, 39, 0.35);
+            --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 12% 0%, rgba(245, 185, 39, 0.11), transparent 36%),
+                radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.08), transparent 34%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 64px;
+            line-height: 1.5;
+        }
 
         header {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-            padding: 14px 5%; background: var(--card); border-bottom: 1px solid var(--border);
-            position: sticky; top: 0; z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 5%;
+            background: rgba(11, 18, 32, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
         }
-        .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
-        .header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #d97706);
+            color: #090d16;
+            font-weight: 800;
+            font-size: 1rem;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 6px 18px rgba(245, 185, 39, 0.25);
+        }
+
+        .logo {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: var(--text);
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .net-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .net-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+        }
+
+        .net-dot.active {
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
+        }
 
         .btn {
-            background: var(--accent); color: #000; border: none; padding: 11px 18px;
-            border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
-            display: inline-flex; align-items: center; justify-content: center;
-            touch-action: manipulation;
-        }
-        .btn-blue { background: var(--blue-btn); color: #fff; }
-        .btn-green { background: var(--ok); color: #fff; }
-        .btn-light { background: #ffffff; color: #111827; font-weight: 700; }
-        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
-        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .wrap { max-width: 1060px; margin: 20px auto; padding: 0 15px; }
-        .status { margin-top: 10px; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
-        .ok-txt { color: var(--ok); }
-        .err-txt { color: var(--err); }
-
-        .connect-gate {
-            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 40px 20px; text-align: center; margin-top: 16px;
-        }
-        .connect-gate h1 { font-size: 1.65rem; margin-bottom: 10px; }
-        .connect-gate p { color: var(--muted); margin-bottom: 22px; font-size: 0.95rem; }
-
-        .info-strip {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 12px; margin-top: 26px; text-align: left;
-        }
-        .info-box {
-            background: #12151c; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-        }
-        .info-title { font-size: 0.9rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
-        .info-line { font-size: 0.82rem; color: #cbd5e1; margin: 4px 0; display: flex; justify-content: space-between; }
-
-        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
-        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-        .label { font-size: 0.82rem; color: var(--muted); }
-        .val { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-top: 6px; word-break: break-all; }
-        .sub-val { font-size: 0.82rem; color: var(--ok); margin-top: 4px; font-weight: 600; }
-
-        h2 { font-size: 1.15rem; margin: 26px 0 14px; border-left: 4px solid var(--blue-btn); padding-left: 10px; }
-
-        .levels-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-        }
-        @media (min-width: 768px) {
-            .levels-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        }
-
-        .level-card {
-            background: var(--blue-grad);
-            border: 1px solid rgba(147, 197, 253, 0.35);
-            border-radius: 16px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
-        }
-        .level-card.locked {
-            background: linear-gradient(160deg, #272b35 0%, #1d2028 100%);
-            border-color: #363c4d;
-        }
-
-        .level-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-        .level-badge {
-            background: #ffffff; color: #1e3a8a; font-weight: 800; font-size: 0.82rem;
-            padding: 5px 10px; border-radius: 8px;
-        }
-        .level-card.locked .level-badge { background: #374151; color: #e5e7eb; }
-        .level-cost { font-size: 0.85rem; font-weight: 800; color: #fde68a; }
-
-        .matrix-tree { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 14px 0 10px; }
-        .m-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-        .m-node {
-            width: 34px; height: 34px; border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.45);
-            background: rgba(255,255,255,0.14);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.65rem; font-weight: 800; color: rgba(255,255,255,0.85);
-        }
-        .m-node.top { width: 46px; height: 46px; font-size: 0.75rem; }
-        .m-node.filled { background: rgba(255,255,255,0.35); border-color: #ffffff; color: #ffffff; }
-
-        .level-timer-box {
-            background: rgba(15, 23, 42, 0.55);
-            border: 1px solid rgba(255,255,255,0.22);
+            background: linear-gradient(135deg, var(--accent), #e09f10);
+            color: #090d16;
+            border: none;
+            padding: 10px 18px;
             border-radius: 10px;
-            padding: 8px;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-        .level-timer-label { font-size: 0.7rem; color: #dbeafe; }
-        .level-timer-val {
-            font-family: monospace; font-size: 1.05rem; font-weight: 800;
-            color: #fde047; margin-top: 2px; letter-spacing: 1px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+            box-shadow: 0 6px 18px rgba(245, 185, 39, 0.2);
         }
 
-        .level-meta {
-            display: flex; justify-content: space-between; font-size: 0.75rem;
-            color: #e0f2fe; margin-bottom: 10px; font-weight: 600;
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.04);
         }
 
-        .level-actions { display: flex; flex-direction: column; gap: 6px; }
-        .level-btn {
-            width: 100%; padding: 9px 10px; border: none; border-radius: 10px;
-            font-weight: 800; font-size: 0.85rem; cursor: pointer;
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
         }
 
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-        .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .btn-green {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
+        }
+
+        .btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 26px auto 0;
+            padding: 0 18px;
+        }
+
+        .banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            box-shadow: var(--shadow);
+        }
+
+        .banner.ok-txt {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.08);
+            color: #a7f3d0;
+        }
+
+        .banner.err-txt {
+            border-color: rgba(248, 113, 113, 0.35);
+            background: rgba(248, 113, 113, 0.08);
+            color: #fecaca;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .grid-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .slot-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-strong);
+            background: var(--card-hover);
+        }
+
+        .label {
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-top: 8px;
+            word-break: break-all;
+            letter-spacing: -0.01em;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 32px 0 16px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
+            color: var(--text);
+        }
+
+        .section-sub {
+            font-size: 0.84rem;
+            color: var(--muted);
+        }
+
+        .slot-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 9px;
+            border-radius: 6px;
+        }
+
+        .price {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin: 12px 0 8px;
+            color: var(--text);
+        }
+
+        .price span {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .roi {
+            display: inline-block;
+            background: var(--ok-soft);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            margin-bottom: 16px;
+        }
+
+        .full {
+            width: 100%;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
         input {
-            flex: 1; min-width: 200px; padding: 11px 12px; border-radius: 8px;
-            border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem;
+            flex: 1;
+            min-width: 220px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            background: var(--bg-elevated);
+            color: var(--text);
+            font-size: 0.98rem;
+            outline: none;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
-        table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
-        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-        th { background: #1e293b; color: var(--accent); }
-        .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.83rem; max-height: 250px; overflow-y: auto; }
-        .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
 
-        .chat-toggle {
-            position: fixed; bottom: 20px; right: 20px; z-index: 100;
-            background: var(--blue-btn); color: #fff; border: none; padding: 12px 18px;
-            border-radius: 999px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(245, 185, 39, 0.14);
         }
-        .chat-box {
-            position: fixed; bottom: 75px; right: 20px; width: 320px; max-width: calc(100vw - 40px);
-            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.55); z-index: 100; display: none; flex-direction: column; overflow: hidden;
+
+        .status {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
         }
-        .chat-header {
-            background: #1e293b; padding: 12px 14px; font-weight: 700; color: var(--accent);
-            display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);
+
+        .ok-txt {
+            color: #34d399;
         }
-        .chat-messages {
-            height: 200px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #0f172a;
+
+        .err-txt {
+            color: #fca5a5;
         }
-        .msg { padding: 8px 11px; border-radius: 8px; font-size: 0.84rem; max-width: 85%; line-height: 1.35; }
-        .msg-sys { background: #1e293b; color: var(--text); align-self: flex-start; }
-        .msg-usr { background: var(--blue-btn); color: #fff; font-weight: 600; align-self: flex-end; }
-        .chat-input-area { display: flex; gap: 6px; padding: 10px; background: var(--card); border-top: 1px solid var(--border); }
-        .chat-input-area input { min-width: 0; padding: 8px 10px; font-size: 0.85rem; }
-        .hidden { display: none !important; }
+
+        .table-wrap {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.94rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        th {
+            background: rgba(30, 41, 59, 0.85);
+            color: var(--accent);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td:last-child, th:last-child {
+            text-align: right;
+            font-weight: 700;
+            color: #34d399;
+        }
+
+        th:last-child {
+            color: var(--accent);
+        }
+
+        .log-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.84rem;
+            max-height: 280px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+        }
+
+        .log-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            white-space: pre-line;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 600px) {
+            .net-pill {
+                display: none;
+            }
+            .card {
+                padding: 16px;
+            }
+        }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="logo">EARTH CAPITAL</div>
+    <div class="brand">
+        <div class="brand-mark">EC</div>
+        <div class="logo">EARTH <span>CAPITAL</span></div>
+    </div>
     <div class="header-right">
-        <button id="connectBtn" class="btn btn-blue" type="button">Connect Wallet</button>
+        <div class="net-pill" title="Target Network">
+            <span id="netDot" class="net-dot"></span>
+            <span id="netLabel">BNB Smart Chain</span>
+        </div>
+        <button id="connectBtn" class="btn" type="button" onclick="connectWallet()">Connect Wallet</button>
     </div>
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="status">Connect your Web3 wallet to access Levels 1 to 8, 24-hour timers, and claim rewards.</div>
+    <div id="globalStatus" class="banner">Connect your wallet to view your balance and purchase a package.</div>
 
-    <div id="disconnectedScreen" class="connect-gate">
-        <h1>Connect Your Wallet</h1>
-        <p>To continue, please connect your wallet</p>
-        <button id="gateConnectBtn" class="btn btn-blue" type="button">Connect Wallet</button>
-
-        <div class="info-strip">
-            <div class="info-box">
-                <div class="info-title">Level Price & 24h ROI (Level 1–8)</div>
-                <div class="info-line"><span>Level 1: 0.01 BNB</span><span>1.5% / 24h</span></div>
-                <div class="info-line"><span>Level 2: 0.02 BNB</span><span>2.0% / 24h</span></div>
-                <div class="info-line"><span>Level 3: 0.04 BNB</span><span>2.5% / 24h</span></div>
-                <div class="info-line"><span>Level 4: 0.08 BNB</span><span>3.0% / 24h</span></div>
-                <div class="info-line"><span>Level 5: 0.16 BNB</span><span>3.5% / 24h</span></div>
-                <div class="info-line"><span>Level 6: 0.32 BNB</span><span>4.0% / 24h</span></div>
-                <div class="info-line"><span>Level 7: 0.64 BNB</span><span>5.0% / 24h</span></div>
-                <div class="info-line"><span>Level 8: 1.28 BNB</span><span>6.0% / 24h</span></div>
-            </div>
-
-            <div class="info-box">
-                <div class="info-title">Referral Income (7 Levels)</div>
-                <div class="info-line"><span>Level 1</span><span>6.0%</span></div>
-                <div class="info-line"><span>Level 2</span><span>4.0%</span></div>
-                <div class="info-line"><span>Level 3</span><span>2.5%</span></div>
-                <div class="info-line"><span>Level 4</span><span>2.0%</span></div>
-                <div class="info-line"><span>Level 5</span><span>1.5%</span></div>
-                <div class="info-line"><span>Level 6</span><span>0.8%</span></div>
-                <div class="info-line"><span>Level 7</span><span>0.5%</span></div>
-                <div class="info-line"><span>Withdraw Fee</span><span>5% (Min 0.0001 BNB)</span></div>
-            </div>
+    <div class="grid-4">
+        <div class="card">
+            <div class="label">Connected Wallet</div>
+            <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
+        </div>
+        <div class="card">
+            <div class="label">BNB Balance</div>
+            <div id="bnbBal" class="val">0.000 BNB</div>
+        </div>
+        <div class="card">
+            <div class="label">Active Packages</div>
+            <div id="slotCount" class="val">0</div>
+        </div>
+        <div class="card">
+            <div class="label">Available ROI</div>
+            <div id="availBal" class="val">0.0500 BNB</div>
         </div>
     </div>
 
-    <div id="connectedDashboard" class="hidden">
-        <div class="grid-4">
-            <div class="stat-card">
-                <div class="label">Connected Wallet</div>
-                <div id="walletAddr" class="val" style="font-size:0.92rem;">Not Connected</div>
-            </div>
-            <div class="stat-card">
-                <div class="label">Wallet Balance (Exact Fund)</div>
-                <div id="bnbBal" class="val">0.0000 BNB</div>
-                <div id="usdBal" class="sub-val">$0.00 USD</div>
-            </div>
-            <div class="stat-card">
-                <div class="label">Active Levels (1–8)</div>
-                <div id="slotCount" class="val">0 / 8</div>
-            </div>
-            <div class="stat-card">
-                <div class="label">Available Claimed ROI</div>
-                <div id="availBal" class="val">0.0000 BNB</div>
-                <div id="availUsd" class="sub-val">$0.00 USD</div>
-            </div>
+    <div class="section-head">
+        <h2>Joining Packages & Daily Return</h2>
+        <span class="section-sub">BNB Smart Chain (BSC)</span>
+    </div>
+    <div id="slotsGrid" class="grid-slots"></div>
+
+    <div class="section-head">
+        <h2>Withdraw Funds</h2>
+        <span class="section-sub">5% Withdrawal Fee</span>
+    </div>
+    <div class="card">
+        <div class="label">Submitting a withdrawal logs the user wallet address, total amount, 5% fee, and net payout to the activity log (and Telegram if configured).</div>
+        <div class="row">
+            <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001">
+            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
         </div>
+        <div id="wdStatus" class="status"></div>
+    </div>
 
-        <h2>Levels 1 to 8 (24h Timer & Claim Inside Active Level)</h2>
-        <div id="levelsGrid" class="levels-grid"></div>
-
-        <h2>Withdraw (Min 0.0001 BNB • 5% Fee)</h2>
-        <div class="card">
-            <div class="label">Withdraw anytime (no 24h limit). Minimum withdrawal is 0.0001 BNB. 5% fee applies.</div>
-            <div class="row">
-                <input type="number" id="wdAmount" placeholder="Amount in BNB (min 0.0001)" step="0.0001" min="0.0001">
-                <button id="wdBtn" class="btn btn-green" type="button">Withdraw</button>
-            </div>
-            <div id="wdStatus" class="status"></div>
-        </div>
-
+    <div class="section-head">
         <h2>7-Level Referral Income</h2>
+        <span class="section-sub">Commission Structure</span>
+    </div>
+    <div class="table-wrap">
         <table>
             <thead>
-                <tr><th>Level</th><th>Commission</th></tr>
+                <tr>
+                    <th>Level</th>
+                    <th>Commission</th>
+                </tr>
             </thead>
             <tbody>
                 <tr><td>Level 1</td><td>6.0%</td></tr>
@@ -271,171 +485,164 @@
                 <tr><td>Level 7</td><td>0.5%</td></tr>
             </tbody>
         </table>
+    </div>
 
-        <h2>System Log (Deposits, Claims, Withdrawals & Support)</h2>
-        <div class="card">
-            <div id="adminLog" class="log-box">No activity recorded yet.</div>
-        </div>
+    <div class="section-head">
+        <h2>Deposit & Withdrawal Activity Log</h2>
+        <span class="section-sub">Session Records</span>
     </div>
-</div>
-
-<button id="chatToggleBtn" class="chat-toggle" type="button">Support Chat</button>
-<div id="chatBox" class="chat-box">
-    <div class="chat-header">
-        <span>Support Chat</span>
-        <button id="chatCloseBtn" type="button" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">&times;</button>
-    </div>
-    <div id="chatMessages" class="chat-messages">
-        <div class="msg msg-sys">Welcome! Send a message directly to the system log.</div>
-    </div>
-    <div class="chat-input-area">
-        <input type="text" id="chatInput" placeholder="Type message...">
-        <button id="chatSendBtn" class="btn btn-blue" type="button" style="padding:8px 12px;">Send</button>
+    <div class="card">
+        <div id="adminLog" class="log-box">No requests recorded yet.</div>
     </div>
 </div>
 
 <script>
-(function () {
     const FUNDING_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
     const BSC_CHAIN_ID = "0x38";
     const WITHDRAW_FEE_PCT = 5;
-    const MIN_WITHDRAW_BNB = 0.0001;
-    const CYCLE_SECONDS = 24 * 60 * 60;
 
-    const LEVELS = [
-        { level: 1, bnb: 0.01, roiPct: 1.5 },
-        { level: 2, bnb: 0.02, roiPct: 2.0 },
-        { level: 3, bnb: 0.04, roiPct: 2.5 },
-        { level: 4, bnb: 0.08, roiPct: 3.0 },
-        { level: 5, bnb: 0.16, roiPct: 3.5 },
-        { level: 6, bnb: 0.32, roiPct: 4.0 },
-        { level: 7, bnb: 0.64, roiPct: 5.0 },
-        { level: 8, bnb: 1.28, roiPct: 6.0 }
+    const TG_BOT_TOKEN = "";
+    const TG_CHAT_ID = "";
+
+    const SLOTS = [
+        { id: 1, name: "Package 1", bnb: "0.02", roi: "1%" },
+        { id: 2, name: "Package 2", bnb: "0.04", roi: "2%" },
+        { id: 3, name: "Package 3", bnb: "0.08", roi: "2.25%" },
+        { id: 4, name: "Package 4", bnb: "0.16", roi: "2.5%" },
+        { id: 5, name: "Package 5", bnb: "0.32", roi: "3%" },
+        { id: 6, name: "Package 6", bnb: "0.64", roi: "3%" },
+        { id: 7, name: "Package 7", bnb: "1.28", roi: "4%" },
+        { id: 8, name: "Package 8", bnb: "2.56", roi: "6%" }
     ];
 
     let provider = null;
     let signer = null;
     let userAddress = null;
-    let bnbUsdPrice = 600;
-    let availableBalance = 0;
-    let levelStates = {};
+    let availableBalance = 0.05;
+    let activeSlots = 0;
+    let listenersAttached = false;
 
-    function initDefaultLevelStates() {
-        levelStates = {};
-        for (const item of LEVELS) {
-            levelStates[item.level] = { active: false, nextClaimAt: null };
-        }
-    }
-
-    function getWeb3Provider() {
-        try {
-            if (window.ethereum) {
-                if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length) {
-                    return window.ethereum.providers[0];
-                }
-                return window.ethereum;
-            }
-            if (window.BinanceChain) return window.BinanceChain;
-            if (window.trustwallet) return window.trustwallet;
-        } catch (e) {}
-        return null;
+    function renderSlots() {
+        const grid = document.getElementById("slotsGrid");
+        if (!grid) return;
+        grid.innerHTML = SLOTS.map(s => `
+            <div class="card slot-card">
+                <span class="slot-badge">${s.name} &bull; Slot #${s.id}</span>
+                <div class="price">${s.bnb} <span>BNB</span></div>
+                <div class="roi">Daily Return: ${s.roi}</div>
+                <button class="btn full" type="button" onclick="buyStall('${s.bnb}', ${s.id})">
+                    Buy Package (${s.bnb} BNB)
+                </button>
+            </div>
+        `).join("");
     }
 
     function setStatus(id, text, type = "") {
         const el = document.getElementById(id);
         if (!el) return;
-        el.className = "status " + (type === "ok" ? "ok-txt" : type === "err" ? "err-txt" : "");
+        const baseClass = id === "globalStatus" ? "banner" : "status";
+        el.className = type ? `${baseClass} ${type}-txt` : baseClass;
         el.textContent = text;
     }
 
-    function syncWalletScreen() {
-        const disc = document.getElementById("disconnectedScreen");
-        const conn = document.getElementById("connectedDashboard");
-        if (!disc || !conn) return;
-        if (userAddress) {
-            disc.classList.add("hidden");
-            conn.classList.remove("hidden");
-        } else {
-            disc.classList.remove("hidden");
-            conn.classList.add("hidden");
-        }
-    }
-
-    function getLevelReward(item) {
-        return Number(((item.bnb * item.roiPct) / 100).toFixed(6));
-    }
-
-    function formatHMS(ms) {
-        if (ms <= 0) return "00:00:00";
-        const totalSec = Math.floor(ms / 1000);
-        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-        const s = String(totalSec % 60).padStart(2, "0");
-        return `${h}:${m}:${s}`;
+    function setNetworkBadge(connected) {
+        const dot = document.getElementById("netDot");
+        const label = document.getElementById("netLabel");
+        if (!dot || !label) return;
+        dot.classList.toggle("active", Boolean(connected));
+        label.textContent = connected ? "BSC Connected" : "BNB Smart Chain";
     }
 
     function addLog(text) {
         const box = document.getElementById("adminLog");
         if (!box) return;
-        if (box.textContent.includes("No activity recorded")) box.innerHTML = "";
+        if (box.textContent.includes("No requests recorded yet")) box.innerHTML = "";
         const div = document.createElement("div");
         div.className = "log-item";
         div.textContent = text;
         box.prepend(div);
     }
 
-    function saveUserState() {
-        if (!userAddress) return;
+    async function notifyTelegram(msg) {
+        if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
         try {
-            const key = "earth_cap_web3_" + userAddress.toLowerCase();
-            localStorage.setItem(key, JSON.stringify({
-                availableBalance,
-                levelStates
-            }));
-        } catch (e) {}
+            await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: TG_CHAT_ID, text: msg })
+            });
+        } catch (e) {
+            console.error("Telegram notification error:", e);
+        }
     }
 
-    function loadUserState() {
-        initDefaultLevelStates();
-        availableBalance = 0;
-        if (!userAddress) return;
+    async function ensureBscNetwork() {
         try {
-            const key = "earth_cap_web3_" + userAddress.toLowerCase();
-            const saved = localStorage.getItem(key);
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                availableBalance = Number(parsed.availableBalance) || 0;
-                if (parsed.levelStates) {
-                    for (const item of LEVELS) {
-                        if (parsed.levelStates[item.level]) {
-                            levelStates[item.level] = {
-                                active: Boolean(parsed.levelStates[item.level].active),
-                                nextClaimAt: parsed.levelStates[item.level].nextClaimAt || null
-                            };
-                        }
-                    }
-                }
+            await window.ethereum.request({
+                method: "wallet_switchEthereumChain",
+                params: [{ chainId: BSC_CHAIN_ID }]
+            });
+        } catch (err) {
+            if (err && err.code === 4902) {
+                await window.ethereum.request({
+                    method: "wallet_addEthereumChain",
+                    params: [{
+                        chainId: BSC_CHAIN_ID,
+                        chainName: "BNB Smart Chain",
+                        nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+                        rpcUrls: ["https://bsc-dataseed.binance.org/"],
+                        blockExplorerUrls: ["https://bscscan.com/"]
+                    }]
+                });
+            } else {
+                throw err;
             }
-        } catch (e) {}
+        }
     }
 
-    function getActiveLevelCount() {
-        return LEVELS.filter(item => levelStates[item.level] && levelStates[item.level].active).length;
+    async function refreshBalances() {
+        document.getElementById("availBal").textContent = availableBalance.toFixed(4) + " BNB";
+        document.getElementById("slotCount").textContent = String(activeSlots);
+
+        if (!provider || !userAddress) {
+            document.getElementById("walletAddr").textContent = "Not Connected";
+            document.getElementById("bnbBal").textContent = "0.000 BNB";
+            document.getElementById("connectBtn").textContent = "Connect Wallet";
+            setNetworkBadge(false);
+            return;
+        }
+
+        document.getElementById("walletAddr").textContent = userAddress;
+        document.getElementById("connectBtn").textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+        setNetworkBadge(true);
+
+        try {
+            const wei = await provider.getBalance(userAddress);
+            const bnb = parseFloat(ethers.utils.formatEther(wei));
+            document.getElementById("bnbBal").textContent = bnb.toFixed(3) + " BNB";
+        } catch (e) {
+            document.getElementById("bnbBal").textContent = "0.000 BNB";
+        }
     }
 
-    function renderLevels() {
-        const grid = document.getElementById("levelsGrid");
-        if (!grid) return;
+    function attachWalletListeners() {
+        if (!window.ethereum || listenersAttached) return;
+        listenersAttached = true;
 
-        grid.innerHTML = LEVELS.map(item => {
-            const st = levelStates[item.level] || { active: false, nextClaimAt: null };
-            const reward = getLevelReward(item);
-            const isActive = st.active;
-            const rem = (st.nextClaimAt || 0) - Date.now();
-            const canClaim = isActive && rem <= 0;
+        window.ethereum.on("accountsChanged", async (accounts) => {
+            if (!accounts || !accounts.length) {
+                userAddress = null;
+                signer = null;
+                await refreshBalances();
+                setStatus("globalStatus", "Wallet disconnected.", "err");
+            } else {
+                provider = new ethers.providers.Web3Provider(window.ethereum, "any");
+                signer = provider.getSigner();
+                userAddress = accounts[0];
+                await refreshBalances();
+                setStatus("globalStatus", "Wallet account updated.", "ok");
+            }
+        });
 
-            return `
-                <div class="level-card ${isActive ? "" : "locked"}">
-                    <div>
-                        <div class="level-top">
-                            <span class="level-badge">L
+        window.ethereum.on("chainChanged", async () => {
+            if (userAddress && window.ethereum) {
