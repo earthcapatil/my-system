@@ -197,3 +197,47 @@ td:last-child{text-align:right;color:#facc15;font-weight:bold}
 
 </body>
 </html>
+<div class="card">
+    <h2>EARTH CAPITAL WALLET</h2>
+
+    <p id="walletStatus">Wallet Not Connected</p>
+
+    <button onclick="connectWallet()">
+        Connect Wallet
+    </button>
+
+    <p id="walletAddress"></p>
+    <p id="network"></p>
+</div> async function connectWallet() {
+
+    if (!window.ethereum) {
+        alert("Please install MetaMask Wallet");
+        return;
+    }
+
+    try {
+        const accounts = await window.ethereum.request({
+            method: "eth_requestAccounts"
+        });
+
+        const address = accounts[0];
+
+        document.getElementById("walletStatus").innerText =
+            "Wallet Connected Successfully";
+
+        document.getElementById("walletAddress").innerText =
+            "Wallet Address: " + address;
+
+        const chainId = await window.ethereum.request({
+            method: "eth_chainId"
+        });
+
+        document.getElementById("network").innerText =
+            chainId === "0x38"
+            ? "Network: BNB Smart Chain"
+            : "Network: Other Network";
+
+    } catch (error) {
+        alert("Wallet connection failed");
+    }
+}
