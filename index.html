@@ -7,89 +7,166 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
     <style>
         :root {
-            --bg: #0b1120;
-            --card: #151e32;
+            --bg: #0f1115;
+            --card: #181b22;
+            --card-2: #222732;
+            --blue-grad: linear-gradient(160deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
             --accent: #f3ba2f;
+            --blue-btn: #2563eb;
             --text: #ffffff;
-            --muted: #94a3b8;
+            --muted: #9ca3af;
             --ok: #10b981;
             --err: #f87171;
-            --border: #26334d;
+            --border: #2a2f3d;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
         body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
         header {
             display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
             padding: 14px 5%; background: var(--card); border-bottom: 1px solid var(--border);
             position: sticky; top: 0; z-index: 50;
         }
-        .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
-        .nav-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-        .nav-btn {
-            background: transparent; color: var(--muted); border: 1px solid var(--border);
-            padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
-        }
-        .nav-btn.active { background: rgba(243,186,47,0.16); color: var(--accent); border-color: var(--accent); }
+        .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
+        .header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
         .btn {
             background: var(--accent); color: #000; border: none; padding: 10px 16px;
-            border-radius: 8px; font-weight: 700; cursor: pointer;
+            border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
         }
+        .btn-blue { background: var(--blue-btn); color: #fff; }
         .btn-green { background: var(--ok); color: #fff; }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 10px; font-size: 0.78rem; }
+        .btn-light { background: #ffffff; color: #111827; font-weight: 700; }
+        .btn-dark { background: #2a2f3d; color: #cbd5e1; font-weight: 700; }
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
         .wrap { max-width: 1060px; margin: 20px auto; padding: 0 15px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-        .grid-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 16px; }
+        .status { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+        .ok-txt { color: var(--ok); }
+        .err-txt { color: var(--err); }
+
+        /* Disconnected Screen */
+        .connect-gate {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 56px 24px; text-align: center; margin-top: 16px;
+        }
+        .connect-gate h1 { font-size: 1.75rem; margin-bottom: 10px; }
+        .connect-gate p { color: var(--muted); margin-bottom: 24px; font-size: 1rem; }
+
+        /* Stats Strip */
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+        .label { font-size: 0.82rem; color: var(--muted); }
+        .val { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-top: 6px; word-break: break-all; }
+        .sub-val { font-size: 0.82rem; color: var(--ok); margin-top: 4px; font-weight: 600; }
+
+        h2 { font-size: 1.15rem; margin: 26px 0 14px; border-left: 4px solid var(--blue-btn); padding-left: 10px; }
+
+        /* Level 1 to Level 8 Matrix Cards */
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (min-width: 768px) {
+            .levels-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+
+        .level-card {
+            background: var(--blue-grad);
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
+        }
+        .level-card.locked {
+            background: linear-gradient(160deg, #272b35 0%, #1d2028 100%);
+            border-color: #363c4d;
+        }
+
+        .level-top {
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+        }
+        .level-badge {
+            background: #ffffff; color: #1e3a8a; font-weight: 800; font-size: 0.82rem;
+            padding: 5px 10px; border-radius: 8px;
+        }
+        .level-card.locked .level-badge { background: #374151; color: #e5e7eb; }
+        .level-cost { font-size: 0.82rem; font-weight: 700; color: #fde68a; }
+
+        /* Matrix Tree Visual */
+        .matrix-tree {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            margin: 14px 0 10px;
+        }
+        .m-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .m-node {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.45);
+            background: rgba(255,255,255,0.14);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.65rem; font-weight: 800; color: rgba(255,255,255,0.85);
+        }
+        .m-node.top { width: 46px; height: 46px; font-size: 0.75rem; }
+        .m-node.filled {
+            background: rgba(255,255,255,0.35); border-color: #ffffff; color: #ffffff;
+        }
+
+        /* Timer & Claim inside Active Level */
+        .level-timer-box {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .level-timer-label { font-size: 0.7rem; color: #dbeafe; }
+        .level-timer-val {
+            font-family: monospace; font-size: 1.05rem; font-weight: 800;
+            color: #fde047; margin-top: 2px; letter-spacing: 1px;
+        }
+
+        .level-meta {
+            display: flex; justify-content: space-between; font-size: 0.75rem;
+            color: #e0f2fe; margin-bottom: 10px; font-weight: 600;
+        }
+
+        .level-actions { display: flex; flex-direction: column; gap: 6px; }
+        .level-btn {
+            width: 100%; padding: 9px 10px; border: none; border-radius: 10px;
+            font-weight: 800; font-size: 0.85rem; cursor: pointer;
+        }
+
+        /* Withdraw & Tables & Logs */
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-        .label { font-size: 0.85rem; color: var(--muted); }
-        .val { font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-top: 6px; word-break: break-all; }
-        .sub-val { font-size: 0.84rem; color: var(--ok); margin-top: 4px; font-weight: 600; }
-        h2 { font-size: 1.2rem; margin: 26px 0 14px; border-left: 4px solid var(--accent); padding-left: 10px; }
-        .price { font-size: 1.65rem; font-weight: 700; margin: 8px 0; }
-        .roi { display: inline-block; background: rgba(16,185,129,0.15); color: var(--ok); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; margin-bottom: 12px; }
-        .full { width: 100%; }
         .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
         input {
             flex: 1; min-width: 200px; padding: 11px 12px; border-radius: 8px;
-            border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem;
+            border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem;
         }
-        .status { margin-top: 10px; font-size: 0.92rem; }
-        .ok-txt { color: var(--ok); }
-        .err-txt { color: var(--err); }
         table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
-        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
         th { background: #1e293b; color: var(--accent); }
-        .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.85rem; max-height: 260px; overflow-y: auto; }
+        .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.83rem; max-height: 250px; overflow-y: auto; }
         .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
-
-        /* Per-Level Claim & Timer Box inside Card */
-        .slot-claim-box {
-            margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
-        }
-        .slot-timer {
-            font-family: monospace; font-size: 1.2rem; font-weight: 800; color: var(--accent);
-            margin: 6px 0 8px; letter-spacing: 1px;
-        }
-        .slot-actions { display: flex; gap: 8px; align-items: center; }
-
-        /* Home Hero */
-        .hero {
-            background: linear-gradient(135deg, #151e32 0%, #0f172a 100%);
-            border: 1px solid var(--border); border-radius: 14px; padding: 30px 22px; text-align: center;
-        }
-        .hero h1 { font-size: 1.9rem; color: var(--accent); margin-bottom: 10px; }
-        .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 20px; line-height: 1.55; }
 
         /* Support Chat */
         .chat-toggle {
             position: fixed; bottom: 20px; right: 20px; z-index: 100;
-            background: var(--accent); color: #000; border: none; padding: 12px 18px;
-            border-radius: 999px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            background: var(--blue-btn); color: #fff; border: none; padding: 12px 18px;
+            border-radius: 999px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
         }
         .chat-box {
             position: fixed; bottom: 75px; right: 20px; width: 320px; max-width: calc(100vw - 40px);
             background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 100; display: none; flex-direction: column; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.55); z-index: 100; display: none; flex-direction: column; overflow: hidden;
         }
         .chat-header {
             background: #1e293b; padding: 12px 14px; font-weight: 700; color: var(--accent);
@@ -98,9 +175,9 @@
         .chat-messages {
             height: 200px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #0f172a;
         }
-        .msg { padding: 8px 11px; border-radius: 8px; font-size: 0.85rem; max-width: 85%; line-height: 1.35; }
+        .msg { padding: 8px 11px; border-radius: 8px; font-size: 0.84rem; max-width: 85%; line-height: 1.35; }
         .msg-sys { background: #1e293b; color: var(--text); align-self: flex-start; }
-        .msg-usr { background: var(--accent); color: #000; font-weight: 600; align-self: flex-end; }
+        .msg-usr { background: var(--blue-btn); color: #fff; font-weight: 600; align-self: flex-end; }
         .chat-input-area { display: flex; gap: 6px; padding: 10px; background: var(--card); border-top: 1px solid var(--border); }
         .chat-input-area input { min-width: 0; padding: 8px 10px; font-size: 0.85rem; }
         .hidden { display: none !important; }
@@ -110,96 +187,50 @@
 
 <header>
     <div class="logo">EARTH CAPITAL</div>
-    <div class="nav-group">
-        <button id="navHome" class="nav-btn active" type="button" onclick="switchView('home')">Home</button>
-        <button id="navDash" class="nav-btn" type="button" onclick="switchView('dashboard')">Dashboard</button>
-        <button id="connectBtn" class="btn" type="button" onclick="connectWallet()">Connect Wallet</button>
+    <div class="header-right">
+        <button id="connectBtn" class="btn btn-blue" type="button" onclick="connectWallet()">Connect Wallet</button>
     </div>
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="status">Connect your wallet to enter the dashboard and view your live BNB & USD balance.</div>
+    <div id="globalStatus" class="status">Connect your wallet to access Levels 1 to 8, 24-hour timers, and claim rewards.</div>
 
-    <!-- HOME VIEW -->
-    <div id="homeView" style="margin-top:16px;">
-        <div class="hero">
-            <h1>EARTH CAPITAL</h1>
-            <p>Buy a level slot to unlock its 24-hour countdown timer and claim button directly inside that level card. Claim once every 24 hours, withdraw anytime (min 0.0001 BNB, 5% fee), and earn across 7 referral levels.</p>
-            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                <button class="btn" type="button" onclick="switchView('dashboard')">Open Dashboard</button>
-                <button class="btn btn-green" type="button" onclick="connectWallet()">Connect Wallet</button>
-            </div>
-        </div>
-
-        <div class="grid-4" style="margin-top:18px;">
-            <div class="card">
-                <div class="label">Network</div>
-                <div class="val">BNB Smart Chain</div>
-                <div class="sub-val">BEP-20</div>
-            </div>
-            <div class="card">
-                <div class="label">Per-Level Claim</div>
-                <div class="val">24h Timer</div>
-                <div class="sub-val">Starts Right After Buy & Resets on Claim</div>
-            </div>
-            <div class="card">
-                <div class="label">Withdrawals</div>
-                <div class="val">Min 0.0001 BNB</div>
-                <div class="sub-val">Anytime • 5% Fee</div>
-            </div>
-            <div class="card">
-                <div class="label">Referral Levels</div>
-                <div class="val">7 Levels</div>
-                <div class="sub-val">6.0% to 0.5%</div>
-            </div>
-        </div>
-
-        <h2>7-Level Referral Income</h2>
-        <table>
-            <thead>
-                <tr><th>Level</th><th>Commission</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>Level 1</td><td>6.0%</td></tr>
-                <tr><td>Level 2</td><td>4.0%</td></tr>
-                <tr><td>Level 3</td><td>2.5%</td></tr>
-                <tr><td>Level 4</td><td>2.0%</td></tr>
-                <tr><td>Level 5</td><td>1.5%</td></tr>
-                <tr><td>Level 6</td><td>0.8%</td></tr>
-                <tr><td>Level 7</td><td>0.5%</td></tr>
-            </tbody>
-        </table>
+    <!-- SHOWN BEFORE WALLET IS CONNECTED -->
+    <div id="disconnectedScreen" class="connect-gate">
+        <h1>Connect Your Wallet</h1>
+        <p>To continue, please connect your wallet</p>
+        <button class="btn btn-blue" type="button" onclick="connectWallet()">Connect Wallet</button>
     </div>
 
-    <!-- DASHBOARD VIEW -->
-    <div id="dashboardView" class="hidden" style="margin-top:14px;">
+    <!-- SHOWN AFTER WALLET IS CONNECTED -->
+    <div id="connectedDashboard" class="hidden">
         <div class="grid-4">
-            <div class="card">
+            <div class="stat-card">
                 <div class="label">Connected Wallet</div>
-                <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
+                <div id="walletAddr" class="val" style="font-size:0.92rem;">Not Connected</div>
             </div>
-            <div class="card">
+            <div class="stat-card">
                 <div class="label">Wallet Balance (Exact Fund)</div>
                 <div id="bnbBal" class="val">0.0000 BNB</div>
                 <div id="usdBal" class="sub-val">$0.00 USD</div>
             </div>
-            <div class="card">
-                <div class="label">Active Slots</div>
-                <div id="slotCount" class="val">0</div>
+            <div class="stat-card">
+                <div class="label">Active Levels (1–8)</div>
+                <div id="slotCount" class="val">0 / 8</div>
             </div>
-            <div class="card">
-                <div class="label">Available ROI</div>
+            <div class="stat-card">
+                <div class="label">Available Claimed ROI</div>
                 <div id="availBal" class="val">0.0000 BNB</div>
                 <div id="availUsd" class="sub-val">$0.00 USD</div>
             </div>
         </div>
 
-        <h2>Buy Slots (Joining Slots & Daily Return)</h2>
-        <div id="slotsGrid" class="grid-slots"></div>
+        <h2>Levels 1 to 8 (24h Timer & Claim Inside Active Level)</h2>
+        <div id="levelsGrid" class="levels-grid"></div>
 
         <h2>Withdraw (Min 0.0001 BNB • 5% Fee)</h2>
         <div class="card">
-            <div class="label">Withdraw anytime (no 24h limit). Minimum 0.0001 BNB. User wallet address, total amount, 5% fee, and net amount are recorded in the log.</div>
+            <div class="label">Withdraw anytime (no 24h limit). Minimum withdrawal is 0.0001 BNB. 5% fee applies.</div>
             <div class="row">
                 <input type="number" id="wdAmount" placeholder="Amount in BNB (min 0.0001)" step="0.0001" min="0.0001">
                 <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
@@ -223,9 +254,9 @@
             </tbody>
         </table>
 
-        <h2>Deposit, Withdrawal & Support Log</h2>
+        <h2>System Log (Deposits, Claims, Withdrawals & Support)</h2>
         <div class="card">
-            <div id="adminLog" class="log-box">No requests yet.</div>
+            <div id="adminLog" class="log-box">No activity recorded yet.</div>
         </div>
     </div>
 </div>
@@ -238,11 +269,11 @@
         <button type="button" onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">&times;</button>
     </div>
     <div id="chatMessages" class="chat-messages">
-        <div class="msg msg-sys">Hi! Send your message here and it goes directly to the system log.</div>
+        <div class="msg msg-sys">Welcome! Send a message directly to the system log.</div>
     </div>
     <div class="chat-input-area">
         <input type="text" id="chatInput" placeholder="Type message..." onkeydown="if(event.key==='Enter') sendSupportMessage()">
-        <button class="btn" type="button" style="padding:8px 12px;" onclick="sendSupportMessage()">Send</button>
+        <button class="btn btn-blue" type="button" style="padding:8px 12px;" onclick="sendSupportMessage()">Send</button>
     </div>
 </div>
 
@@ -253,50 +284,41 @@
     const MIN_WITHDRAW_BNB = 0.0001;
     const CYCLE_SECONDS = 24 * 60 * 60;
 
-    const SLOTS = [
-        { id: 1, name: "Package 1", bnb: 0.02, roiPct: 1 },
-        { id: 2, name: "Package 2", bnb: 0.04, roiPct: 2 },
-        { id: 3, name: "Package 3", bnb: 0.08, roiPct: 2.25 },
-        { id: 4, name: "Package 4", bnb: 0.16, roiPct: 2.5 },
-        { id: 5, name: "Package 5", bnb: 0.32, roiPct: 3 },
-        { id: 6, name: "Package 6", bnb: 0.64, roiPct: 3 },
-        { id: 7, name: "Package 7", bnb: 1.28, roiPct: 4 },
-        { id: 8, name: "Package 8", bnb: 2.56, roiPct: 6 }
+    const LEVELS = [
+        { level: 1, bnb: 0.02, roiPct: 1 },
+        { level: 2, bnb: 0.04, roiPct: 2 },
+        { level: 3, bnb: 0.08, roiPct: 2.25 },
+        { level: 4, bnb: 0.16, roiPct: 2.5 },
+        { level: 5, bnb: 0.32, roiPct: 3 },
+        { level: 6, bnb: 0.64, roiPct: 3 },
+        { level: 7, bnb: 1.28, roiPct: 4 },
+        { level: 8, bnb: 2.56, roiPct: 6 }
     ];
 
     let provider = null;
     let signer = null;
     let userAddress = null;
     let bnbUsdPrice = 600;
-
     let availableBalance = 0;
-    // Per-slot state: { active: boolean, nextClaimAt: number | null }
-    let slotStates = {};
+    let levelStates = {};
 
-    function initDefaultSlotStates() {
-        slotStates = {};
-        for (const s of SLOTS) {
-            slotStates[s.id] = { active: false, nextClaimAt: null };
+    function initDefaultLevelStates() {
+        levelStates = {};
+        for (const item of LEVELS) {
+            levelStates[item.level] = { active: false, nextClaimAt: null };
         }
     }
-    initDefaultSlotStates();
+    initDefaultLevelStates();
 
-    function switchView(view) {
-        const home = document.getElementById("homeView");
-        const dash = document.getElementById("dashboardView");
-        const navHome = document.getElementById("navHome");
-        const navDash = document.getElementById("navDash");
-
-        if (view === "home") {
-            home.classList.remove("hidden");
-            dash.classList.add("hidden");
-            navHome.classList.add("active");
-            navDash.classList.remove("active");
+    function syncWalletScreen() {
+        const disc = document.getElementById("disconnectedScreen");
+        const conn = document.getElementById("connectedDashboard");
+        if (userAddress) {
+            disc.classList.add("hidden");
+            conn.classList.remove("hidden");
         } else {
-            home.classList.add("hidden");
-            dash.classList.remove("hidden");
-            navHome.classList.remove("active");
-            navDash.classList.add("active");
+            disc.classList.remove("hidden");
+            conn.classList.add("hidden");
         }
     }
 
@@ -308,12 +330,12 @@
                 bnbUsdPrice = parseFloat(data.price);
             }
         } catch (e) {
-            console.warn("Fallback BNB price in use.");
+            console.warn("Fallback BNB price used.");
         }
     }
 
-    function getSlotRewardBnb(slot) {
-        return Number(((slot.bnb * slot.roiPct) / 100).toFixed(6));
+    function getLevelReward(item) {
+        return Number(((item.bnb * item.roiPct) / 100).toFixed(6));
     }
 
     function formatHMS(ms) {
@@ -325,64 +347,85 @@
         return `${h}:${m}:${s}`;
     }
 
-    function renderSlots() {
-        const grid = document.getElementById("slotsGrid");
+    function renderLevels() {
+        const grid = document.getElementById("levelsGrid");
         if (!grid) return;
 
-        grid.innerHTML = SLOTS.map(s => {
-            const st = slotStates[s.id] || { active: false, nextClaimAt: null };
-            const reward = getSlotRewardBnb(s);
-
-            let claimSectionHtml = "";
-            if (!st.active) {
-                claimSectionHtml = `
-                    <div class="slot-claim-box">
-                        <div class="label">Claim unlocks after buying this level</div>
-                        <button class="btn full" style="margin-top:8px;" type="button" onclick="buyStall(${s.id})">
-                            Buy Package (${s.bnb} BNB)
-                        </button>
-                    </div>
-                `;
-            } else {
-                const rem = (st.nextClaimAt || 0) - Date.now();
-                const isReady = rem <= 0;
-                claimSectionHtml = `
-                    <div class="slot-claim-box">
-                        <div class="label">24h Claim Timer • Reward: +${reward} BNB</div>
-                        <div id="slotTimer_${s.id}" class="slot-timer">${formatHMS(rem)}</div>
-                        <div class="slot-actions">
-                            <button id="slotClaimBtn_${s.id}" class="btn btn-green full" type="button" ${isReady ? "" : "disabled"} onclick="claimSlotReward(${s.id})">
-                                Claim (${reward} BNB)
-                            </button>
-                            <button class="btn btn-outline" type="button" onclick="fastForwardSlot(${s.id})" title="Test 00:00:00">
-                                +24h Test
-                            </button>
-                        </div>
-                        <button class="btn btn-outline full" style="margin-top:8px;" type="button" onclick="buyStall(${s.id})">
-                            Buy Again (${s.bnb} BNB)
-                        </button>
-                    </div>
-                `;
-            }
+        grid.innerHTML = LEVELS.map(item => {
+            const st = levelStates[item.level] || { active: false, nextClaimAt: null };
+            const reward = getLevelReward(item);
+            const isActive = st.active;
+            const rem = (st.nextClaimAt || 0) - Date.now();
+            const canClaim = isActive && rem <= 0;
 
             return `
-                <div class="card">
-                    <div class="label">${s.name} • STALL #${s.id}</div>
-                    <div class="price">${s.bnb} BNB</div>
-                    <div class="roi">Daily Return: ${s.roiPct}%</div>
-                    ${claimSectionHtml}
+                <div class="level-card ${isActive ? "" : "locked"}">
+                    <div>
+                        <div class="level-top">
+                            <span class="level-badge">${item.level} Level</span>
+                            <span class="level-cost">${item.bnb} BNB</span>
+                        </div>
+
+                        <div class="matrix-tree">
+                            <div class="m-row">
+                                <div class="m-node top ${isActive ? "filled" : ""}">L${item.level}</div>
+                            </div>
+                            <div class="m-row">
+                                <div class="m-node ${isActive ? "filled" : ""}">1</div>
+                                <div class="m-node ${isActive ? "filled" : ""}">2</div>
+                            </div>
+                            <div class="m-row">
+                                <div class="m-node ${isActive ? "filled" : ""}">3</div>
+                                <div class="m-node ${isActive ? "filled" : ""}">4</div>
+                                <div class="m-node ${isActive ? "filled" : ""}">5</div>
+                                <div class="m-node ${isActive ? "filled" : ""}">6</div>
+                            </div>
+                        </div>
+
+                        <div class="level-meta">
+                            <span>ROI: ${item.roiPct}%</span>
+                            <span>+${reward} BNB</span>
+                        </div>
+
+                        ${isActive ? `
+                            <div class="level-timer-box">
+                                <div class="level-timer-label">24h Claim Timer</div>
+                                <div id="lvlTimer_${item.level}" class="level-timer-val">${formatHMS(rem)}</div>
+                            </div>
+                        ` : ""}
+                    </div>
+
+                    <div class="level-actions">
+                        ${isActive ? `
+                            <button id="lvlClaimBtn_${item.level}" class="level-btn btn-green" type="button" ${canClaim ? "" : "disabled"} onclick="claimLevel(${item.level})">
+                                Claim (${reward} BNB)
+                            </button>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn-outline" style="flex:1;" type="button" onclick="fastForwardLevel(${item.level})">
+                                    +24h Test
+                                </button>
+                                <button class="btn-outline" style="flex:1;" type="button" onclick="buyLevel(${item.level})">
+                                    Re-Buy
+                                </button>
+                            </div>
+                        ` : `
+                            <button class="level-btn btn-light" type="button" onclick="buyLevel(${item.level})">
+                                Activate (${item.bnb} BNB)
+                            </button>
+                        `}
+                    </div>
                 </div>
             `;
         }).join("");
     }
 
-    function updateSlotTimersLive() {
-        for (const s of SLOTS) {
-            const st = slotStates[s.id];
+    function updateLevelTimersLive() {
+        for (const item of LEVELS) {
+            const st = levelStates[item.level];
             if (!st || !st.active) continue;
 
-            const timerEl = document.getElementById(`slotTimer_${s.id}`);
-            const claimBtn = document.getElementById(`slotClaimBtn_${s.id}`);
+            const timerEl = document.getElementById(`lvlTimer_${item.level}`);
+            const claimBtn = document.getElementById(`lvlClaimBtn_${item.level}`);
             if (!timerEl || !claimBtn) continue;
 
             const rem = (st.nextClaimAt || 0) - Date.now();
@@ -401,38 +444,4 @@
     function addLog(text) {
         const box = document.getElementById("adminLog");
         if (!box) return;
-        if (box.textContent.includes("No requests yet")) box.innerHTML = "";
-        const div = document.createElement("div");
-        div.className = "log-item";
-        div.textContent = text;
-        box.prepend(div);
-    }
-
-    function saveUserState() {
-        if (!userAddress) return;
-        const key = "earth_cap_v3_" + userAddress.toLowerCase();
-        localStorage.setItem(key, JSON.stringify({
-            availableBalance,
-            slotStates
-        }));
-    }
-
-    function loadUserState() {
-        initDefaultSlotStates();
-        if (!userAddress) {
-            availableBalance = 0;
-            return;
-        }
-        const key = "earth_cap_v3_" + userAddress.toLowerCase();
-        const saved = localStorage.getItem(key);
-        if (saved) {
-            try {
-                const parsed = JSON.parse(saved);
-                availableBalance = Number(parsed.availableBalance) || 0;
-                if (parsed.slotStates) {
-                    for (const s of SLOTS) {
-                        if (parsed.slotStates[s.id]) {
-                            slotStates[s.id] = {
-                                active: Boolean(parsed.slotStates[s.id].active),
-                                nextClaimAt: parsed.slotStates[s.id].nextClaimAt || null
-                            };
+        if (box.t
