@@ -207,15 +207,80 @@ td:last-child{text-align:right;color:#facc15;font-weight:bold}
     </button>
 
     <p id="walletAddress"></p>
-    <p id="network"></p>
-</div> async function connectWallet() {
+    <p id="network"></p><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EARTH CAPITAL WALLET</title>
+
+<style>
+body {
+    background: #101820;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 40px 15px;
+}
+
+.wallet-box {
+    background: #1c2935;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 400px;
+    margin: auto;
+}
+
+h2 {
+    color: #00d09c;
+}
+
+button {
+    background: #00d09c;
+    color: #101820;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+p {
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wallet-box">
+
+<h2>EARTH CAPITAL WALLET</h2>
+
+<p id="walletStatus">Wallet Not Connected</p>
+
+<button onclick="connectWallet()">
+Connect Wallet
+</button>
+
+<p id="walletAddress"></p>
+<p id="network"></p>
+
+</div>
+
+<script>
+
+async function connectWallet() {
 
     if (!window.ethereum) {
-        alert("Please install MetaMask Wallet");
+        alert("Please install MetaMask or a compatible Web3 wallet.");
         return;
     }
 
     try {
+
         const accounts = await window.ethereum.request({
             method: "eth_requestAccounts"
         });
@@ -232,12 +297,27 @@ td:last-child{text-align:right;color:#facc15;font-weight:bold}
             method: "eth_chainId"
         });
 
-        document.getElementById("network").innerText =
-            chainId === "0x38"
-            ? "Network: BNB Smart Chain"
-            : "Network: Other Network";
+        if (chainId === "0x38") {
+
+            document.getElementById("network").innerText =
+                "Network: BNB Smart Chain";
+
+        } else {
+
+            document.getElementById("network").innerText =
+                "Network: Other Network (Please select BNB Smart Chain)";
+
+        }
 
     } catch (error) {
-        alert("Wallet connection failed");
+
+        document.getElementById("walletStatus").innerText =
+            "Wallet Connection Failed";
+
     }
 }
+
+</script>
+
+</body>
+</html>
