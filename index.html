@@ -12,7 +12,6 @@
             --card: rgba(19, 29, 49, 0.88);
             --card-hover: rgba(25, 38, 64, 0.96);
             --accent: #f5b927;
-            --accent-hover: #ffca42;
             --accent-soft: rgba(245, 185, 39, 0.14);
             --text: #f8fafc;
             --text-secondary: #cbd5e1;
@@ -20,7 +19,6 @@
             --ok: #10b981;
             --ok-soft: rgba(16, 185, 129, 0.15);
             --err: #f87171;
-            --err-soft: rgba(248, 113, 113, 0.14);
             --border: rgba(148, 163, 184, 0.16);
             --border-strong: rgba(245, 185, 39, 0.35);
             --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
@@ -423,7 +421,7 @@
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="banner">Connect your wallet to view your balance and purchase a package.</div>
+    <div id="globalStatus" class="banner">Connect your wallet to view your original invested BNB and purchase a package.</div>
 
     <div class="grid-4">
         <div class="card">
@@ -439,8 +437,8 @@
             <div id="slotCount" class="val">0</div>
         </div>
         <div class="card">
-            <div class="label">Available ROI</div>
-            <div id="availBal" class="val">0.0500 BNB</div>
+            <div class="label">Original Invested</div>
+            <div id="investedBal" class="val">0.0000 BNB</div>
         </div>
     </div>
 
@@ -455,10 +453,10 @@
         <span class="section-sub">5% Withdrawal Fee</span>
     </div>
     <div class="card">
-        <div class="label">Submitting a withdrawal logs the user wallet address, total amount, 5% fee, and net payout to the activity log (and Telegram if configured).</div>
+        <div class="label">Withdrawals are available only when you have recorded invested BNB in this wallet. Submitting logs the wallet address, total amount, 5% fee, and net payout.</div>
         <div class="row">
             <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001">
-            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
+            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()" disabled>Withdraw</button>
         </div>
         <div id="wdStatus" class="status"></div>
     </div>
@@ -489,13 +487,14 @@
 
     <div class="section-head">
         <h2>Deposit & Withdrawal Activity Log</h2>
-        <span class="section-sub">Session Records</span>
+        <span class="section-sub">Wallet Session Records</span>
     </div>
     <div class="card">
         <div id="adminLog" class="log-box">No requests recorded yet.</div>
     </div>
 </div>
-   <script>
+
+<script>
     const FUNDING_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
     const BSC_CHAIN_ID = "0x38";
     const WITHDRAW_FEE_PCT = 5;
@@ -517,9 +516,75 @@
     let provider = null;
     let signer = null;
     let userAddress = null;
-    let availableBalance = 0;
+    let originalInvestedBnb = 0;
     let activeSlots = 0;
+    let logs = [];
     let listenersAttached = false;
+
+    function getStorageKey(address) {
+        return `earth_capital_state_${address.toLowerCase()}`;
+    }
+
+    function loadWalletState(address) {
+        if (!address) {
+            originalInvestedBnb = 0;
+            activeSlots = 0;
+            logs = [];
+            renderLogs();
+            return;
+        }
+        try {
+            const raw = localStorage.getItem(getStorageKey(address));
+            if (!raw) {
+                originalInvestedBnb = 0;
+                activeSlots = 0;
+                logs = [];
+                renderLogs();
+                return;
+            }
+            const parsed = JSON.parse(raw);
+            originalInvestedBnb = Number(parsed.originalInvestedBnb) || 0;
+            activeSlots = Number(parsed.activeSlots) || 0;
+            logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+        } catch (e) {
+            originalInvestedBnb = 0;
+            activeSlots = 0;
+            logs = [];
+        }
+        renderLogs();
+    }
+
+    function saveWalletState() {
+        if (!userAddress) return;
+        try {
+            localStorage.setItem(getStorageKey(userAddress), JSON.stringify({
+                originalInvestedBnb,
+                activeSlots,
+                logs
+            }));
+        } catch (e) {
+            console.error("Storage save error:", e);
+        }
+    }
+
+    function renderLogs() {
+        const box = document.getElementById("adminLog");
+        if (!box) return;
+        if (!logs.length) {
+            box.textContent = "No requests recorded yet.";
+            return;
+        }
+        box.innerHTML = logs.map(item => `<div class="log-item">${escapeHtml(item)}</div>`).join("");
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
 
     function renderSlots() {
         const grid = document.getElementById("slotsGrid");
@@ -553,13 +618,9 @@
     }
 
     function addLog(text) {
-        const box = document.getElementById("adminLog");
-        if (!box) return;
-        if (box.textContent.includes("No requests recorded yet")) box.innerHTML = "";
-        const div = document.createElement("div");
-        div.className = "log-item";
-        div.textContent = text;
-        box.prepend(div);
+        logs.unshift(text);
+        renderLogs();
+        saveWalletState();
     }
 
     async function notifyTelegram(msg) {
@@ -600,162 +661,9 @@
     }
 
     async function refreshBalances() {
-        document.getElementById("availBal").textContent = availableBalance.toFixed(4) + " BNB";
+        document.getElementById("investedBal").textContent = originalInvestedBnb.toFixed(4) + " BNB";
         document.getElementById("slotCount").textContent = String(activeSlots);
 
-        if (!provider || !userAddress) {
-            document.getElementById("walletAddr").textContent = "Not Connected";
-            document.getElementById("bnbBal").textContent = "0.000 BNB";
-            document.getElementById("connectBtn").textContent = "Connect Wallet";
-            setNetworkBadge(false, "BNB Smart Chain");
-            return;
-        }
-
-        document.getElementById("walletAddr").textContent = userAddress;
-        document.getElementById("connectBtn").textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
-
-        try {
-            const network = await provider.getNetwork();
-            const isBsc = network.chainId === 56;
-            setNetworkBadge(isBsc, isBsc ? "BSC Connected" : `Chain ID: ${network.chainId}`);
-
-            const wei = await provider.getBalance(userAddress);
-            const bnb = parseFloat(ethers.utils.formatEther(wei));
-            document.getElementById("bnbBal").textContent = bnb.toFixed(3) + " BNB";
-        } catch (e) {
-            setNetworkBadge(false, "BNB Smart Chain");
-            document.getElementById("bnbBal").textContent = "0.000 BNB";
-        }
-    }
-
-    function attachWalletListeners() {
-        if (!window.ethereum || listenersAttached) return;
-        listenersAttached = true;
-
-        window.ethereum.on("accountsChanged", async (accounts) => {
-            if (!accounts || !accounts.length) {
-                userAddress = null;
-                signer = null;
-                await refreshBalances();
-                setStatus("globalStatus", "Wallet disconnected.", "err");
-            } else {
-                provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-                signer = provider.getSigner();
-                userAddress = accounts[0];
-                await refreshBalances();
-                setStatus("globalStatus", "Wallet account updated.", "ok");
-            }
-        });
-
-        window.ethereum.on("chainChanged", async () => {
-            if (userAddress && window.ethereum) {
-                provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-                signer = provider.getSigner();
-                await refreshBalances();
-                setStatus("globalStatus", "Network changed. Ensure BNB Smart Chain is active before purchasing.");
-            }
-        });
-    }
-
-    async function connectWallet() {
-        if (location.protocol === "file:") {
-            setStatus("globalStatus", "Page is opened via file://. Please serve it over a local server or an https:// URL.", "err");
-            return;
-        }
-        if (typeof window.ethereum === "undefined") {
-            setStatus("globalStatus", "No injected wallet detected. Open this page inside a Web3 wallet browser or install a wallet extension.", "err");
-            return;
-        }
-
-        try {
-            setStatus("globalStatus", "Connecting to wallet...");
-            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-            await provider.send("eth_requestAccounts", []);
-            await ensureBscNetwork();
-
-            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-            signer = provider.getSigner();
-            userAddress = await signer.getAddress();
-            attachWalletListeners();
-            await refreshBalances();
-            setStatus("globalStatus", "Wallet connected. Select any package below to purchase.", "ok");
-        } catch (err) {
-            setStatus("globalStatus", "Connection failed: " + (err && err.message ? err.message : "Request rejected"), "err");
-        }
-    }
-
-    async function buyStall(amountBnb, slotId) {
-        if (!userAddress || !signer) {
-            setStatus("globalStatus", "Please connect your wallet first.", "err");
-            return;
-        }
-        try {
-            await ensureBscNetwork();
-            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-            signer = provider.getSigner();
-
-            setStatus("globalStatus", `Confirm Package #${slotId} (${amountBnb} BNB) in your wallet...`);
-            const tx = await signer.sendTransaction({
-                to: FUNDING_WALLET,
-                value: ethers.utils.parseEther(amountBnb)
-            });
-
-            setStatus("globalStatus", `Transaction sent (${tx.hash.slice(0, 12)}...). Waiting for confirmation...`);
-            await tx.wait();
-
-            activeSlots += 1;
-            await refreshBalances();
-
-            const logText = `[PACKAGE PURCHASED]\nWallet: ${userAddress}\nPackage: #${slotId} (${amountBnb} BNB)\nTx Hash: ${tx.hash}`;
-            addLog(logText);
-            await notifyTelegram(logText);
-            setStatus("globalStatus", `Package #${slotId} (${amountBnb} BNB) purchased successfully.`, "ok");
-        } catch (err) {
-            setStatus("globalStatus", "Purchase failed: " + (err && err.message ? err.message : "Transaction rejected"), "err");
-        }
-    }
-
-    async function submitWithdrawal() {
-        if (!userAddress) {
-            setStatus("wdStatus", "Please connect your wallet first.", "err");
-            return;
-        }
-        const rawVal = document.getElementById("wdAmount").value;
-        const amount = parseFloat(rawVal);
-        if (!rawVal || isNaN(amount) || amount <= 0) {
-            setStatus("wdStatus", "Please enter a valid BNB amount.", "err");
-            return;
-        }
-        if (amount > availableBalance) {
-            setStatus("wdStatus", `Amount cannot exceed available balance (${availableBalance.toFixed(4)} BNB).`, "err");
-            return;
-        }
-
         const wdBtn = document.getElementById("wdBtn");
-        wdBtn.disabled = true;
-        try {
-            if (signer) {
-                await signer.signMessage(`EARTH CAPITAL Withdrawal Request\nWallet: ${userAddress}\nAmount: ${amount} BNB`);
-            }
-
-            const fee = (amount * WITHDRAW_FEE_PCT) / 100;
-            const netPayable = amount - fee;
-            availableBalance = Number((availableBalance - amount).toFixed(6));
-            await refreshBalances();
-
-            const record = `[WITHDRAWAL REQUEST]\nUser Wallet: ${userAddress}\nRequested: ${amount} BNB\nFee (5%): ${fee.toFixed(6)} BNB\nNet Payable: ${netPayable.toFixed(6)} BNB\nTime: ${new Date().toLocaleString()}`;
-            addLog(record);
-            await notifyTelegram(record);
-
-            document.getElementById("wdAmount").value = "";
-            setStatus("wdStatus", `Request logged. Net payable after 5% fee: ${netPayable.toFixed(6)} BNB.`, "ok");
-        } catch (err) {
-            setStatus("wdStatus", "Withdrawal cancelled: " + (err && err.message ? err.message : "Signature rejected"), "err");
-        } finally {
-            wdBtn.disabled = false;
-        }
-    }
-
-    renderSlots();
-    refreshBalances();
-</script> 
+        if (wdBtn) {
+            wdBtn.disabled = !userAddres
