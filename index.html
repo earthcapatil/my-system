@@ -9,7 +9,6 @@
         :root {
             --bg: #0f1115;
             --card: #181b22;
-            --card-2: #222732;
             --blue-grad: linear-gradient(160deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
             --accent: #f3ba2f;
             --blue-btn: #2563eb;
@@ -31,14 +30,14 @@
         .header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
         .btn {
-            background: var(--accent); color: #000; border: none; padding: 10px 16px;
-            border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
-            text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+            background: var(--accent); color: #000; border: none; padding: 11px 18px;
+            border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            touch-action: manipulation;
         }
         .btn-blue { background: var(--blue-btn); color: #fff; }
         .btn-green { background: var(--ok); color: #fff; }
         .btn-light { background: #ffffff; color: #111827; font-weight: 700; }
-        .btn-dark { background: #2a2f3d; color: #cbd5e1; font-weight: 700; }
         .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -47,23 +46,23 @@
         .ok-txt { color: var(--ok); }
         .err-txt { color: var(--err); }
 
-        /* Disconnected Screen */
         .connect-gate {
             background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 44px 20px; text-align: center; margin-top: 16px;
+            padding: 40px 20px; text-align: center; margin-top: 16px;
         }
         .connect-gate h1 { font-size: 1.65rem; margin-bottom: 10px; }
-        .connect-gate p { color: var(--muted); margin-bottom: 22px; font-size: 0.95rem; max-width: 520px; margin-inline: auto; }
-        .wallet-options {
-            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px;
-        }
-        .helper-note {
-            margin-top: 18px; padding: 12px; border-radius: 10px; background: #11151d;
-            border: 1px solid var(--border); font-size: 0.82rem; color: var(--muted);
-            max-width: 540px; margin-inline: auto;
-        }
+        .connect-gate p { color: var(--muted); margin-bottom: 22px; font-size: 0.95rem; }
 
-        /* Stats Strip */
+        .info-strip {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px; margin-top: 26px; text-align: left;
+        }
+        .info-box {
+            background: #12151c; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+        }
+        .info-title { font-size: 0.9rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+        .info-line { font-size: 0.82rem; color: #cbd5e1; margin: 4px 0; display: flex; justify-content: space-between; }
+
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
         .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
         .label { font-size: 0.82rem; color: var(--muted); }
@@ -72,7 +71,6 @@
 
         h2 { font-size: 1.15rem; margin: 26px 0 14px; border-left: 4px solid var(--blue-btn); padding-left: 10px; }
 
-        /* Level 1 to Level 8 Matrix Cards */
         .levels-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -90,8 +88,6 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            position: relative;
-            overflow: hidden;
             box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
         }
         .level-card.locked {
@@ -99,9 +95,7 @@
             border-color: #363c4d;
         }
 
-        .level-top {
-            display: flex; justify-content: space-between; align-items: center; gap: 6px;
-        }
+        .level-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
         .level-badge {
             background: #ffffff; color: #1e3a8a; font-weight: 800; font-size: 0.82rem;
             padding: 5px 10px; border-radius: 8px;
@@ -109,11 +103,7 @@
         .level-card.locked .level-badge { background: #374151; color: #e5e7eb; }
         .level-cost { font-size: 0.85rem; font-weight: 800; color: #fde68a; }
 
-        /* Matrix Tree Visual */
-        .matrix-tree {
-            display: flex; flex-direction: column; align-items: center; gap: 8px;
-            margin: 14px 0 10px;
-        }
+        .matrix-tree { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 14px 0 10px; }
         .m-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
         .m-node {
             width: 34px; height: 34px; border-radius: 50%;
@@ -123,11 +113,8 @@
             font-size: 0.65rem; font-weight: 800; color: rgba(255,255,255,0.85);
         }
         .m-node.top { width: 46px; height: 46px; font-size: 0.75rem; }
-        .m-node.filled {
-            background: rgba(255,255,255,0.35); border-color: #ffffff; color: #ffffff;
-        }
+        .m-node.filled { background: rgba(255,255,255,0.35); border-color: #ffffff; color: #ffffff; }
 
-        /* Timer & Claim inside Active Level */
         .level-timer-box {
             background: rgba(15, 23, 42, 0.55);
             border: 1px solid rgba(255,255,255,0.22);
@@ -153,7 +140,6 @@
             font-weight: 800; font-size: 0.85rem; cursor: pointer;
         }
 
-        /* Withdraw & Tables & Logs */
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
         .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
         input {
@@ -166,7 +152,6 @@
         .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.83rem; max-height: 250px; overflow-y: auto; }
         .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
 
-        /* Support Chat */
         .chat-toggle {
             position: fixed; bottom: 20px; right: 20px; z-index: 100;
             background: var(--blue-btn); color: #fff; border: none; padding: 12px 18px;
@@ -197,35 +182,50 @@
 <header>
     <div class="logo">EARTH CAPITAL</div>
     <div class="header-right">
-        <button id="connectBtn" class="btn btn-blue" type="button" onclick="connectWallet()">Connect Wallet</button>
-        <button id="disconnectBtn" class="btn btn-dark hidden" type="button" onclick="disconnectWallet()">Disconnect</button>
+        <button id="connectBtn" class="btn btn-blue" type="button">Connect Wallet</button>
     </div>
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="status">Connect your wallet to access Levels 1 to 8, 24-hour timers, and claim rewards.</div>
+    <div id="globalStatus" class="status">Connect your Web3 wallet to access Levels 1 to 8, 24-hour timers, and claim rewards.</div>
 
-    <!-- SHOWN BEFORE WALLET IS CONNECTED -->
     <div id="disconnectedScreen" class="connect-gate">
         <h1>Connect Your Wallet</h1>
-        <p>Apna Web3 wallet (MetaMask, Trust Wallet, Binance) connect karein ya Preview Mode mein dashboard khol kar plans dekhein.</p>
-        <div class="wallet-options">
-            <button class="btn btn-blue" type="button" onclick="connectWallet()">Connect Web3 Wallet</button>
-            <a id="metamaskDeepLink" class="btn btn-light" href="#">Open in MetaMask App</a>
-            <button class="btn btn-green" type="button" onclick="connectPreviewWallet()">Enter Dashboard (Preview Mode)</button>
-        </div>
-        <div class="helper-note">
-            <strong>Note:</strong> Agar aap normal mobile browser (Chrome) use kar rahe hain, toh direct Web3 wallet detect nahi hota. Real BNB transaction ke liye <strong>MetaMask / Trust Wallet Browser</strong> mein kholein, ya abhi plans aur ROI dekhne ke liye <strong>Enter Dashboard</strong> dabayein.
+        <p>To continue, please connect your wallet</p>
+        <button id="gateConnectBtn" class="btn btn-blue" type="button">Connect Wallet</button>
+
+        <div class="info-strip">
+            <div class="info-box">
+                <div class="info-title">Level Price & 24h ROI (Level 1–8)</div>
+                <div class="info-line"><span>Level 1: 0.01 BNB</span><span>1.5% / 24h</span></div>
+                <div class="info-line"><span>Level 2: 0.02 BNB</span><span>2.0% / 24h</span></div>
+                <div class="info-line"><span>Level 3: 0.04 BNB</span><span>2.5% / 24h</span></div>
+                <div class="info-line"><span>Level 4: 0.08 BNB</span><span>3.0% / 24h</span></div>
+                <div class="info-line"><span>Level 5: 0.16 BNB</span><span>3.5% / 24h</span></div>
+                <div class="info-line"><span>Level 6: 0.32 BNB</span><span>4.0% / 24h</span></div>
+                <div class="info-line"><span>Level 7: 0.64 BNB</span><span>5.0% / 24h</span></div>
+                <div class="info-line"><span>Level 8: 1.28 BNB</span><span>6.0% / 24h</span></div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-title">Referral Income (7 Levels)</div>
+                <div class="info-line"><span>Level 1</span><span>6.0%</span></div>
+                <div class="info-line"><span>Level 2</span><span>4.0%</span></div>
+                <div class="info-line"><span>Level 3</span><span>2.5%</span></div>
+                <div class="info-line"><span>Level 4</span><span>2.0%</span></div>
+                <div class="info-line"><span>Level 5</span><span>1.5%</span></div>
+                <div class="info-line"><span>Level 6</span><span>0.8%</span></div>
+                <div class="info-line"><span>Level 7</span><span>0.5%</span></div>
+                <div class="info-line"><span>Withdraw Fee</span><span>5% (Min 0.0001 BNB)</span></div>
+            </div>
         </div>
     </div>
 
-    <!-- SHOWN AFTER WALLET IS CONNECTED -->
     <div id="connectedDashboard" class="hidden">
         <div class="grid-4">
             <div class="stat-card">
                 <div class="label">Connected Wallet</div>
                 <div id="walletAddr" class="val" style="font-size:0.92rem;">Not Connected</div>
-                <div id="walletModeBadge" class="sub-val">BSC Mainnet</div>
             </div>
             <div class="stat-card">
                 <div class="label">Wallet Balance (Exact Fund)</div>
@@ -251,7 +251,7 @@
             <div class="label">Withdraw anytime (no 24h limit). Minimum withdrawal is 0.0001 BNB. 5% fee applies.</div>
             <div class="row">
                 <input type="number" id="wdAmount" placeholder="Amount in BNB (min 0.0001)" step="0.0001" min="0.0001">
-                <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
+                <button id="wdBtn" class="btn btn-green" type="button">Withdraw</button>
             </div>
             <div id="wdStatus" class="status"></div>
         </div>
@@ -279,30 +279,29 @@
     </div>
 </div>
 
-<!-- SUPPORT CHAT -->
-<button class="chat-toggle" type="button" onclick="toggleChat()">Support Chat</button>
+<button id="chatToggleBtn" class="chat-toggle" type="button">Support Chat</button>
 <div id="chatBox" class="chat-box">
     <div class="chat-header">
         <span>Support Chat</span>
-        <button type="button" onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">&times;</button>
+        <button id="chatCloseBtn" type="button" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">&times;</button>
     </div>
     <div id="chatMessages" class="chat-messages">
         <div class="msg msg-sys">Welcome! Send a message directly to the system log.</div>
     </div>
     <div class="chat-input-area">
-        <input type="text" id="chatInput" placeholder="Type message..." onkeydown="if(event.key==='Enter') sendSupportMessage()">
-        <button class="btn btn-blue" type="button" style="padding:8px 12px;" onclick="sendSupportMessage()">Send</button>
+        <input type="text" id="chatInput" placeholder="Type message...">
+        <button id="chatSendBtn" class="btn btn-blue" type="button" style="padding:8px 12px;">Send</button>
     </div>
 </div>
 
 <script>
+(function () {
     const FUNDING_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
     const BSC_CHAIN_ID = "0x38";
     const WITHDRAW_FEE_PCT = 5;
     const MIN_WITHDRAW_BNB = 0.0001;
     const CYCLE_SECONDS = 24 * 60 * 60;
 
-    // UPDATED AFFORDABLE LEVEL COSTS & DAILY ROI %
     const LEVELS = [
         { level: 1, bnb: 0.01, roiPct: 1.5 },
         { level: 2, bnb: 0.02, roiPct: 2.0 },
@@ -317,20 +316,9 @@
     let provider = null;
     let signer = null;
     let userAddress = null;
-    let isPreviewMode = false;
-    let previewBnbBalance = 5.0;
     let bnbUsdPrice = 600;
     let availableBalance = 0;
     let levelStates = {};
-
-    // Set MetaMask Deep Link dynamically for current URL
-    (function setupDeepLink() {
-        const cleanUrl = window.location.href.replace(/^https?:\/\//, "");
-        const mmLink = document.getElementById("metamaskDeepLink");
-        if (mmLink) {
-            mmLink.href = "https://metamask.app.link/dapp/" + cleanUrl;
-        }
-    })();
 
     function initDefaultLevelStates() {
         levelStates = {};
@@ -338,45 +326,38 @@
             levelStates[item.level] = { active: false, nextClaimAt: null };
         }
     }
-    initDefaultLevelStates();
 
-    function getInjectedProvider() {
-        if (window.ethereum) {
-            if (window.ethereum.providers && window.ethereum.providers.length) {
-                return window.ethereum.providers.find(p => p.isMetaMask) || window.ethereum.providers[0];
+    function getWeb3Provider() {
+        try {
+            if (window.ethereum) {
+                if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length) {
+                    return window.ethereum.providers[0];
+                }
+                return window.ethereum;
             }
-            return window.ethereum;
-        }
-        if (window.BinanceChain) return window.BinanceChain;
-        if (window.trustwallet) return window.trustwallet;
+            if (window.BinanceChain) return window.BinanceChain;
+            if (window.trustwallet) return window.trustwallet;
+        } catch (e) {}
         return null;
+    }
+
+    function setStatus(id, text, type = "") {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = "status " + (type === "ok" ? "ok-txt" : type === "err" ? "err-txt" : "");
+        el.textContent = text;
     }
 
     function syncWalletScreen() {
         const disc = document.getElementById("disconnectedScreen");
         const conn = document.getElementById("connectedDashboard");
-        const discBtn = document.getElementById("disconnectBtn");
-
+        if (!disc || !conn) return;
         if (userAddress) {
             disc.classList.add("hidden");
             conn.classList.remove("hidden");
-            discBtn.classList.remove("hidden");
         } else {
             disc.classList.remove("hidden");
             conn.classList.add("hidden");
-            discBtn.classList.add("hidden");
-        }
-    }
-
-    async function fetchLiveBnbPrice() {
-        try {
-            const res = await fetch("https://api.binance.com/api/v3/ticker/price?symbol=BNBUSDT");
-            const data = await res.json();
-            if (data && data.price) {
-                bnbUsdPrice = parseFloat(data.price);
-            }
-        } catch (e) {
-            // Keep fallback price
         }
     }
 
@@ -391,6 +372,55 @@
         const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
         const s = String(totalSec % 60).padStart(2, "0");
         return `${h}:${m}:${s}`;
+    }
+
+    function addLog(text) {
+        const box = document.getElementById("adminLog");
+        if (!box) return;
+        if (box.textContent.includes("No activity recorded")) box.innerHTML = "";
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.textContent = text;
+        box.prepend(div);
+    }
+
+    function saveUserState() {
+        if (!userAddress) return;
+        try {
+            const key = "earth_cap_web3_" + userAddress.toLowerCase();
+            localStorage.setItem(key, JSON.stringify({
+                availableBalance,
+                levelStates
+            }));
+        } catch (e) {}
+    }
+
+    function loadUserState() {
+        initDefaultLevelStates();
+        availableBalance = 0;
+        if (!userAddress) return;
+        try {
+            const key = "earth_cap_web3_" + userAddress.toLowerCase();
+            const saved = localStorage.getItem(key);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                availableBalance = Number(parsed.availableBalance) || 0;
+                if (parsed.levelStates) {
+                    for (const item of LEVELS) {
+                        if (parsed.levelStates[item.level]) {
+                            levelStates[item.level] = {
+                                active: Boolean(parsed.levelStates[item.level].active),
+                                nextClaimAt: parsed.levelStates[item.level].nextClaimAt || null
+                            };
+                        }
+                    }
+                }
+            }
+        } catch (e) {}
+    }
+
+    function getActiveLevelCount() {
+        return LEVELS.filter(item => levelStates[item.level] && levelStates[item.level].active).length;
     }
 
     function renderLevels() {
@@ -408,27 +438,4 @@
                 <div class="level-card ${isActive ? "" : "locked"}">
                     <div>
                         <div class="level-top">
-                            <span class="level-badge">Level ${item.level}</span>
-                            <span class="level-cost">${item.bnb} BNB</span>
-                        </div>
-
-                        <div class="matrix-tree">
-                            <div class="m-row">
-                                <div class="m-node top ${isActive ? "filled" : ""}">L${item.level}</div>
-                            </div>
-                            <div class="m-row">
-                                <div class="m-node ${isActive ? "filled" : ""}">1</div>
-                                <div class="m-node ${isActive ? "filled" : ""}">2</div>
-                            </div>
-                            <div class="m-row">
-                                <div class="m-node ${isActive ? "filled" : ""}">3</div>
-                                <div class="m-node ${isActive ? "filled" : ""}">4</div>
-                                <div class="m-node ${isActive ? "filled" : ""}">5</div>
-                                <div class="m-node ${isActive ? "filled" : ""}">6</div>
-                            </div>
-                        </div>
-
-                        <div class="level-meta">
-                            <span>ROI: ${item.roiPct}% / 24h</span>
-                            <span>+${reward} BNB</span>
-                        </div>
+                            <span class="level-badge">L
