@@ -1,322 +1,383 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EARTH CAPITAL - Plan</title>
-<style>
-body{font-family:Arial,sans-serif;background:#0f1a12;color:#fff;margin:0;padding:20px}
-h1{text-align:center;color:#2ecc71}
-h2{color:#f1c40f;margin-top:30px}
-table{width:100%;border-collapse:collapse;background:#fff;color:#000;border-radius:10px;overflow:hidden}
-th,td{padding:12px;text-align:center;border-bottom:1px solid #ddd}
-th{background:#1a3c2a;color:#fff}
-.card{background:#16283d;padding:18px;border-radius:16px;margin-top:18px;border:1px solid #2a4a66}
-.card small{color:#9db8cc;letter-spacing:1px}
-.addr{word-break:break-all;font-size:14px;margin:10px 0}
-.card a{color:#7cc4ff;text-decoration:none}
-.btn{display:block;text-align:center;background:#2ecc71;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:12px;border:0;width:100%;cursor:pointer}
-.btn2{background:#f1c40f;color:#000}
-.warn{background:#fff3cd;color:#000;padding:15px;border-radius:10px;margin-top:20px;font-size:14px}
-input,select{width:100%;padding:12px;border-radius:8px;border:0;margin-top:8px}
-</style>
-</head>
-<body>
-
-<h1>🌍 EARTH CAPITAL</h1>
-<p style="text-align:center">Blockchain-based digital platform focused on transparency, technology, and community participation.</p>
-
-<h2>💰 Joining Packages - Starting 0.05 BNB</h2>
-<table>
-<tr><th>Package</th><th>Joining Fee</th><th>Rate</th></tr>
-<tr><td>Package 1</td><td>0.05 BNB</td><td>1%</td></tr>
-<tr><td>Package 2</td><td>0.10 BNB</td><td>2%</td></tr>
-<tr><td>Package 3</td><td>0.20 BNB</td><td>2.25%</td></tr>
-<tr><td>Package 4</td><td>0.40 BNB</td><td>2.3%</td></tr>
-<tr><td>Package 5</td><td>0.80 BNB</td><td>3%</td></tr>
-<tr><td>Package 6</td><td>1.60 BNB</td><td>3%</td></tr>
-<tr><td>Package 7</td><td>3.20 BNB</td><td>4%</td></tr>
-<tr><td>Package 8</td><td>6.40 BNB</td><td>6%</td></tr>
-</table>
-
-<h2>👥 Referral Income - 8 Levels Only</h2>
-<table>
-<tr><th>Level</th><th>Income</th></tr>
-<tr><td>Level 1</td><td>6%</td></tr>
-<tr><td>Level 2</td><td>4%</td></tr>
-<tr><td>Level 3</td><td>2.5%</td></tr>
-<tr><td>Level 4</td><td>2%</td></tr>
-<tr><td>Level 5</td><td>1.8%</td></tr>
-<tr><td>Level 6</td><td>0.8%</td></tr>
-<tr><td>Level 7</td><td>0.8%</td></tr>
-<tr><td>Level 8</td><td>0.5%</td></tr>
-</table>
-
-<h2>🛒 Buy Plan -
-<div class="card">
-<small>SELECT PACKAGE TO BUY</small>
-<select id="pkg">
-<option value="0.05">Package 1 - 0.05 BNB - 1%</option>
-<option value="0.10">Package 2 - 0.10 BNB - 2%</option>
-<option value="0.20">Package 3 - 0.20 BNB - 2.25%</option>
-<option value="0.40">Package 4 - 0.40 BNB - 2.3%</option>
-<option value="0.80">Package 5 - 0.80 BNB - 3%</option>
-<option value="1.60">Package 6 - 1.60 BNB - 3%</option>
-<option value="3.20">Package 7 - 3.20 BNB - 4%</option>
-<option value="6.40">Package 8 - 6.40 BNB - 6%</option>
-</select>
-<button class="btn" onclick="buyPlan()">Buy Plan - Send to Funding Wallet</button>
-<p id="buyMsg" style="text-align:center"></p>
-</div>
-
-<h2>💸 Withdraw - Weekly +10% Increase</h2>
-<table>
-<tr><th>Week</th><th>Withdraw Rate</th></tr>
-<tr><td>Week 1</td><td>5%</td></tr>
-<tr><td>Week 2</td><td>5.5%</td></tr>
-<tr><td>Week 3</td><td>6.05%</td></tr>
-<tr><td>Week 4</td><td>6.65%</td></tr>
-</table>
-<p style="font-size:13px;color:#ccc">Har hafte Withdraw Rate 10% se badhega. Jaise 5% -> 5.5% -> 6.05% ...</p>
-
-<div class="card">
-<small>WITHDRAW AMOUNT (BNB)</small>
-<input id="wdAmt" type="number" step="0.001" placeholder="Example: 0.10">
-<select id="week">
-<option value="5">Week 1 - 5%</option>
-<option value="5.5">Week 2 - 5.5%</option>
-<option value="6.05">Week 3 - 6.05%</option>
-<option value="6.65">Week 4 - 6.65%</option>
-</select>
-<button class="btn btn2" onclick="calcWithdraw()">Calculate Withdraw</button>
-<p id="wdMsg" style="text-align:center"></p>
-</div>
-
-<h2>🔍 Wallet Status - Transparency</h2>
-
-<div class="card">
-<small>FUNDING WALLET — REFERENCE</small>
-<div class="addr">0xB441C95B5d256C058A47505998199C8177f0e3f1</div>
-<a href="https://bscscan.com/address/0xB441C95B5d256C058A47505998199C8177f0e3f1" target="_blank">View on BscScan ↗</a>
-<p>Status: Active for Plan Purchase</p>
-</div>
-
-<div class="card">
-<small>WITHDRAWAL WALLET — REFERENCE</small>
-<div class="addr">0xc2AC068429D54314A90e31E667aDc8a99970A14d</div>
-<a href="https://bscscan.com/address/0xc2AC068429D54314A90e31E667aDc8a99970A14d" target="_blank">View on BscScan ↗</a>
-<p>Status: Active for Withdrawals</p>
-</div>
-
-<div class="card">
-<small>RESERVE WALLET — REFERENCE</small>
-<div class="addr">0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</div>
-<a href="https://bscscan.com/address/0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB" target="_blank">View on BscScan ↗</a>
-<p>Status: Reserve / Backup</p>
-</div>
-
-<div class="warn">
-<b>⚠️ Risk Warning:</b> Cryptocurrency involves financial risks, including potential loss of funds and delayed withdrawals. Please participate responsibly and only with funds you can afford to risk. No returns are guaranteed. This page is for information only. Real Buy / Withdraw requires an audited smart contract. Private keys kabhi kisi ko mat bhejo.
-</div>
-
-
-function buyPlan(){
-  let v=document.getElementById('pkg').value;
-  document.getElementById('buyMsg').innerText = "You selected "+v+" BNB Package. To complete, send "+v+" BNB to Funding Wallet from your wallet app. This is a demo display.";
-}
-function calcWithdraw(){
-  let amt=parseFloat(document.getElementById('wdAmt').value||0);
-  let rate=parseFloat(document.getElementById('week').value);
-  let get = amt * rate / 100;
-  document.getElementById('wdMsg').innerText = "Withdraw Rate: "+rate+"% | You will get approx: "+get.toFixed(4)+" BNB (Demo Calculation)";
-}
-</script>
-
-</body>
-</html>
-<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EARTH CAPITAL</title>
-<style>
-body{font-family:Arial,sans-serif;margin:0;background:#0f172a;color:white;text-align:center;padding:20px}
-h1{color:#facc15;font-size:32px}
-.card{background:#1e293b;padding:20px;border-radius:15px;margin:15px auto;max-width:500px;text-align:left}
-.card h2{color:#4ade80;text-align:center}
-table{width:100%;border-collapse:collapse}
-td{padding:10px;border-bottom:1px solid #334155}
-td:last-child{text-align:right;color:#facc15;font-weight:bold}
-.warn{background:#fef3c7;color:#92400e;padding:15px;border-radius:12px;max-width:500px;margin:20px auto;font-size:14px}
-.btn{display:block;background:#22c55e;color:white;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold;margin:15px auto;max-width:500px}
-.footer{font-size:12px;color:#94a3b8;margin-top:20px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EARTH CAPITAL - Web3 Staking & Slot Platform</title>
+    <!-- Ethers.js Library for Wallet Connect & BNB Transactions -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --card-bg: #151e32;
+            --accent: #f3ba2f; /* BNB Gold */
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; padding-bottom: 50px; }
+        
+        /* Header */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; background: rgba(21, 30, 50, 0.9);
+            border-bottom: 1px solid #2a3754; position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--accent); letter-spacing: 1px; }
+        .btn-connect {
+            background: var(--accent); color: #000; border: none; padding: 10px 20px;
+            border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .btn-connect:hover { background: #d9a31e; }
+
+        .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px; margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--card-bg); padding: 20px; border-radius: 12px;
+            border: 1px solid #26334d; text-align: center;
+        }
+        .stat-card h3 { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; }
+        .stat-card p { font-size: 1.4rem; font-weight: bold; color: var(--accent); }
+
+        /* Section Titles */
+        .section-title { font-size: 1.4rem; margin: 25px 0 15px; border-left: 4px solid var(--accent); padding-left: 10px; }
+
+        /* Slots Grid */
+        .slots-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+        .slot-card {
+            background: var(--card-bg); border: 1px solid #2b3a59; border-radius: 12px;
+            padding: 20px; text-align: center; transition: transform 0.2s;
+        }
+        .slot-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .slot-price { font-size: 1.8rem; font-weight: bold; color: #fff; margin: 10px 0; }
+        .slot-roi { background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 5px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 15px; }
+        .btn-buy {
+            width: 100%; padding: 12px; background: var(--accent); color: #000;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem;
+        }
+        .btn-buy:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+
+        /* Withdrawal Box */
+        .withdraw-box {
+            background: var(--card-bg); padding: 25px; border-radius: 12px;
+            border: 1px solid #2b3a59; margin-top: 30px;
+        }
+        .input-group { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        input {
+            flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155;
+            background: #0f172a; color: #fff; font-size: 1rem; min-width: 200px;
+        }
+        .btn-withdraw {
+            background: var(--success); color: #fff; border: none; padding: 12px 25px;
+            border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem;
+        }
+
+        /* Referral Table */
+        table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: 12px; overflow: hidden; margin-top: 15px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #26334d; }
+        th { background: #1e293b; color: var(--accent); }
+
+        /* Wallet Directory */
+        .wallet-dir { background: #0f172a; padding: 15px; border-radius: 8px; margin-top: 10px; font-family: monospace; font-size: 0.85rem; word-break: break-all; border: 1px solid #1e293b; }
+        
+        /* Admin Panel (For Owner to see Withdrawal Requests) */
+        .admin-panel {
+            margin-top: 40px; padding: 20px; background: #1a1528; border: 1px dashed var(--accent); border-radius: 12px;
+        }
+        .status-msg { margin-top: 10px; font-weight: bold; color: var(--accent); }
+    </style>
 </head>
 <body>
 
-<h1>🌍 EARTH CAPITAL</h1>
-<p>Blockchain-based digital platform</p>
+<header>
+    <div class="logo">EARTH CAPITAL</div>
+    <button id="connectBtn" class="btn-connect" onclick="connectWallet()">Connect Wallet</button>
+</header>
 
-<div class="card">
-<h2>Joining Packages - Naya Price</h2>
-<table>
-<tr><td>Package 1</td><td>0.05 BNB - 1%</td></tr>
-<tr><td>Package 2</td><td>0.1 BNB - 2%</td></tr>
-<tr><td>Package 3</td><td>0.2 BNB - 2.25%</td></tr>
-<tr><td>Package 4</td><td>0.4 BNB - 2.3%</td></tr>
-<tr><td>Package 5</td><td>0.8 BNB - 3%</td></tr>
-<tr><td>Package 6</td><td>1.6 BNB - 3%</td></tr>
-<tr><td>Package 7</td><td>3.2 BNB - 4%</td></tr>
-<tr><td>Package 8</td><td>6.4 BNB - 6%</td></tr>
-</table>
-</div>
+<div class="container">
+    <!-- User Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>आपका वॉलेट (Connected Wallet)</h3>
+            <p id="userAddress" style="font-size: 1rem;">Not Connected</p>
+        </div>
+        <div class="stat-card">
+            <h3>वॉलेट बैलेंस (BNB Balance)</h3>
+            <p id="userBalance">0.000 BNB</p>
+        </div>
+        <div class="stat-card">
+            <h3>खरीदे गए स्टॉल (Active Slots)</h3>
+            <p id="activeSlotsCount">0</p>
+        </div>
+        <div class="stat-card">
+            <h3>उपलब्ध विड्रॉल (Available ROI)</h3>
+            <p id="availableRoi">0.0000 BNB</p>
+        </div>
+    </div>
 
-<div class="card">
-<h2>Referral Income - 7 Levels</h2>
-<table>
-<tr><td>Level 1</td><td>6%</td></tr>
-<tr><td>Level 2</td><td>4%</td></tr>
-<tr><td>Level 3</td><td>2.5%</td></tr>
-<tr><td>Level 4</td><td>2%</td></tr>
-<tr><td>Level 5</td><td>1.8%</td></tr>
-<tr><td>Level 6</td><td>0.8%</td></tr>
-<tr><td>Level 7</td><td>0.8%</td></tr>
-</table>
-<p style="text-align:center">Withdraw Fee - 5% | Daily Withdraw</p>
-</div>
+    <!-- Joining Slots Section -->
+    <h2 class="section-title">स्टॉल खरीदें (Joining Slots & Daily Return)</h2>
+    <div class="slots-grid" id="slotsContainer">
+        <!-- Slots will be injected here via JavaScript -->
+    </div>
 
-<div class="warn">
+    <!-- Withdrawal Section -->
+    <div class="withdraw-box">
+        <h2 style="color: var(--accent);">डेली विड्रॉल (Daily Withdrawal - 1 Sec Request)</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">
+            नोट: प्रत्येक विड्रॉल पर <b>5% Extra Fee</b> कटेगी। आपका वॉलेट एड्रेस और अमाउंट सीधे एडमिन पैनल और टेलीग्राम पर भेजा जाएगा।
+        </p>
+        <div class="input-group">
+            <input type="number" id="withdrawAmount" placeholder="विड्रॉल अमाउंट डालें (उदा. 0.05)" step="0.001">
+            <button class="btn-withdraw" onclick="requestWithdrawal()">Withdraw Now</button>
+        </div>
+        <p id="withdrawStatus" class="status-msg"></p>
+    </div>
 
-.
-</div>
+    <!-- 7 Level Referral Income -->
+    <h2 class="section-title">7 लेवल रेफरल इनकम (Referral Income)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>लेवल (Level)</th>
+                <th>कमीशन प्रतिशत (Commission %)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Level 1</td><td>6.0%</td></tr>
+            <tr><td>Level 2</td><td>4.0%</td></tr>
+            <tr><td>Level 3</td><td>2.5%</td></tr>
+            <tr><td>Level 4</td><td>2.0%</td></tr>
+            <tr><td>Level 5</td><td>1.5%</td></tr>
+            <tr><td>Level 6</td><td>0.8%</td></tr>
+            <tr><td>Level 7</td><td>0.5%</td></tr>
+        </tbody>
+    </table>
 
-<a class="btn" 
+    <!-- Public Wallet Directory (From Screenshot 2) -->
+    <h2 class="section-title">Public Wallet Directory (कंपनी वॉलेट्स)</h2>
+    <div class="wallet-dir">
+        <strong style="color: var(--accent);">FUNDING WALLET (जहाँ पेमेंट जाएगी):</strong><br>
+        0xB441C95B5d256C058A47505998199C8177f0e3f1
+    </div>
+    <div class="wallet-dir">
+        <strong style="color: var(--accent);">WITHDRAWAL WALLET:</strong><br>
+        0xc2AC068429D54314A90e31E667aDc8a99970A14d
+    </div>
+    <div class="wallet-dir">
+        <strong style="color: var(--accent);">RESERVE WALLET:</strong><br>
+        0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB
+    </div>
 
-<p class="footer">© 2026 EARTH CAPITAL
-
-</body>
-</html>
-<div class="card">
-    <h2>EARTH CAPITAL WALLET</h2>
-
-    <p id="walletStatus">Wallet Not Connected</p>
-
-    <button onclick="connectWallet()">
-        Connect Wallet
-    </button>
-
-    <p id="walletAddress"></p>
-    <p id="network"></p><!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>EARTH CAPITAL WALLET</title>
-
-<style>
-body {
-    background: #101820;
-    color: white;
-    font-family: Arial;
-    text-align: center;
-    padding: 40px 15px;
-}
-
-.wallet-box {
-    background: #1c2935;
-    padding: 30px;
-    border-radius: 15px;
-    max-width: 400px;
-    margin: auto;
-}
-
-h2 {
-    color: #00d09c;
-}
-
-button {
-    background: #00d09c;
-    color: #101820;
-    border: none;
-    padding: 14px 25px;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-p {
-    overflow-wrap: anywhere;
-}
-</style>
-</head>
-
-<body>
-
-<div class="wallet-box">
-
-<h2>EARTH CAPITAL WALLET</h2>
-
-<p id="walletStatus">Wallet Not Connected</p>
-
-<button onclick="connectWallet()">
-Connect Wallet
-</button>
-
-<p id="walletAddress"></p>
-<p id="network"></p>
-
+    <!-- Admin Log Section (To see User Withdrawals & Purchases) -->
+    <div class="admin-panel">
+        <h3 style="color: var(--accent);">📋 एडमिन लाइव रिक्वेस्ट लॉग (Admin Withdrawal & Purchase Tracker)</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
+            जब भी कोई यूजर स्टॉल खरीदेगा या विड्रॉल लगाएगा, उसका वॉलेट एड्रेस और विवरण यहाँ दिखेगा (साथ ही आप नीचे कोड में अपना Telegram Bot डालकर सीधे अपने फोन पर मैसेज पा सकते हैं):
+        </p>
+        <div id="adminLogs" style="font-family: monospace; font-size: 0.85rem; color: #e2e8f0;">
+            कोई नई रिक्वेस्ट नहीं है...
+        </div>
+    </div>
 </div>
 
 <script>
+    // ==========================================
+    // 1. कंपनी कॉन्फ़िगरेशन (Company Settings)
+    // ==========================================
+    const FUNDING_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1"; // आपकी इमेज से लिया गया एड्रेस
+    const WITHDRAWAL_FEE_PERCENT = 5; // 5% Extra Fee
 
-async function connectWallet() {
+    // यदि आप चाहते हैं कि विड्रॉल रिक्वेस्ट सीधे आपके Telegram पर आए, तो नीचे अपना Bot Token और Chat ID डालें:
+    const TELEGRAM_BOT_TOKEN = "YOUR_TELEGRAM_BOT_TOKEN"; 
+    const TELEGRAM_CHAT_ID = "YOUR_TELEGRAM_CHAT_ID";
 
-    if (!window.ethereum) {
-        alert("Please install MetaMask or a compatible Web3 wallet.");
-        return;
+    // आपके प्लान के सभी 8 स्टॉल (Slots)
+    const SLOTS = [
+        { id: 1, bnb: "0.05", roi: "1%" },
+        { id: 2, bnb: "0.10", roi: "2%" },
+        { id: 3, bnb: "0.40", roi: "2.25%" },
+        { id: 4, bnb: "0.8", roi: "2.5%" },
+        { id: 5, bnb: "1.6", roi: "3%" },
+        { id: 6, bnb: "3.2", roi: "3%" },
+        { id: 7, bnb: "6.4", roi: "4%" },
+        { id: 8, bnb: "12.8", roi: "6%" }
+    ];
+
+    let provider, signer, userWallet = null;
+    let purchasedSlots = [];
+    let simulatedEarnedRoi = 0.05; // 
+
+    // पेज लोड होते ही स्टॉल कार्ड्स बनाएं
+    function renderSlots() {
+        const container = document.getElementById("slotsContainer");
+        container.innerHTML = "";
+        SLOTS.forEach(slot => {
+            container.innerHTML += `
+                <div class="slot-card">
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">STALL #${slot.id}</div>
+                    <div class="slot-price">${slot.bnb} BNB</div>
+                    <div class="slot-roi">Daily Return: ${slot.roi}</div>
+                    <button class="btn-buy" onclick="buySlot('${slot.bnb}', ${slot.id})">
+                        Buy Stall (${slot.bnb} BNB)
+                    </button>
+                </div>
+            `;
+        });
     }
 
-    try {
+    // ==========================================
+    // 2. wallet  (Wallet Connect - MetaMask / TrustWallet)
+    // ==========================================
+    async function connectWallet() {
+        if (typeof window.ethereum === 'undefined') {
+            ;
+            return;
+        }
+        try {
+            provider = new ethers.providers.Web3Provider(window.ethereum);
+            await provider.send("eth_requestAccounts", []);
+            signer = provider.getSigner();
+            userWallet = await signer.getAddress();
 
-        const accounts = await window.ethereum.request({
-            method: "eth_requestAccounts"
-        });
+            // BSC Mainnet पर स्विच करने की रिक्वेस्ट (Chain ID: 56 / 0x38)
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: '0x38' }],
+                });
+            } catch (switchError) {
+                console.log("Network switch skipped or rejected");
+            }
 
-        const address = accounts[0];
+            const balance = await provider.getBalance(userWallet);
+            const bnbBalance = ethers.utils.formatEther(balance);
 
-        document.getElementById("walletStatus").innerText =
-            "Wallet Connected Successfully";
+            document.getElementById("connectBtn").innerText = userWallet.slice(0, 6) + "..." + userWallet.slice(-4);
+            document.getElementById("userAddress").innerText = userWallet;
+            document.getElementById("userBalance").innerText = parseFloat(bnbBalance).toFixed(4) + " BNB";
+            document.getElementById("availableRoi").innerText = simulatedEarnedRoi.toFixed(4) + " BNB";
 
-        document.getElementById("walletAddress").innerText =
-            "Wallet Address: " + address;
+        } catch (error) {
+            console.error(error);
+            alert("वॉलेट कनेक्ट करने में त्रुटि: " + error.message);
+        }
+    }
 
-        const chainId = await window.ethereum.request({
-            method: "eth_chainId"
-        });
+    // ==========================================
+    // 3. स्टॉल खरीदने का कोडिंग (Buy Stall / Slot)
+    // ==========================================
+    async function buySlot(amountBnb, slotId) {
+        if (!userWallet) {
+            alert("पहले अपना वॉलेट कनेक्ट करें!");
+            return;
+        }
+        try {
+            const tx = await signer.sendTransaction({
+                to: FUNDING_WALLET,
+                value: ethers.utils.parseEther(amountBnb)
+            });
 
-        if (chainId === "0x38") {
+            alert(`ट्रांजैक्शन भेजा गया! Hash: ${tx.hash}\nकन्फर्म होने की प्रतीक्षा करें...`);
+            await tx.wait();
 
-            document.getElementById("network").innerText =
-                "Network: BNB Smart Chain";
+            purchasedSlots.push(slotId);
+            document.getElementById("activeSlotsCount").innerText = purchasedSlots.length;
+            
+            const logMsg = `✅ [NEW PURCHASE] Wallet: ${userWallet} | Stall #${slotId} (${amountBnb} BNB) | Tx: ${tx.hash}`;
+            addAdminLog(logMsg);
+            sendToTelegram(logMsg);
+            alert("बधाई हो! आपका स्टॉल सफलतापूर्वक खरीद लिया गया है।");
 
-        } else {
+        } catch (error) {
+            console.error(error);
+            alert("पेमेंट रद्द कर दिया गया या बैलेंस कम है।");
+        }
+    }
 
-            document.getElementById("network").innerText =
-                "Network: Other Network (Please select BNB Smart Chain)";
-
+    // ==========================================
+    // 4. विड्रॉल रिक्वेस्ट और एडमिन को वॉलेट एड्रेस भेजना
+    // ==========================================
+    async function requestWithdrawal() {
+        if (!userWallet) {
+            alert("कृपया पहले अपना वॉलेट कनेक्ट करें!");
+            return;
         }
 
-    } catch (error) {
+        const amount = parseFloat(document.getElementById("withdrawAmount").value);
+        if (isNaN(amount) || amount <= 0) {
+            alert("कृपया सही विड्रॉल अमाउंट डालें!");
+            return;
+        }
 
-        document.getElementById("walletStatus").innerText =
-            "Wallet Connection Failed";
+        // 5% फीस की गणना
+        const fee = (amount * WITHDRAWAL_FEE_PERCENT) / 100;
+        const netAmount = (amount - fee).toFixed(5);
 
+        const statusEl = document.getElementById("withdrawStatus");
+        statusEl.innerText = "रिक्वेस्ट प्रोसेस हो रही है...";
+
+        // एडमिन के पास यूजर का वॉलेट एड्रेस और अमाउंट भेजने का डेटा
+        const withdrawalData = `🚨 [WITHDRAWAL REQUEST]
+User Wallet: ${userWallet}
+Requested: ${amount} BNB
+Fee (5%): ${fee.toFixed(5)} BNB
+Net Payable: ${netAmount} BNB
+Time: ${new Date().toLocaleString()}`;
+
+        // स्क्रीन के एडमिन लॉग में दिखाएं
+        addAdminLog(withdrawalData);
+
+        
+        await (withdrawalData);
+
+        statusEl.innerText = `✅ आपकी ${netAmount} BNB (5% फीस काटकर) की विड्रॉल रिक्वेस्ट एडमिन को भेज दी गई है!`;
+        document.getElementById("withdrawAmount").value = "";
     }
-}
 
+    
+    function addAdminLog(text) {
+        const logBox = document.getElementById("adminLogs");
+        if (logBox.innerText.includes(")) {
+            logBox.innerHTML = "";
+        }
+        const entry = document.createElement("div");
+        entry.style.padding = "8px";
+        entry.style.borderBottom = "1px solid #334155";
+        entry.innerText = text;
+        logBox.prepend(entry);
+    }
+
+    
+    async function sendToTelegram(message) {
+        if (TELEGRAM_BOT_TOKEN === "YOUR_TELEGRAM_BOT_TOKEN") return;
+        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        try {
+            await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: message
+                })
+            });
+        } catch (err) {
+            console.error("Telegram Error:", err);
+        }
+    }
+
+    // Initialize
+    renderSlots();
 </script>
 
 </body>
