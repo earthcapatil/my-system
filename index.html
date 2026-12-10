@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EARTH CAPITAL - Plan</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0f1a12;color:#fff;margin:0;padding:20px}
+h1{text-align:center;color:#2ecc71}
+h2{color:#f1c40f;margin-top:30px}
+table{width:100%;border-collapse:collapse;background:#fff;color:#000;border-radius:10px;overflow:hidden}
+th,td{padding:12px;text-align:center;border-bottom:1px solid #ddd}
+th{background:#1a3c2a;color:#fff}
+.card{background:#16283d;padding:18px;border-radius:16px;margin-top:18px;border:1px solid #2a4a66}
+.card small{color:#9db8cc;letter-spacing:1px}
+.addr{word-break:break-all;font-size:14px;margin:10px 0}
+.card a{color:#7cc4ff;text-decoration:none}
+.btn{display:block;text-align:center;background:#2ecc71;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:12px;border:0;width:100%;cursor:pointer}
+.btn2{background:#f1c40f;color:#000}
+.warn{background:#fff3cd;color:#000;padding:15px;border-radius:10px;margin-top:20px;font-size:14px}
+input,select{width:100%;padding:12px;border-radius:8px;border:0;margin-top:8px}
+</style>
+</head>
+<body>
+
+<h1>🌍 EARTH CAPITAL</h1>
+<p style="text-align:center">Blockchain-based digital platform focused on transparency, technology, and community participation.</p>
+
+<h2>💰 Joining Packages - Starting 0.05 BNB</h2>
+<table>
+<tr><th>Package</th><th>Joining Fee</th><th>Rate</th></tr>
+<tr><td>Package 1</td><td>0.05 BNB</td><td>1%</td></tr>
+<tr><td>Package 2</td><td>0.10 BNB</td><td>2%</td></tr>
+<tr><td>Package 3</td><td>0.20 BNB</td><td>2.25%</td></tr>
+<tr><td>Package 4</td><td>0.40 BNB</td><td>2.3%</td></tr>
+<tr><td>Package 5</td><td>0.80 BNB</td><td>3%</td></tr>
+<tr><td>Package 6</td><td>1.60 BNB</td><td>3%</td></tr>
+<tr><td>Package 7</td><td>3.20 BNB</td><td>4%</td></tr>
+<tr><td>Package 8</td><td>6.40 BNB</td><td>6%</td></tr>
+</table>
+
+<h2>👥 Referral Income - 8 Levels Only</h2>
+<table>
+<tr><th>Level</th><th>Income</th></tr>
+<tr><td>Level 1</td><td>6%</td></tr>
+<tr><td>Level 2</td><td>4%</td></tr>
+<tr><td>Level 3</td><td>2.5%</td></tr>
+<tr><td>Level 4</td><td>2%</td></tr>
+<tr><td>Level 5</td><td>1.8%</td></tr>
+<tr><td>Level 6</td><td>0.8%</td></tr>
+<tr><td>Level 7</td><td>0.8%</td></tr>
+<tr><td>Level 8</td><td>0.5%</td></tr>
+</table>
+
+<h2>🛒 Buy Plan - Demo</h2>
+<div class="card">
+<small>SELECT PACKAGE TO BUY</small>
+<select id="pkg">
+<option value="0.05">Package 1 - 0.05 BNB - 1%</option>
+<option value="0.10">Package 2 - 0.10 BNB - 2%</option>
+<option value="0.20">Package 3 - 0.20 BNB - 2.25%</option>
+<option value="0.40">Package 4 - 0.40 BNB - 2.3%</option>
+<option value="0.80">Package 5 - 0.80 BNB - 3%</option>
+<option value="1.60">Package 6 - 1.60 BNB - 3%</option>
+<option value="3.20">Package 7 - 3.20 BNB - 4%</option>
+<option value="6.40">Package 8 - 6.40 BNB - 6%</option>
+</select>
+<button class="btn" onclick="buyPlan()">Buy Plan - Send to Funding Wallet</button>
+<p id="buyMsg" style="text-align:center"></p>
+</div>
+
+<h2>💸 Withdraw - Weekly +10% Increase</h2>
+<table>
+<tr><th>Week</th><th>Withdraw Rate</th></tr>
+<tr><td>Week 1</td><td>5%</td></tr>
+<tr><td>Week 2</td><td>5.5%</td></tr>
+<tr><td>Week 3</td><td>6.05%</td></tr>
+<tr><td>Week 4</td><td>6.65%</td></tr>
+</table>
+<p style="font-size:13px;color:#ccc">Har hafte Withdraw Rate 10% se badhega. Jaise 5% -> 5.5% -> 6.05% ...</p>
+
+<div class="card">
+<small>WITHDRAW AMOUNT (BNB)</small>
+<input id="wdAmt" type="number" step="0.001" placeholder="Example: 0.10">
+<select id="week">
+<option value="5">Week 1 - 5%</option>
+<option value="5.5">Week 2 - 5.5%</option>
+<option value="6.05">Week 3 - 6.05%</option>
+<option value="6.65">Week 4 - 6.65%</option>
+</select>
+<button class="btn btn2" onclick="calcWithdraw()">Calculate Withdraw</button>
+<p id="wdMsg" style="text-align:center"></p>
+</div>
+
+<h2>🔍 Wallet Status - Transparency</h2>
+
+<div class="card">
+<small>FUNDING WALLET — REFERENCE</small>
+<div class="addr">0xB441C95B5d256C058A47505998199C8177f0e3f1</div>
+<a href="https://bscscan.com/address/0xB441C95B5d256C058A47505998199C8177f0e3f1" target="_blank">View on BscScan ↗</a>
+<p>Status: Active for Plan Purchase</p>
+</div>
+
+<div class="card">
+<small>WITHDRAWAL WALLET — REFERENCE</small>
+<div class="addr">0xc2AC068429D54314A90e31E667aDc8a99970A14d</div>
+<a href="https://bscscan.com/address/0xc2AC068429D54314A90e31E667aDc8a99970A14d" target="_blank">View on BscScan ↗</a>
+<p>Status: Active for Withdrawals</p>
+</div>
+
+<div class="card">
+<small>RESERVE WALLET — REFERENCE</small>
+<div class="addr">0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</div>
+<a href="https://bscscan.com/address/0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB" target="_blank">View on BscScan ↗</a>
+<p>Status: Reserve / Backup</p>
+</div>
+
+<div class="warn">
+<b>⚠️ Risk Warning:</b> Cryptocurrency involves financial risks, including potential loss of funds and delayed withdrawals. Please participate responsibly and only with funds you can afford to risk. No returns are guaranteed. This page is for information only. Real Buy / Withdraw requires an audited smart contract. Private keys kabhi kisi ko mat bhejo.
+</div>
+
+<script>
+function buyPlan(){
+  let v=document.getElementById('pkg').value;
+  document.getElementById('buyMsg').innerText = "You selected "+v+" BNB Package. To complete, send "+v+" BNB to Funding Wallet from your wallet app. This is a demo display.";
+}
+function calcWithdraw(){
+  let amt=parseFloat(document.getElementById('wdAmt').value||0);
+  let rate=parseFloat(document.getElementById('week').value);
+  let get = amt * rate / 100;
+  document.getElementById('wdMsg').innerText = "Withdraw Rate: "+rate+"% | You will get approx: "+get.toFixed(4)+" BNB (Demo Calculation)";
+}
+</script>
+
+</body>
+</html>
