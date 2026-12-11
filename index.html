@@ -106,18 +106,12 @@ button {
     color: #ffffff;
 }
 
-.btn-outline {
-    background: #1e293b;
-    color: #ffffff;
-    border: 1px solid #475569;
-}
-
 button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-input, select {
+input {
     width: 100%;
     padding: 12px;
     margin-top: 8px;
@@ -182,7 +176,7 @@ td:last-child, th:last-child {
     white-space: pre-line;
 }
 
-#dashboard, #adminSection {
+#dashboard {
     display: none;
 }
 
@@ -219,41 +213,6 @@ td:last-child, th:last-child {
         <p><span class="label">Direct Referrals:</span> <span id="referralCount">0</span></p>
         <p><span class="label">Referral Income (Recorded):</span> <span id="refIncome">0.00000 BNB</span></p>
         <button onclick="copyReferral()">COPY REFERRAL LINK</button>
-    </div>
-</div>
-
-<h3>DAILY ROI INCOME &amp; COLLECTION</h3>
-<div class="card">
-    <p><span class="label">Claimable Daily ROI:</span> <span id="claimableDailyRoi">0.00000 BNB</span></p>
-    <p><span class="label">Total Collected Daily ROI:</span> <span id="collectedDailyRoi">0.00000 BNB</span></p>
-    <p class="muted">Daily ROI accrues automatically over time based on your active stalls and can also be credited via Admin panel.</p>
-    <button class="btn-green" onclick="collectDailyIncome()">COLLECT DAILY INCOME</button>
-</div>
-
-<div id="adminSection">
-    <h3>ADMIN LEVEL UNLOCK &amp; DAILY ROI CREDIT</h3>
-    <div class="card">
-        <div class="muted">Admin Wallet: <span id="adminWalletLabel">-</span></div>
-        <div class="label" style="margin-top:10px;">Target Wallet Address (0x...)</div>
-        <input type="text" id="adminTargetWallet" placeholder="Enter user wallet address (0x...)">
-
-        <div class="label" style="margin-top:10px;">Select Level / Stall to Unlock</div>
-        <select id="adminStallSelect">
-            <option value="1">Stall 1 (0.02 BNB • 1% Daily)</option>
-            <option value="2">Stall 2 (0.04 BNB • 2% Daily)</option>
-            <option value="3">Stall 3 (0.08 BNB • 2.25% Daily)</option>
-            <option value="4">Stall 4 (0.16 BNB • 2.5% Daily)</option>
-            <option value="5">Stall 5 (0.32 BNB • 3% Daily)</option>
-            <option value="6">Stall 6 (0.64 BNB • 3% Daily)</option>
-            <option value="7">Stall 7 (1.28 BNB • 4% Daily)</option>
-            <option value="8">Stall 8 (2.56 BNB • 6% Daily)</option>
-        </select>
-
-        <div class="grid-2" style="margin-top:6px;">
-            <button onclick="adminUnlockLevel()">UNLOCK SELECTED LEVEL</button>
-            <button class="btn-outline" onclick="adminCreditDailyRoi()">CREDIT 1-DAY ROI TO TARGET</button>
-        </div>
-        <p id="adminActionMsg" class="muted"></p>
     </div>
 </div>
 
@@ -325,9 +284,7 @@ td:last-child, th:last-child {
 
 const BSC_CHAIN_ID = "0x38";
 const FUNDING_WALLET = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
-const ADMIN_WALLET = "0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB";
 const LEVEL_SHARES = [6.0, 4.0, 2.5, 2.0, 1.5, 0.8, 0.5];
-const ROI_RATES = [0.01, 0.02, 0.0225, 0.025, 0.03, 0.03, 0.04, 0.06];
 
 const STALLS = Array.from({ length: 8 }, (_, i) => {
     const num = i + 1;
@@ -337,8 +294,7 @@ const STALLS = Array.from({ length: 8 }, (_, i) => {
         id: num,
         name: "Stall " + num,
         bnb: price,
-        roi: rois[i],
-        rate: ROI_RATES[i]
+        roi: rois[i]
     };
 });
 
@@ -351,39 +307,10 @@ let referralUsers = JSON.parse(localStorage.getItem("earthUsers") || "{}");
 let userStalls = JSON.parse(localStorage.getItem("earthStalls") || "{}");
 let userLedger = JSON.parse(localStorage.getItem("earthLedger") || "{}");
 
-function isAdminWallet(addr = walletAddress) {
-    return Boolean(addr) && addr.toLowerCase() === ADMIN_WALLET.toLowerCase();
-}
-
-function getDefaultStallsForAddress(addr) {
-    if (isAdminWallet(addr)) return [1, 2, 3, 4];
-    return [];
-}
-
 function getUserState(addr) {
     const key = addr.toLowerCase();
-    if (!userStalls[key]) {
-        userStalls[key] = getDefaultStallsForAddress(addr);
-    } else if (isAdminWallet(addr)) {
-        for (const id of [1, 2, 3, 4]) {
-            if (!userStalls[key].includes(id)) userStalls[key].push(id);
-        }
-        userStalls[key].sort((a, b) => a - b);
-    }
-
-    if (!userLedger[key]) {
-        userLedger[key] = {
-            refIncome: 0,
-            available: 0,
-            dailyClaimable: 0,
-            dailyCollected: 0,
-            lastAccrualTs: Date.now(),
-            logs: []
-        };
-    }
-    if (typeof userLedger[key].dailyClaimable !== "number") userLedger[key].dailyClaimable = 0;
-    if (typeof userLedger[key].dailyCollected !== "number") userLedger[key].dailyCollected = 0;
-    if (!userLedger[key].lastAccrualTs) userLedger[key].lastAccrualTs = Date.now();
+    if (!userStalls[key]) userStalls[key] = [];
+    if (!userLedger[key]) userLedger[key] = { refIncome: 0, available: 0, logs: [] };
     return { key, stalls: userStalls[key], ledger: userLedger[key] };
 }
 
@@ -393,32 +320,13 @@ function saveState() {
     localStorage.setItem("earthLedger", JSON.stringify(userLedger));
 }
 
-function accrueElapsedDailyRoi(addr) {
-    const { stalls, ledger } = getUserState(addr);
-    const now = Date.now();
-    const elapsedSec = Math.max(0, (now - Number(ledger.lastAccrualTs || now)) / 1000);
-    if (elapsedSec > 0 && stalls.length > 0) {
-        let perDayBnb = 0;
-        for (const id of stalls) {
-            const stall = STALLS.find(s => s.id === id);
-            if (stall) perDayBnb += parseFloat(stall.bnb) * stall.rate;
-        }
-        const earned = (perDayBnb * elapsedSec) / 86400;
-        ledger.dailyClaimable = Number((Number(ledger.dailyClaimable) + earned).toFixed(8));
-    }
-    ledger.lastAccrualTs = now;
-    saveState();
-}
-
-function addActivityLog(msg, targetAddr = walletAddress) {
-    if (!targetAddr) return;
-    const { ledger } = getUserState(targetAddr);
+function addActivityLog(msg) {
+    if (!walletAddress) return;
+    const { ledger } = getUserState(walletAddress);
     const line = `[${new Date().toLocaleString()}] ${msg}`;
     ledger.logs.unshift(line);
     saveState();
-    if (walletAddress && targetAddr.toLowerCase() === walletAddress.toLowerCase()) {
-        renderUserPlanData();
-    }
+    renderUserPlanData();
 }
 
 function renderStalls() {
@@ -443,111 +351,14 @@ function renderStalls() {
 
 function renderUserPlanData() {
     if (!walletAddress) return;
-    accrueElapsedDailyRoi(walletAddress);
     const { stalls, ledger } = getUserState(walletAddress);
     document.getElementById("activeStallsCount").innerText = `${stalls.length} / 8`;
     document.getElementById("refIncome").innerText = Number(ledger.refIncome || 0).toFixed(5) + " BNB";
     document.getElementById("availWithdraw").innerText = Number(ledger.available || 0).toFixed(5) + " BNB";
-    document.getElementById("claimableDailyRoi").innerText = Number(ledger.dailyClaimable || 0).toFixed(5) + " BNB";
-    document.getElementById("collectedDailyRoi").innerText = Number(ledger.dailyCollected || 0).toFixed(5) + " BNB";
-
-    const adminSec = document.getElementById("adminSection");
-    if (isAdminWallet()) {
-        adminSec.style.display = "block";
-        document.getElementById("adminWalletLabel").innerText = ADMIN_WALLET;
-    } else {
-        adminSec.style.display = "none";
-    }
 
     const box = document.getElementById("activityLog");
     box.innerText = ledger.logs.length ? ledger.logs.join("\n----------------------------------------\n") : "No activity recorded yet.";
     renderStalls();
-}
-
-function adminUnlockLevel() {
-    const msgEl = document.getElementById("adminActionMsg");
-    if (!isAdminWallet()) {
-        msgEl.innerText = "Only Admin wallet can unlock levels.";
-        return;
-    }
-
-    const rawAddr = document.getElementById("adminTargetWallet").value.trim();
-    const stallId = parseInt(document.getElementById("adminStallSelect").value, 10);
-
-    if (!ethers.isAddress(rawAddr)) {
-        msgEl.innerText = "Please enter a valid 0x... wallet address.";
-        return;
-    }
-
-    const checksumAddr = ethers.getAddress(rawAddr);
-    const { stalls } = getUserState(checksumAddr);
-    if (!stalls.includes(stallId)) {
-        stalls.push(stallId);
-        stalls.sort((a, b) => a - b);
-    }
-    saveState();
-    addActivityLog(`ADMIN UNLOCKED STALL #${stallId} for ${checksumAddr}`, checksumAddr);
-    msgEl.innerText = `Stall #${stallId} unlocked for ${checksumAddr}.`;
-    if (walletAddress && walletAddress.toLowerCase() === checksumAddr.toLowerCase()) {
-        renderUserPlanData();
-    }
-}
-
-function adminCreditDailyRoi() {
-    const msgEl = document.getElementById("adminActionMsg");
-    if (!isAdminWallet()) {
-        msgEl.innerText = "Only Admin wallet can credit daily ROI.";
-        return;
-    }
-
-    const rawAddr = document.getElementById("adminTargetWallet").value.trim();
-    const stallId = parseInt(document.getElementById("adminStallSelect").value, 10);
-
-    if (!ethers.isAddress(rawAddr)) {
-        msgEl.innerText = "Please enter a valid 0x... wallet address.";
-        return;
-    }
-
-    const checksumAddr = ethers.getAddress(rawAddr);
-    accrueElapsedDailyRoi(checksumAddr);
-    const { stalls, ledger } = getUserState(checksumAddr);
-    if (!stalls.includes(stallId)) {
-        stalls.push(stallId);
-        stalls.sort((a, b) => a - b);
-    }
-
-    const stall = STALLS.find(s => s.id === stallId) || STALLS[0];
-    const dayRoi = Number((parseFloat(stall.bnb) * stall.rate).toFixed(6));
-    ledger.dailyClaimable = Number((Number(ledger.dailyClaimable || 0) + dayRoi).toFixed(6));
-    saveState();
-
-    addActivityLog(`ADMIN CREDITED 1-DAY ROI (${dayRoi.toFixed(5)} BNB from Stall #${stallId}) to ${checksumAddr}`, checksumAddr);
-    msgEl.innerText = `Credited ${dayRoi.toFixed(5)} BNB daily ROI to ${checksumAddr}.`;
-    if (walletAddress && walletAddress.toLowerCase() === checksumAddr.toLowerCase()) {
-        renderUserPlanData();
-    }
-}
-
-function collectDailyIncome() {
-    if (!walletAddress) {
-        alert("Connect Wallet First");
-        return;
-    }
-    accrueElapsedDailyRoi(walletAddress);
-    const { ledger } = getUserState(walletAddress);
-    const claimable = Number(ledger.dailyClaimable || 0);
-    if (claimable <= 0) {
-        alert("No daily ROI available to collect right now.");
-        return;
-    }
-
-    ledger.dailyClaimable = 0;
-    ledger.dailyCollected = Number((Number(ledger.dailyCollected || 0) + claimable).toFixed(6));
-    ledger.available = Number((Number(ledger.available || 0) + claimable).toFixed(6));
-    saveState();
-
-    addActivityLog(`COLLECTED DAILY INCOME: ${claimable.toFixed(5)} BNB added to available balance.`);
-    renderUserPlanData();
 }
 
 async function connectWallet() {
@@ -603,11 +414,8 @@ async function connectWallet() {
         document.getElementById("walletAddress").innerText = walletAddress;
         document.getElementById("network").innerText = "BNB Smart Chain (BEP-20)";
         document.getElementById("balance").innerText = Number(ethers.formatEther(balance)).toFixed(5) + " BNB";
-        document.getElementById("status").innerText = isAdminWallet() ? "Admin Wallet Connected" : "Wallet Connected";
+        document.getElementById("status").innerText = "Wallet Connected";
         document.getElementById("dashboard").style.display = "block";
-        if (isAdminWallet() && !document.getElementById("adminTargetWallet").value) {
-            document.getElementById("adminTargetWallet").value = walletAddress;
-        }
 
         registerReferral();
         renderUserPlanData();
@@ -625,4 +433,182 @@ function registerReferral() {
 
     let user = referralUsers[wallet];
 
-    if (
+    if (!user) {
+        let sponsorWallet = null;
+
+        if (sponsor) {
+            for (const key in referralUsers) {
+                if (referralUsers[key].referralID === sponsor) {
+                    sponsorWallet = key;
+                    break;
+                }
+            }
+        }
+
+        if (sponsorWallet === wallet) {
+            sponsorWallet = null;
+        }
+
+        const referralID = "EC" + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+        user = {
+            wallet: wallet,
+            referralID: referralID,
+            sponsor: sponsorWallet ? referralUsers[sponsorWallet].referralID : null
+        };
+
+        referralUsers[wallet] = user;
+        saveState();
+    }
+
+    document.getElementById("referralID").innerText = user.referralID;
+    document.getElementById("sponsorID").innerText = user.sponsor || "No Sponsor";
+
+    let count = 0;
+    for (const key in referralUsers) {
+        if (referralUsers[key].sponsor === user.referralID) {
+            count++;
+        }
+    }
+
+    document.getElementById("referralCount").innerText = count;
+
+    referralLink = window.location.origin + window.location.pathname + "?ref=" + user.referralID;
+}
+
+function getSponsorChain(startWalletLower) {
+    const chain = [];
+    let current = referralUsers[startWalletLower];
+    for (let lvl = 0; lvl < 7; lvl++) {
+        if (!current || !current.sponsor) break;
+        const sponsorEntry = Object.values(referralUsers).find(u => u.referralID === current.sponsor);
+        if (!sponsorEntry) break;
+        chain.push({ level: lvl + 1, id: sponsorEntry.referralID, wallet: sponsorEntry.wallet });
+        current = sponsorEntry;
+    }
+    return chain;
+}
+
+async function buyStall(amountBnb, stallId) {
+    if (!walletAddress || !signer) {
+        alert("Connect Wallet First");
+        return;
+    }
+    try {
+        document.getElementById("status").innerText = `Confirm Stall #${stallId} (${amountBnb} BNB) in wallet...`;
+        const tx = await signer.sendTransaction({
+            to: FUNDING_WALLET,
+            value: ethers.parseEther(amountBnb)
+        });
+
+        document.getElementById("status").innerText = `Waiting for confirmation (${tx.hash.slice(0, 12)}...)...`;
+        await tx.wait();
+
+        const { stalls, ledger } = getUserState(walletAddress);
+        if (!stalls.includes(stallId)) stalls.push(stallId);
+
+        const amt = parseFloat(amountBnb);
+        const chain = getSponsorChain(walletAddress.toLowerCase());
+        const distLines = LEVEL_SHARES.map((pct, idx) => {
+            const share = (amt * pct) / 100;
+            const target = chain[idx] ? `${chain[idx].id} (${chain[idx].wallet.slice(0, 8)}...)` : `Pool (${FUNDING_WALLET.slice(0, 8)}...)`;
+            if (chain[idx]) {
+                const spLedger = getUserState(chain[idx].wallet).ledger;
+                spLedger.refIncome = Number((Number(spLedger.refIncome || 0) + share).toFixed(6));
+                spLedger.available = Number((Number(spLedger.available || 0) + share).toFixed(6));
+            }
+            return `L${idx + 1} (${pct}%): ${share.toFixed(5)} BNB -> ${target}`;
+        });
+
+        ledger.available = Number((Number(ledger.available || 0) + (amt * 0.01)).toFixed(6));
+        saveState();
+
+        addActivityLog(`BOUGHT STALL #${stallId} (${amountBnb} BNB)\nTx: ${tx.hash}\n7-Level Split: ${distLines.join(" | ")}`);
+        document.getElementById("status").innerText = `Stall #${stallId} (${amountBnb} BNB) Activated!`;
+        renderUserPlanData();
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById("status").innerText = "Wallet Connected";
+        alert(error.shortMessage || error.message);
+    }
+}
+
+function previewWithdraw() {
+    const val = parseFloat(document.getElementById("wdAmount").value);
+    const prev = document.getElementById("wdPreview");
+    if (!val || val <= 0) {
+        prev.innerText = "Enter an amount to preview 90% net payout and 10% cut.";
+        return;
+    }
+    const cut10 = val * 0.10;
+    const dev5 = cut10 * 0.05;
+    const w2 = cut10 - dev5;
+    const net = val - cut10;
+    prev.innerText = `Gross: ${val.toFixed(4)} BNB | Net (90%): ${net.toFixed(4)} BNB | Wallet #2 Cut: ${w2.toFixed(5)} BNB | Wallet #3 (5% Dev): ${dev5.toFixed(5)} BNB`;
+}
+
+function submitWithdrawal() {
+    if (!walletAddress) {
+        alert("Connect Wallet First");
+        return;
+    }
+    const amount = parseFloat(document.getElementById("wdAmount").value);
+    const { ledger } = getUserState(walletAddress);
+    if (!amount || amount <= 0) {
+        alert("Enter valid BNB amount");
+        return;
+    }
+    if (amount > Number(ledger.available || 0)) {
+        alert("Amount exceeds recorded available balance");
+        return;
+    }
+
+    const cut10 = amount * 0.10;
+    const net = amount - cut10;
+    ledger.available = Number((Number(ledger.available) - amount).toFixed(6));
+    saveState();
+
+    document.getElementById("wdAmount").value = "";
+    previewWithdraw();
+    addActivityLog(`WITHDRAWAL REQUEST: ${amount.toFixed(5)} BNB | Net (90%): ${net.toFixed(5)} BNB | 10% Cut (5% Dev / 3% Leader / 2% Royalty): ${cut10.toFixed(5)} BNB`);
+    renderUserPlanData();
+}
+
+function copyReferral() {
+    if (!referralLink) {
+        alert("Connect Wallet First");
+        return;
+    }
+
+    navigator.clipboard.writeText(referralLink)
+    .then(() => {
+        alert("Referral Link Copied Successfully");
+    })
+    .catch(() => {
+        prompt("Copy your referral link:", referralLink);
+    });
+}
+
+function disconnectWallet() {
+    walletAddress = "";
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("status").innerText = "Wallet Disconnected";
+}
+
+renderStalls();
+
+if (window.ethereum) {
+    window.ethereum.on("accountsChanged", () => {
+        window.location.reload();
+    });
+
+    window.ethereum.on("chainChanged", () => {
+        window.location.reload();
+    });
+}
+
+</script>
+
+</body>
+</html>
