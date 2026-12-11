@@ -17,65 +17,74 @@
             --border: #26334d;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
         header {
             display: flex; justify-content: space-between; align-items: center; gap: 10px;
             padding: 14px 5%; background: var(--card); border-bottom: 1px solid var(--border);
             position: sticky; top: 0; z-index: 50;
         }
-        .logo { font-size: 1.2rem; font-weight: 800; color: var(--accent); letter-spacing: 0.04em; }
+        .logo { font-size: 1.15rem; font-weight: 800; color: var(--accent); letter-spacing: 0.04em; }
         .btn {
-            background: var(--accent); color: #000; border: none; padding: 10px 16px;
-            border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+            background: var(--accent); color: #000; border: none; padding: 10px 15px;
+            border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
         }
         .btn-green { background: var(--ok); color: #fff; }
         .btn-outline { background: transparent; color: #fff; border: 1px solid var(--border); }
         .btn-sm { padding: 7px 11px; font-size: 0.82rem; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .wrap { max-width: 1080px; margin: 20px auto; padding: 0 15px; }
+        .wrap { max-width: 1080px; margin: 18px auto; padding: 0 15px; }
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
         .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-        .grid-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 16px; }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+        .grid-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
         .label { font-size: 0.84rem; color: var(--muted); }
-        .val { font-size: 1.22rem; font-weight: 700; color: var(--accent); margin-top: 6px; word-break: break-all; }
-        h2 { font-size: 1.15rem; margin: 28px 0 14px; border-left: 4px solid var(--accent); padding-left: 10px; }
-        .price { font-size: 1.6rem; font-weight: 700; margin: 8px 0; }
-        .roi { display: inline-block; background: rgba(16,185,129,0.15); color: var(--ok); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; margin-bottom: 12px; }
+        .val { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 6px; word-break: break-all; }
+        h2 { font-size: 1.12rem; margin: 24px 0 12px; border-left: 4px solid var(--accent); padding-left: 10px; }
+        .price { font-size: 1.55rem; font-weight: 800; margin: 8px 0; }
+        .roi { display: inline-block; background: rgba(16,185,129,0.15); color: var(--ok); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; margin-bottom: 10px; }
         .full { width: 100%; }
-        .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
         input {
-            flex: 1; min-width: 200px; padding: 11px 12px; border-radius: 8px;
-            border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem;
+            flex: 1; min-width: 190px; padding: 10px 12px; border-radius: 8px;
+            border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.92rem;
         }
-        .status { margin-top: 10px; font-size: 0.92rem; }
+        .status { margin-top: 10px; font-size: 0.9rem; }
         .ok-txt { color: var(--ok); }
         .err-txt { color: var(--err); }
         table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
-        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
         th { background: #1e293b; color: var(--accent); }
         td:last-child, th:last-child { text-align: right; font-weight: 700; color: var(--ok); }
         th:last-child { color: var(--accent); }
         .addr-mono { font-family: monospace; font-size: 0.8rem; color: #cbd5e1; word-break: break-all; margin-top: 6px; }
         .badge { display: inline-block; background: rgba(243,186,47,0.15); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
-        .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.84rem; max-height: 260px; overflow-y: auto; }
+        .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.82rem; max-height: 240px; overflow-y: auto; }
         .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
+        .popup-bg {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+            display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px;
+        }
+        .popup-bg.open { display: flex; }
+        .popup-box {
+            width: 100%; max-width: 400px; background: var(--card);
+            border: 1px solid var(--accent); border-radius: 12px; padding: 18px;
+        }
     </style>
 </head>
 <body>
 
 <header>
     <div class="logo">EARTH CAPITAL</div>
-    <button id="connectBtn" class="btn" type="button" onclick="connectWallet()">Connect Wallet</button>
+    <button id="connectBtn" class="btn" type="button" onclick="openConnectBox()">Connect Wallet</button>
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="status">Click Connect Wallet at top-right (MetaMask / Trust Wallet Browser on BNB Smart Chain).</div>
+    <div id="globalStatus" class="status">Ready on BNB Smart Chain (Chain ID 56). Tap Connect Wallet at top-right.</div>
 
-    <div class="card" style="margin-top:14px;">
+    <div class="card" style="margin-top:12px;">
         <div class="label">Live Smart Contract Address (BNB Smart Chain Mainnet • Chain ID 56)</div>
-        <div class="addr-mono" style="color:var(--accent);font-size:0.88rem;">0x4322d97455B73ca2247F4bD990f93c5E77135807</div>
+        <div class="addr-mono" style="color:var(--accent);font-size:0.86rem;">0x4322d97455B73ca2247F4bD990f93c5E77135807</div>
         <div class="row">
             <button class="btn btn-outline btn-sm" type="button" onclick="copyText('0x4322d97455B73ca2247F4bD990f93c5E77135807', 'Contract address copied.')">Copy Contract</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="refreshBalances()">Refresh Data</button>
@@ -107,33 +116,31 @@
         <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span class="badge">Royalty Pool • 2.0%</span>
-                <span id="royaltyStatusBadge" class="label">3rd Level 0.08 Active Rule</span>
+                <span class="label">3rd Level 0.08 Active</span>
             </div>
             <div id="royaltyBal" class="val">0.0000 BNB</div>
-            <div class="label" style="margin-top:8px;">Active ID Royalty Pool (3rd Level 0.08 Active) — linked to the 2% royalty share.</div>
-            <button class="btn btn-green btn-sm full" style="margin-top:12px;" type="button" onclick="claimRoyalty()">Claim Royalty Bonus</button>
+            <div class="label" style="margin-top:6px;">Active ID Royalty Pool (2.0% share)</div>
+            <button class="btn btn-green btn-sm full" style="margin-top:10px;" type="button" onclick="claimRoyalty()">Claim Royalty Bonus</button>
         </div>
-
         <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span class="badge">Monthly Leadership • 3.0%</span>
                 <span id="leadershipStatusBadge" class="label">5 Direct + 3rd Level Active</span>
             </div>
             <div id="leadershipBal" class="val">0.0000 BNB</div>
-            <div class="label" style="margin-top:8px;">Leadership Bonus (5 Direct + 3rd Level Active, Monthly) — monthly leadership pool.</div>
-            <button class="btn btn-green btn-sm full" style="margin-top:12px;" type="button" onclick="claimLeadership()">Claim Monthly Leadership</button>
+            <div class="label" style="margin-top:6px;">Monthly Leadership Bonus (3.0% share)</div>
+            <button class="btn btn-green btn-sm full" style="margin-top:10px;" type="button" onclick="claimLeadership()">Claim Monthly Leadership</button>
         </div>
     </div>
 
     <h2>Referral Link &amp; Sponsor</h2>
     <div class="card">
-        <div class="label">Your Referral Link (Auto-fills ?ref= sponsor for invited users)</div>
+        <div class="label">Your Referral Link (?ref=0x...)</div>
         <div class="row">
             <input type="text" id="myRefLink" readonly placeholder="Connect wallet to generate your ?ref=0x... link">
             <button class="btn" type="button" onclick="copyRefLink()">Copy Referral Link</button>
         </div>
-
-        <div class="label" style="margin-top:14px;">Sponsor Wallet Address (Defaults to Wallet #1 if left empty)</div>
+        <div class="label" style="margin-top:14px;">Sponsor Wallet Address (Defaults to Wallet #1 if empty)</div>
         <div class="row">
             <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
         </div>
@@ -141,7 +148,16 @@
     </div>
 
     <h2>Stalls &amp; Prices (Stall 1 to 8 • 0.02 to 2.56 BNB)</h2>
-    <div id="slotsGrid" class="grid-slots"></div>
+    <div id="slotsGrid" class="grid-slots">
+        <div class="card"><div class="label">Stall 1 • #1</div><div class="price">0.02 BNB</div><div class="roi">Daily Return: 1%</div><button class="btn full" type="button" onclick="buyStall('0.02', 1)">Buy Stall (0.02 BNB)</button><div class="row" style="justify-content:space-between;align-items:center;"><span class="label">Claim: <strong id="claim-1" style="color:var(--ok);">0.0000 BNB</strong></span><button class="btn btn-green btn-sm" type="button" onclick="claimStall(1)">Claim</button></div></div>
+        <div class="card"><div class="label">Stall 2 • #2</div><div class="price">0.04 BNB</div><div class="roi">Daily Return: 2%</div><button class="btn full" type="button" onclick="buyStall('0.04', 2)">Buy Stall (0.04 BNB)</button><div class="row" style="justify-content:space-between;align-items:center;"><span class="label">Claim: <strong id="claim-2" style="color:var(--ok);">0.0000 BNB</strong></span><button class="btn btn-green btn-sm" type="button" onclick="claimStall(2)">Claim</button></div></div>
+        <div class="card"><div class="label">Stall 3 • #3</div><div class="price">0.08 BNB</div><div class="roi">Daily Return: 2.25%</div><button class="btn full" type="button" onclick="buyStall('0.08', 3)">Buy Stall (0.08 BNB)</button><div class="row" style="justify-content:space-between;align-items:center;"><span class="label">Claim: <strong id="claim-3" style="color:var(--ok);">0.0000 BNB</strong></span><button class="btn btn-green btn-sm" type="button" onclick="claimStall(3)">Claim</button></div></div>
+        <div class="card"><div class="label">Stall 4 • #4</div><div class="price">0.16 BNB</div><div class="roi">Daily Return: 2.5%</div><button class="btn full" type="button" onclick="buyStall('0.16', 4)">Buy Stall (0.16 BNB)</button><div class="row" style="justify-content:space-between;align-items:center;"><span class="label">Claim: <strong id="claim-4" style="color:var(--ok);">0.0000 BNB</strong></span><button class="btn btn-green btn-sm" type="button" onclick="claimStall(4)">Claim</button></div></div>
+        <div class="card"><div class="label">Stall 5 • #5</div><div class="price">0.32 BNB</div><div class="roi">Daily Return: 3%</div><button class="btn full" type="button" onclick="buyStall('0.32', 5)">Buy Stall (0.32 BNB)</button><div class="row" style="justify-content:space-between;align-items:center;"><span class="label">Claim: <strong id="claim-5" style="color:var(--ok);">0.0000 BNB</strong></span><button class="btn btn-green btn-sm" type="button" onclick="claimStall(5)">Claim</button></div></div>
+        <div class="card"><div class="label">Stall 6 • #6</div><div class="price">0.64 BNB</div><div class="roi">Daily Return: 3%</div><button class="btn full" type="button" onclick="buyStall('0.64', 6)">Buy Stall (0.64 BNB)</button><div class="row" style="justify-content:space-between;align-items:center;"><span class="label">Claim: <strong id="claim-6" style="color:var(--ok);">0.0000 BNB</strong></span><button class="btn btn-green btn-sm" type="button" onclick="claimStall(6)">Claim</button></div></div>
+        <div class="card"><div class="label">Stall 7 • #7</div><div class="price">1.28 BNB</div><div class="roi">Daily Return: 4%</div><button class="btn full" type="button" onclick="buyStall('1.28', 7)">Buy Stall (1.28 BNB)</button><div class="row" style="justify-content:space-between;align-items:center;"><span class="label">Claim: <strong id="claim-7" style="color:var(--ok);">0.0000 BNB</strong></span><button class="btn btn-green btn-sm" type="button" onclick="claimStall(7)">Claim</button></div></div>
+        <div class="card"><div class="label">Stall 8 • #8</div><div class="price">2.56 BNB</div><div class="roi">Daily Return: 6%</div><button class="btn full" type="button" onclick="buyStall('2.56', 8)">Buy Stall (2.56 BNB)</button><div class="row" style="justify-content:space-between;align-items:center;"><span class="label">Claim: <strong id="claim-8" style="color:var(--ok);">0.0000 BNB</strong></span><button class="btn btn-green btn-sm" type="button" onclick="claimStall(8)">Claim</button></div></div>
+    </div>
 
     <h2>Three Wallet Distribution</h2>
     <div class="grid-3">
@@ -164,7 +180,7 @@
 
     <h2>Withdraw Funds (10% Total Cut → 5% Dev / 3% Leader / 2% Royalty)</h2>
     <div class="card">
-        <div class="label">Contract Pool Balance: <strong id="poolBal" style="color:var(--accent);">0.0000 BNB</strong> • Withdrawals apply a 10% cut across Wallet #2 and Wallet #3.</div>
+        <div class="label">Contract Pool Balance: <strong id="poolBal" style="color:var(--accent);">0.0000 BNB</strong></div>
         <div class="row">
             <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001" oninput="previewWithdraw()">
             <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
@@ -215,20 +231,26 @@
     </div>
 </div>
 
+<!-- Visible Connect Popup so feedback is always seen on screen -->
+<div id="connectPopup" class="popup-bg" onclick="if(event.target===this) closeConnectBox()">
+    <div class="popup-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:1rem;">Wallet Connection</strong>
+            <button class="btn btn-outline btn-sm" type="button" onclick="closeConnectBox()">✕</button>
+        </div>
+        <div id="popupMsg" class="status" style="margin-top:0;margin-bottom:14px;">Connect your wallet on BNB Smart Chain (Chain ID 56).</div>
+        <button class="btn full" type="button" onclick="connectWallet()">Connect Browser Wallet</button>
+    </div>
+</div>
+
 <script>
     const CONTRACT_ADDRESS = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
     const WALLET_1_DEFAULT = "0xB441C95B5d256C058A4750599819908177f0e3f1";
     const BSC_CHAIN_ID = "0x38";
 
     const SLOTS = [
-        { id: 1, name: "Stall 1", bnb: "0.02", roi: "1%" },
-        { id: 2, name: "Stall 2", bnb: "0.04", roi: "2%" },
-        { id: 3, name: "Stall 3", bnb: "0.08", roi: "2.25%" },
-        { id: 4, name: "Stall 4", bnb: "0.16", roi: "2.5%" },
-        { id: 5, name: "Stall 5", bnb: "0.32", roi: "3%" },
-        { id: 6, name: "Stall 6", bnb: "0.64", roi: "3%" },
-        { id: 7, name: "Stall 7", bnb: "1.28", roi: "4%" },
-        { id: 8, name: "Stall 8", bnb: "2.56", roi: "6%" }
+        { id: 1, bnb: "0.02" }, { id: 2, bnb: "0.04" }, { id: 3, bnb: "0.08" }, { id: 4, bnb: "0.16" },
+        { id: 5, bnb: "0.32" }, { id: 6, bnb: "0.64" }, { id: 7, bnb: "1.28" }, { id: 8, bnb: "2.56" }
     ];
 
     const ABI = [
@@ -258,34 +280,16 @@
         "function pendingReward(address user, uint256 slotId) external view returns (uint256)"
     ];
 
-    let provider = null;
-    let signer = null;
-    let contract = null;
-    let userAddress = null;
+    let provider = null, signer = null, contract = null, userAddress = null;
 
-    function renderSlots(states = {}) {
-        const grid = document.getElementById("slotsGrid");
-        if (!grid) return;
-        grid.innerHTML = SLOTS.map(s => {
-            const st = states[s.id] || { active: false, claimable: "0.0000" };
-            return `
-                <div class="card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span class="label">${s.name} • #${s.id}</span>
-                        <span class="badge">${st.active ? "Active" : "Available"}</span>
-                    </div>
-                    <div class="price">${s.bnb} BNB</div>
-                    <div class="roi">Daily Return: ${s.roi}</div>
-                    <button class="btn full" type="button" onclick="buyStall('${s.bnb}', ${s.id})">
-                        Buy Stall (${s.bnb} BNB)
-                    </button>
-                    <div class="row" style="align-items:center;justify-content:space-between;margin-top:10px;">
-                        <span class="label">Claim: <strong style="color:var(--ok);">${st.claimable} BNB</strong></span>
-                        <button class="btn btn-green btn-sm" type="button" onclick="claimStall(${s.id})">Claim</button>
-                    </div>
-                </div>
-            `;
-        }).join("");
+    function openConnectBox() {
+        document.getElementById("popupMsg").className = "status";
+        document.getElementById("popupMsg").textContent = "Tap Connect Browser Wallet (MetaMask / Trust Wallet on BSC Chain ID 56).";
+        document.getElementById("connectPopup").classList.add("open");
+    }
+
+    function closeConnectBox() {
+        document.getElementById("connectPopup").classList.remove("open");
     }
 
     function setStatus(id, text, type = "") {
@@ -295,94 +299,4 @@
         el.textContent = text;
     }
 
-    function addLog(text) {
-        const box = document.getElementById("adminLog");
-        if (!box) return;
-        if (box.textContent.includes("No requests yet")) box.innerHTML = "";
-        const div = document.createElement("div");
-        div.className = "log-item";
-        div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
-        box.prepend(div);
-    }
-
-    function copyText(txt, msg) {
-        navigator.clipboard.writeText(txt).then(() => {
-            setStatus("globalStatus", msg, "ok");
-        }).catch(() => {
-            setStatus("globalStatus", txt);
-        });
-    }
-
-    function copyRefLink() {
-        const val = document.getElementById("myRefLink").value.trim();
-        if (!val) {
-            setStatus("globalStatus", "Click Connect Wallet first to generate your referral link.", "err");
-            return;
-        }
-        copyText(val, "Referral link copied.");
-    }
-
-    function autoFillRefFromUrl() {
-        const params = new URLSearchParams(window.location.search);
-        const ref = (params.get("ref") || "").trim();
-        if (ref && ethers.utils.isAddress(ref)) {
-            const cleanRef = ethers.utils.getAddress(ref);
-            const inp = document.getElementById("sponsorInput");
-            if (inp && !inp.value) inp.value = cleanRef;
-            setStatus("globalStatus", `Sponsor auto-filled from referral link: ${cleanRef.slice(0, 6)}...${cleanRef.slice(-4)}`, "ok");
-        }
-    }
-
-    async function ensureBscNetwork() {
-        try {
-            await window.ethereum.request({
-                method: "wallet_switchEthereumChain",
-                params: [{ chainId: BSC_CHAIN_ID }]
-            });
-        } catch (err) {
-            if (err && err.code === 4902) {
-                await window.ethereum.request({
-                    method: "wallet_addEthereumChain",
-                    params: [{
-                        chainId: BSC_CHAIN_ID,
-                        chainName: "BNB Smart Chain",
-                        nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                        rpcUrls: ["https://bsc-dataseed.binance.org/"],
-                        blockExplorerUrls: ["https://bscscan.com/"]
-                    }]
-                });
-            }
-        }
-    }
-
-    async function safeCall(fns) {
-        for (const fn of fns) {
-            try { return await fn(); } catch (_) {}
-        }
-        return null;
-    }
-
-    async function refreshBalances() {
-        if (!provider || !userAddress) {
-            document.getElementById("walletAddr").textContent = "Not Connected";
-            document.getElementById("bnbBal").textContent = "0.0000 BNB";
-            document.getElementById("refClaimBal").textContent = "0.0000 BNB";
-            document.getElementById("investedBal").textContent = "0.0000 BNB";
-            document.getElementById("royaltyBal").textContent = "0.0000 BNB";
-            document.getElementById("leadershipBal").textContent = "0.0000 BNB";
-            document.getElementById("connectBtn").textContent = "Connect Wallet";
-            return;
-        }
-
-        document.getElementById("walletAddr").textContent = userAddress;
-        document.getElementById("connectBtn").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
-        const baseUrl = window.location.href.split("?")[0];
-        document.getElementById("myRefLink").value = `${baseUrl}?ref=${userAddress}`;
-
-        try {
-            const [uWei, pWei] = await Promise.all([
-                provider.getBalance(userAddress),
-                provider.getBalance(CONTRACT_ADDRESS)
-            ]);
-            document.getElementById("bnbBal").textContent = parseFloat(ethers.utils.formatEther(uWei)).toFixed(4) + " BNB";
-            document.getElementById("poolBal").textContent =
+    fun
