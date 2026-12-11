@@ -210,6 +210,26 @@ body {
     margin-top: 4px;
 }
 
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(16, 46, 82, 0.85);
+    border: 1px solid var(--blue);
+    color: #bae6fd;
+    font-weight: 700;
+    font-size: 12px;
+}
+
 .network-pill {
     display: inline-flex;
     align-items: center;
@@ -286,6 +306,11 @@ body {
     font-weight: 700;
     color: var(--white);
     margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .stall-strip-grid {
@@ -351,6 +376,11 @@ body {
     font-size: 10px;
     font-weight: 700;
     cursor: pointer;
+}
+
+.claim-mini-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .panel-card {
@@ -469,24 +499,53 @@ input {
 }
 
 @media (max-width: 760px) {
+    body {
+        padding: 8px;
+    }
+    .app-frame {
+        border-radius: 14px;
+    }
     .app-body {
         flex-direction: column;
+        min-height: auto;
     }
     .sidebar {
         width: 100%;
         border-right: 0;
         border-bottom: 1px solid #1b3f63;
+        padding: 12px;
+    }
+    .nav-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+    .nav-btn {
+        padding: 10px;
+        font-size: 12px;
+        gap: 8px;
+    }
+    .main-content {
+        padding: 14px;
     }
     .top-header h1 {
-        font-size: 24px;
+        font-size: 22px;
     }
     .top-header .sub {
-        font-size: 14px;
+        font-size: 13px;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .stall-strip-grid {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+        gap: 8px;
     }
 }
 </style>
 </head>
-<body>
+<body class="device-desktop">
 
 <div class="app-frame">
     <div class="app-body">
@@ -534,8 +593,11 @@ input {
                     <h1>EARTH CAPITAL</h1>
                     <div class="sub">Three Wallet Plan Router – BSC Dashboard</div>
                 </div>
-                <div id="statusBadge" class="network-pill disconnected">
-                    <span>●</span><span id="statusText">Wallet Not Connected</span>
+                <div class="header-right">
+                    <div class="mode-pill" id="deviceViewBadge">💻 Desktop Site</div>
+                    <div id="statusBadge" class="network-pill disconnected">
+                        <span>●</span><span id="statusText">Wallet Not Connected</span>
+                    </div>
                 </div>
             </header>
 
@@ -598,16 +660,19 @@ input {
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon">🪙</div>
+                        <div class="stat-icon">⏱️</div>
                         <div>
-                            <div class="stat-label">Contract Pool</div>
-                            <div class="stat-value" id="poolVal">0 BNB</div>
+                            <div class="stat-label">24h Claim Timer</div>
+                            <div class="stat-value" id="claimTimerVal">Ready</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="stall-strip-box">
-                    <div class="stall-strip-title">Stall Plans (1 to 8)</div>
+                    <div class="stall-strip-title">
+                        <span>Stall Plans (1 to 8)</span>
+                        <span id="claimTimerStatusText" style="color:var(--blue);font-size:12px;">Claim karne par 24h timer shuru hoga</span>
+                    </div>
                     <div class="stall-strip-grid" id="overviewStallGrid"></div>
                 </div>
             </section>
@@ -645,7 +710,7 @@ input {
                         </div>
                     </div>
 
-                    <button class="action-btn secondary" onclick="claimReferralReward()">Claim Referral Reward</button>
+                    <button id="claimRefBtn" class="action-btn secondary" onclick="claimReferralReward()">Claim Referral Reward</button>
                 </div>
 
                 <div class="panel-card">
@@ -671,518 +736,4 @@ input {
                     <p style="font-size:13px;color:var(--muted);margin-top:6px;">Invested Balance: <strong style="color:var(--green);" id="wdInvestedVal">0 BNB</strong></p>
 
                     <label for="wdAmount">Withdraw Amount (BNB)</label>
-                    <input id="wdAmount" type="number" step="0.001" min="0.000001" placeholder="Enter BNB amount (e.g. 0.02)" oninput="updateWdPreview()">
-
-                    <div class="stats-grid" style="margin-top:14px;">
-                        <div class="stat-card">
-                            <div class="stat-icon">💵</div>
-                            <div>
-                                <div class="stat-label">90% User Receives</div>
-                                <div class="stat-value" id="wdNet90">0.000000 BNB</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">🛠️</div>
-                            <div>
-                                <div class="stat-label">5% Dev Fund</div>
-                                <div class="stat-value" id="wdDev5">0.000000 BNB</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">🏆</div>
-                            <div>
-                                <div class="stat-label">3% Leadership Bonus</div>
-                                <div class="stat-value" id="wdLead3">0.000000 BNB</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">👑</div>
-                            <div>
-                                <div class="stat-label">2% Royalty Income</div>
-                                <div class="stat-value" id="wdRoy2">0.000000 BNB</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button id="withdrawBtn" class="action-btn" onclick="executeWithdrawal()">Withdraw BNB</button>
-                    <p style="font-size:12px;color:var(--muted);margin-top:10px;" id="wdStatus">Ready</p>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <footer class="bottom-bar">
-        <span class="check-circle">✓</span>
-        <span>Secure • Transparent • On BNB Smart Chain</span>
-    </footer>
-</div>
-
-<script>
-const BSC_CHAIN_ID = "0x38";
-const BSC_CHAIN_ID_DECIMAL = 56n;
-
-const BSC_NETWORK_PARAMS = {
-    chainId: BSC_CHAIN_ID,
-    chainName: "BNB Smart Chain",
-    nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-    rpcUrls: ["https://bsc-dataseed.binance.org/"],
-    blockExplorerUrls: ["https://bscscan.com/"]
-};
-
-const CONTRACT_ADDRESS = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
-const WALLET_1_MAIN = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
-
-const CONTRACT_ABI = [
-    {"inputs": [{"internalType": "uint256", "name": "slotId", "type": "uint256"}, {"internalType": "address", "name": "sponsor", "type": "address"}], "name": "buyStall", "outputs": [], "stateMutability": "payable", "type": "function"},
-    {"inputs": [], "name": "claimReferralReward", "outputs": [], "stateMutability": "nonpayable", "type": "function"},
-    {"inputs": [{"internalType": "uint256", "name": "slotId", "type": "uint256"}], "name": "claimSlotReward", "outputs": [], "stateMutability": "nonpayable", "type": "function"},
-    {"anonymous": false, "inputs": [{"indexed": true, "internalType": "address", "name": "fromUser", "type": "address"}, {"indexed": true, "internalType": "address", "name": "receiver", "type": "address"}, {"indexed": false, "internalType": "uint256", "name": "level", "type": "uint256"}, {"indexed": false, "internalType": "uint256", "name": "amountWei", "type": "uint256"}], "name": "ReferralCredited", "type": "event"},
-    {"anonymous": false, "inputs": [{"indexed": true, "internalType": "address", "name": "user", "type": "address"}, {"indexed": false, "internalType": "uint256", "name": "amountWei", "type": "uint256"}], "name": "ReferralRewardClaimed", "type": "event"},
-    {"anonymous": false, "inputs": [{"indexed": true, "internalType": "address", "name": "user", "type": "address"}, {"indexed": true, "internalType": "uint256", "name": "slotId", "type": "uint256"}, {"indexed": false, "internalType": "uint256", "name": "amountWei", "type": "uint256"}], "name": "SlotRewardClaimed", "type": "event"},
-    {"anonymous": false, "inputs": [{"indexed": true, "internalType": "address", "name": "user", "type": "address"}, {"indexed": true, "internalType": "address", "name": "sponsor", "type": "address"}, {"indexed": true, "internalType": "uint256", "name": "slotId", "type": "uint256"}, {"indexed": false, "internalType": "uint256", "name": "amountWei", "type": "uint256"}], "name": "StallPurchased", "type": "event"},
-    {"inputs": [{"internalType": "uint256", "name": "amountWei", "type": "uint256"}], "name": "withdraw", "outputs": [], "stateMutability": "nonpayable", "type": "function"},
-    {"anonymous": false, "inputs": [{"indexed": true, "internalType": "address", "name": "user", "type": "address"}, {"indexed": false, "internalType": "uint256", "name": "totalWei", "type": "uint256"}, {"indexed": false, "internalType": "uint256", "name": "netWei", "type": "uint256"}, {"indexed": false, "internalType": "uint256", "name": "cut10Wei", "type": "uint256"}, {"indexed": false, "internalType": "uint256", "name": "dev5FromCutWei", "type": "uint256"}], "name": "Withdrawn", "type": "event"},
-    {"inputs": [{"internalType": "uint256", "name": "", "type": "uint256"}], "name": "referralRatesBps", "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}], "stateMutability": "view", "type": "function"},
-    {"inputs": [{"internalType": "address", "name": "", "type": "address"}, {"internalType": "uint256", "name": "", "type": "uint256"}], "name": "slotClaimableWei", "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}], "stateMutability": "view", "type": "function"},
-    {"inputs": [{"internalType": "uint256", "name": "", "type": "uint256"}], "name": "slotPricesWei", "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}], "stateMutability": "view", "type": "function"},
-    {"inputs": [{"internalType": "address", "name": "", "type": "address"}], "name": "users", "outputs": [
-        {"internalType": "bool", "name": "registered", "type": "bool"},
-        {"internalType": "address", "name": "sponsor", "type": "address"},
-        {"internalType": "uint256", "name": "directCount", "type": "uint256"},
-        {"internalType": "uint256", "name": "directVolume", "type": "uint256"},
-        {"internalType": "uint256", "name": "investedBnb", "type": "uint256"},
-        {"internalType": "uint256", "name": "claimableBnb", "type": "uint256"},
-        {"internalType": "bool", "name": "level3Active", "type": "bool"},
-        {"internalType": "uint256", "name": "lastClaimedMilestoneIndex", "type": "uint256"}
-    ], "stateMutability": "view", "type": "function"}
-];
-
-const DEFAULT_STALLS = Array.from({ length: 8 }, (_, idx) => {
-    const val = 0.02 * Math.pow(2, idx);
-    return { id: idx + 1, price: Number(val.toFixed(4)).toString() };
-});
-
-let provider = null;
-let signer = null;
-let contract = null;
-let walletAddress = "";
-let stallsData = [...DEFAULT_STALLS];
-let slotClaimables = {};
-let levelRates = ["6.0%", "4.0%", "2.5%", "2.0%", "1.5%", "0.8%", "0.5%"];
-let logs = [];
-
-function addLog(msg) {
-    logs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`);
-    if (logs.length > 100) logs.length = 100;
-    const el = document.getElementById("activityLog");
-    if (el) el.textContent = logs.join("\n");
-}
-
-function updateWdPreview() {
-    const raw = (document.getElementById("wdAmount")?.value || "").trim();
-    const num = Number(raw);
-    const amt = (!raw || Number.isNaN(num) || num < 0) ? 0 : num;
-    document.getElementById("wdNet90").textContent = (amt * 0.90).toFixed(6) + " BNB";
-    document.getElementById("wdDev5").textContent = (amt * 0.05).toFixed(6) + " BNB";
-    document.getElementById("wdLead3").textContent = (amt * 0.03).toFixed(6) + " BNB";
-    document.getElementById("wdRoy2").textContent = (amt * 0.02).toFixed(6) + " BNB";
-}
-
-function captureIncomingReferral() {
-    const ref = (new URLSearchParams(location.search).get("ref") || "").trim();
-    if (ethers.isAddress(ref)) {
-        localStorage.setItem("earth_ref_sponsor", ethers.getAddress(ref));
-    }
-}
-
-function getSponsorAddress() {
-    const manual = (document.getElementById("sponsorOverride")?.value || "").trim();
-    if (ethers.isAddress(manual)) {
-        const addr = ethers.getAddress(manual);
-        if (!walletAddress || addr.toLowerCase() !== walletAddress.toLowerCase()) return addr;
-    }
-    const saved = localStorage.getItem("earth_ref_sponsor");
-    if (saved && ethers.isAddress(saved)) {
-        const addr = ethers.getAddress(saved);
-        if (!walletAddress || addr.toLowerCase() !== walletAddress.toLowerCase()) return addr;
-    }
-    return WALLET_1_MAIN;
-}
-
-function setConnectedBadge(connected, text) {
-    const badge = document.getElementById("statusBadge");
-    const label = document.getElementById("statusText");
-    label.textContent = text;
-    if (connected) {
-        badge.classList.remove("disconnected");
-    } else {
-        badge.classList.add("disconnected");
-    }
-}
-
-async function ensureBscNetwork() {
-    if (!window.ethereum) throw new Error("MetaMask / Web3 Wallet not found.");
-    let chain = await window.ethereum.request({ method: "eth_chainId" });
-    if (chain.toLowerCase() !== BSC_CHAIN_ID.toLowerCase()) {
-        try {
-            await window.ethereum.request({
-                method: "wallet_switchEthereumChain",
-                params: [{ chainId: BSC_CHAIN_ID }]
-            });
-        } catch (err) {
-            if (err.code === 4902) {
-                await window.ethereum.request({
-                    method: "wallet_addEthereumChain",
-                    params: [BSC_NETWORK_PARAMS]
-                });
-            } else {
-                throw err;
-            }
-        }
-    }
-    const tempProvider = new ethers.BrowserProvider(window.ethereum);
-    const net = await tempProvider.getNetwork();
-    if (net.chainId !== BSC_CHAIN_ID_DECIMAL) {
-        throw new Error("Please switch network to BNB Smart Chain.");
-    }
-    return tempProvider;
-}
-
-function attachEvents() {
-    if (!contract) return;
-    contract.removeAllListeners();
-
-    contract.on("StallPurchased", (user, sponsor, slotId, amountWei) => {
-        if (user.toLowerCase() === walletAddress.toLowerCase() || sponsor.toLowerCase() === walletAddress.toLowerCase()) {
-            addLog(`StallPurchased: Stall #${slotId} | ${ethers.formatEther(amountWei)} BNB`);
-            refreshAllData();
-        }
-    });
-
-    contract.on("ReferralCredited", (fromUser, receiver, level, amountWei) => {
-        if (receiver.toLowerCase() === walletAddress.toLowerCase()) {
-            addLog(`ReferralCredited: Level ${level} | +${ethers.formatEther(amountWei)} BNB`);
-            refreshAllData();
-        }
-    });
-
-    contract.on("SlotRewardClaimed", (user, slotId, amountWei) => {
-        if (user.toLowerCase() === walletAddress.toLowerCase()) {
-            addLog(`SlotRewardClaimed: Stall #${slotId} | ${ethers.formatEther(amountWei)} BNB`);
-            refreshAllData();
-        }
-    });
-
-    contract.on("ReferralRewardClaimed", (user, amountWei) => {
-        if (user.toLowerCase() === walletAddress.toLowerCase()) {
-            addLog(`ReferralRewardClaimed: ${ethers.formatEther(amountWei)} BNB`);
-            refreshAllData();
-        }
-    });
-
-    contract.on("Withdrawn", (user, totalWei, netWei) => {
-        if (user.toLowerCase() === walletAddress.toLowerCase()) {
-            addLog(`Withdrawn: Total ${ethers.formatEther(totalWei)} BNB | Net (90%) ${ethers.formatEther(netWei)} BNB`);
-            refreshAllData();
-        }
-    });
-}
-
-async function connectWallet() {
-    try {
-        if (!window.ethereum) throw new Error("MetaMask extension not installed.");
-        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-        if (!accounts || !accounts.length) throw new Error("No account selected.");
-
-        provider = await ensureBscNetwork();
-        signer = await provider.getSigner();
-        walletAddress = ethers.getAddress(await signer.getAddress());
-        contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
-
-        captureIncomingReferral();
-        document.getElementById("referralLink").value =
-            location.origin + location.pathname + "?ref=" + encodeURIComponent(walletAddress);
-
-        await refreshAllData();
-        attachEvents();
-
-        addLog(`Connected: ${walletAddress}`);
-        setConnectedBadge(true, "Connected on BSC");
-        document.getElementById("connectBtn").disabled = true;
-    } catch (error) {
-        alert(error.shortMessage || error.message);
-    }
-}
-
-async function refreshAllData() {
-    if (!provider || !contract || !walletAddress) return;
-
-    const [balWei, poolWei, code] = await Promise.all([
-        provider.getBalance(walletAddress),
-        provider.getBalance(CONTRACT_ADDRESS),
-        provider.getCode(CONTRACT_ADDRESS)
-    ]);
-
-    const shortAddr = walletAddress.slice(0, 4) + "..." + walletAddress.slice(-4);
-    const balStr = Number(ethers.formatEther(balWei)).toFixed(3).replace(/\.?0+$/, "") + " BNB";
-    const poolStr = Number(ethers.formatEther(poolWei)).toFixed(2).replace(/\.?0+$/, "") + " BNB";
-
-    document.getElementById("sidebarWallet").textContent = walletAddress.slice(0, 8) + "..." + walletAddress.slice(-6);
-    document.getElementById("yourWalletVal").textContent = shortAddr;
-    document.getElementById("bnbBalanceVal").textContent = balStr;
-    document.getElementById("poolVal").textContent = poolStr;
-    document.getElementById("wdWalletVal").textContent = walletAddress;
-
-    if (!code || code === "0x") {
-        renderStalls();
-        renderLevels();
-        return;
-    }
-
-    const user = await contract.users(walletAddress);
-    const investedStr = Number(ethers.formatEther(user.investedBnb)).toFixed(4).replace(/\.?0+$/, "") + " BNB";
-    const refClaimStr = Number(ethers.formatEther(user.claimableBnb)).toFixed(4).replace(/\.?0+$/, "") + " BNB";
-    const directVolStr = Number(ethers.formatEther(user.directVolume)).toFixed(2).replace(/\.?0+$/, "") + " BNB";
-
-    document.getElementById("investedVal").textContent = investedStr || "0 BNB";
-    document.getElementById("wdInvestedVal").textContent = investedStr || "0 BNB";
-    document.getElementById("claimableRefVal").textContent = refClaimStr || "0 BNB";
-    document.getElementById("refTabClaimable").textContent = refClaimStr || "0 BNB";
-    document.getElementById("directRefVal").textContent = String(user.directCount);
-    document.getElementById("directVolVal").textContent = directVolStr || "0 BNB";
-    document.getElementById("level3Val").textContent = user.level3Active ? "Active" : "Inactive";
-    document.getElementById("activeSponsorVal").textContent = user.registered ? user.sponsor : getSponsorAddress();
-
-    const nextStalls = [];
-    const nextClaims = {};
-    for (const s of DEFAULT_STALLS) {
-        try {
-            const [pWei, cWei] = await Promise.all([
-                contract.slotPricesWei(s.id),
-                contract.slotClaimableWei(walletAddress, s.id)
-            ]);
-            nextStalls.push({ id: s.id, price: pWei > 0n ? ethers.formatEther(pWei) : s.price });
-            nextClaims[s.id] = Number(ethers.formatEther(cWei)).toFixed(4).replace(/\.?0+$/, "") || "0";
-        } catch {
-            nextStalls.push(s);
-            nextClaims[s.id] = "0";
-        }
-    }
-
-    const nextRates = [];
-    for (let i = 0; i < 7; i++) {
-        try {
-            const bps = await contract.referralRatesBps(i);
-            nextRates.push((Number(bps) / 100).toFixed(2).replace(/\.00$/, "") + "%");
-        } catch {
-            nextRates.push(levelRates[i]);
-        }
-    }
-
-    stallsData = nextStalls;
-    slotClaimables = nextClaims;
-    levelRates = nextRates;
-
-    renderStalls();
-    renderLevels();
-}
-
-function renderStalls() {
-    const grids = [
-        document.getElementById("overviewStallGrid"),
-        document.getElementById("plansTabGrid")
-    ];
-
-    grids.forEach(grid => {
-        if (!grid) return;
-        grid.innerHTML = "";
-        stallsData.forEach(s => {
-            const cAmt = slotClaimables[s.id] || "0";
-            const card = document.createElement("div");
-            card.className = "stall-mini-card";
-            card.innerHTML = `
-                <div class="stall-num">${s.id}</div>
-                <div class="stall-bnb">${s.price}<br>BNB</div>
-                <div class="stall-claim-txt">Claim: ${cAmt}</div>
-                <button class="buy-mini-btn" onclick="buyStall(${s.id}, '${s.price}')">Buy</button>
-                <button class="claim-mini-btn" onclick="claimSlot(${s.id})">Claim</button>
-            `;
-            grid.appendChild(card);
-        });
-    });
-}
-
-function renderLevels() {
-    const grid = document.getElementById("levelsGrid");
-    if (!grid) return;
-    grid.innerHTML = "";
-    for (let i = 1; i <= 7; i++) {
-        grid.innerHTML += `
-            <div class="level-box">
-                <div class="lvl">LEVEL ${i}</div>
-                <div class="rate">${levelRates[i - 1]}</div>
-            </div>
-        `;
-    }
-}
-
-async function buyStall(slotId, priceBnb) {
-    if (!contract || !walletAddress) {
-        alert("Please connect wallet first.");
-        return;
-    }
-    try {
-        await ensureBscNetwork();
-        const sponsor = getSponsorAddress();
-        const tx = await contract.buyStall(slotId, sponsor, { value: ethers.parseEther(String(priceBnb)) });
-        addLog(`Buying Stall #${slotId} (${priceBnb} BNB)...`);
-        await tx.wait();
-        addLog(`Stall #${slotId} purchased!`);
-        alert(`Stall #${slotId} purchased successfully!`);
-        await refreshAllData();
-    } catch (error) {
-        const msg = error.shortMessage || error.reason || error.message;
-        addLog(`Buy failed (#${slotId}): ${msg}`);
-        alert(msg);
-    }
-}
-
-async function claimSlot(slotId) {
-    if (!contract || !walletAddress) {
-        alert("Please connect wallet first.");
-        return;
-    }
-    try {
-        await ensureBscNetwork();
-        const tx = await contract.claimSlotReward(slotId);
-        addLog(`Claiming Slot #${slotId} reward...`);
-        await tx.wait();
-        addLog(`Slot #${slotId} reward claimed!`);
-        alert(`Slot #${slotId} reward claimed!`);
-        await refreshAllData();
-    } catch (error) {
-        const msg = error.shortMessage || error.reason || error.message;
-        addLog(`Claim failed (#${slotId}): ${msg}`);
-        alert(msg);
-    }
-}
-
-async function claimReferralReward() {
-    if (!contract || !walletAddress) {
-        alert("Please connect wallet first.");
-        return;
-    }
-    try {
-        await ensureBscNetwork();
-        const tx = await contract.claimReferralReward();
-        addLog("Claiming referral reward...");
-        await tx.wait();
-        addLog("Referral reward claimed!");
-        alert("Referral reward claimed!");
-        await refreshAllData();
-    } catch (error) {
-        const msg = error.shortMessage || error.reason || error.message;
-        addLog(`Referral claim failed: ${msg}`);
-        alert(msg);
-    }
-}
-
-async function executeWithdrawal() {
-    if (!contract || !walletAddress) {
-        alert("Please connect wallet first.");
-        return;
-    }
-    const amtStr = (document.getElementById("wdAmount").value || "").trim();
-    const num = Number(amtStr);
-    if (!amtStr || Number.isNaN(num) || num <= 0) {
-        alert("Enter a valid BNB amount.");
-        return;
-    }
-    updateWdPreview();
-    const btn = document.getElementById("withdrawBtn");
-    btn.disabled = true;
-    try {
-        await ensureBscNetwork();
-        document.getElementById("wdStatus").textContent = "Processing transaction...";
-        const tx = await contract.withdraw(ethers.parseEther(amtStr));
-        addLog(`Withdraw(${amtStr} BNB) sent: ${tx.hash}`);
-        await tx.wait();
-        document.getElementById("wdAmount").value = "";
-        updateWdPreview();
-        document.getElementById("wdStatus").textContent = `Confirmed (${amtStr} BNB)`;
-        addLog(`Withdrawn ${amtStr} BNB.`);
-        alert("Withdrawal confirmed!");
-        await refreshAllData();
-    } catch (error) {
-        const msg = error.shortMessage || error.reason || error.message;
-        document.getElementById("wdStatus").textContent = msg;
-        addLog(`Withdraw failed: ${msg}`);
-        alert(msg);
-    } finally {
-        btn.disabled = false;
-    }
-}
-
-async function copyReferral() {
-    const val = document.getElementById("referralLink").value;
-    if (!val) {
-        alert("Connect wallet first.");
-        return;
-    }
-    try {
-        await navigator.clipboard.writeText(val);
-        alert("Referral Link Copied!");
-    } catch {
-        prompt("Copy referral link:", val);
-    }
-}
-
-function showSection(name) {
-    const map = ["overview", "plans", "referrals", "transactions", "withdrawal"];
-    map.forEach(s => {
-        document.getElementById("sec-" + s).classList.toggle("hidden", s !== name);
-        document.getElementById("nav-" + s).classList.toggle("active", s === name);
-    });
-}
-
-function disconnectWallet() {
-    if (contract) contract.removeAllListeners();
-    walletAddress = "";
-    provider = null;
-    signer = null;
-    contract = null;
-    stallsData = [...DEFAULT_STALLS];
-    slotClaimables = {};
-    logs = [];
-
-    document.getElementById("sidebarWallet").textContent = "Not Connected";
-    document.getElementById("yourWalletVal").textContent = "-";
-    document.getElementById("bnbBalanceVal").textContent = "0 BNB";
-    document.getElementById("investedVal").textContent = "0 BNB";
-    document.getElementById("claimableRefVal").textContent = "0 BNB";
-    document.getElementById("directRefVal").textContent = "0";
-    document.getElementById("directVolVal").textContent = "0 BNB";
-    document.getElementById("level3Val").textContent = "Inactive";
-    document.getElementById("poolVal").textContent = "0 BNB";
-    document.getElementById("wdWalletVal").textContent = "-";
-    document.getElementById("wdInvestedVal").textContent = "0 BNB";
-    document.getElementById("wdStatus").textContent = "Ready";
-    document.getElementById("activityLog").textContent = "No transactions found.";
-    document.getElementById("connectBtn").disabled = false;
-    setConnectedBadge(false, "Wallet Not Connected");
-    renderStalls();
-    renderLevels();
-}
-
-captureIncomingReferral();
-updateWdPreview();
-renderStalls();
-renderLevels();
-
-if (window.ethereum) {
-    window.ethereum.on("accountsChanged", () => location.reload());
-    window.ethereum.on("chainChanged", () => location.reload());
-}
-</script>
-</body>
-</html>
+                    <input id="wdAmount" type="number" step="0.001" min="0.000001" placeholder="Enter BNB amount (e.g. 0.02)" on
