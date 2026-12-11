@@ -3,19 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>EARTH CAPITAL — BNB Smart Chain</title>
-    <!-- Multi-CDN Ethers Loader so it never fails on any mobile network -->
-    <script src="https://unpkg.com/ethers@5.7.2/dist/ethers.umd.min.js"></script>
-    <script>
-        if (typeof ethers === "undefined") {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"><\/script>');
-        }
-    </script>
-    <script>
-        if (typeof ethers === "undefined") {
-            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"><\/script>');
-        }
-    </script>
     <style>
         :root {
             --bg: #0b1120;
@@ -73,35 +62,17 @@
         .badge { display: inline-block; background: rgba(243,186,47,0.15); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
         .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.82rem; max-height: 240px; overflow-y: auto; }
         .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
-
-        /* Universal Wallet Helper Modal */
-        .modal-bg {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
-            display: none; align-items: center; justify-content: center; z-index: 150; padding: 16px;
-        }
-        .modal-bg.open { display: flex; }
-        .modal-card {
-            width: 100%; max-width: 420px; background: var(--card);
-            border: 1px solid var(--accent); border-radius: 14px; padding: 20px;
-        }
-        .wallet-link {
-            display: flex; justify-content: space-between; align-items: center;
-            width: 100%; padding: 12px 14px; margin-top: 10px; border-radius: 10px;
-            background: #0f172a; border: 1px solid var(--border); color: #fff;
-            font-weight: 700; text-decoration: none; cursor: pointer;
-        }
-        .wallet-link:hover { border-color: var(--accent); }
     </style>
 </head>
 <body>
 
 <header>
     <div class="logo">EARTH CAPITAL</div>
-    <button id="connectBtn" class="btn" type="button" onclick="handleConnectClick()">Connect Wallet</button>
+    <button id="connectBtn" class="btn" type="button" onclick="connectWallet()">Connect Wallet</button>
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="status">Detecting wallet on BNB Smart Chain (Chain ID 56)...</div>
+    <div id="globalStatus" class="status">Ready on BNB Smart Chain (Chain ID 56). Tap Connect Wallet at top-right.</div>
 
     <div class="card" style="margin-top:12px;">
         <div class="label">Live Smart Contract Address (BNB Smart Chain Mainnet • Chain ID 56)</div>
@@ -109,7 +80,6 @@
         <div class="row">
             <button class="btn btn-outline btn-sm" type="button" onclick="copyText('0x4322d97455B73ca2247F4bD990f93c5E77135807', 'Contract address copied.')">Copy Contract</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="refreshBalances()">Refresh Data</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="openWalletHelper()">Open in Wallet App</button>
         </div>
     </div>
 
@@ -253,23 +223,6 @@
     </div>
 </div>
 
-<!-- Universal Wallet Connection & Deep-Link Helper Modal -->
-<div id="walletHelperModal" class="modal-bg" onclick="if(event.target===this) closeWalletHelper()">
-    <div class="modal-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <strong style="font-size:1.05rem;">Connect Any Wallet</strong>
-            <button class="btn btn-outline btn-sm" type="button" onclick="closeWalletHelper()">✕</button>
-        </div>
-        <div id="helperMsg" class="status" style="margin-top:0;margin-bottom:12px;">
-            Select your wallet below. If you opened this page in Chrome/WhatsApp, tap your wallet app to launch directly inside its DApp browser:
-        </div>
-        <button class="btn full" type="button" onclick="connectInjectedDirect()">1. Connect Current Browser Wallet</button>
-        <a id="dlTrust" class="wallet-link" href="#"><span>Open in Trust Wallet App</span><span class="badge">BSC</span></a>
-        <a id="dlMetaMask" class="wallet-link" href="#"><span>Open in MetaMask App</span><span class="badge">BSC</span></a>
-        <a id="dlTokenPocket" class="wallet-link" href="#"><span>Open in TokenPocket App</span><span class="badge">BSC</span></a>
-    </div>
-</div>
-
 <script>
     const CONTRACT_ADDRESS = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
     const WALLET_1_DEFAULT = "0xB441C95B5d256C058A4750599819908177f0e3f1";
@@ -280,18 +233,108 @@
         { id: 5, bnb: "0.32" }, { id: 6, bnb: "0.64" }, { id: 7, bnb: "1.28" }, { id: 8, bnb: "2.56" }
     ];
 
-    const ABI = [
-        "function buySlot(uint256 slotId, address sponsor) external payable",
-        "function buyStall(uint256 stallId, address sponsor) external payable",
-        "function claimSlot(uint256 slotId) external",
-        "function claimStall(uint256 stallId) external",
-        "function claimReferral() external",
-        "function claimRoyalty() external",
-        "function claimRoyaltyBonus() external",
-        "function claimLeadership() external",
-        "function claimLeadershipBonus() external",
-        "function withdraw(uint256 amountWei) external",
-        "function referralRewards(address user) external view returns (uint256)",
-        "function claimableReferral(address user) external view returns (uint256)",
-        "function royaltyRewards(address user) external view returns (uint256)",
-        "function claimableRoyalty(address user) external view returns (uin
+    let activeEth = null;
+    let userAddress = null;
+
+    function getEth() {
+        if (window.ethereum) {
+            if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length) {
+                return window.ethereum.providers[0];
+            }
+            return window.ethereum;
+        }
+        if (window.trustwallet && window.trustwallet.ethereum) return window.trustwallet.ethereum;
+        if (window.tokenpocket && window.tokenpocket.ethereum) return window.tokenpocket.ethereum;
+        return null;
+    }
+
+    function setStatus(id, text, type = "") {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = "status " + (type === "ok" ? "ok-txt" : type === "err" ? "err-txt" : "");
+        el.textContent = text;
+    }
+
+    function addLog(text) {
+        const box = document.getElementById("adminLog");
+        if (!box) return;
+        if (box.textContent.includes("No requests yet")) box.innerHTML = "";
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+        box.prepend(div);
+    }
+
+    function copyText(txt, msg) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(txt).catch(() => {});
+        }
+        setStatus("globalStatus", msg, "ok");
+    }
+
+    function copyRefLink() {
+        const val = document.getElementById("myRefLink").value.trim();
+        if (!val) {
+            setStatus("globalStatus", "Connect wallet first to generate your referral link.", "err");
+            return;
+        }
+        copyText(val, "Referral link copied.");
+    }
+
+    function isValidHexAddress(addr) {
+        return typeof addr === "string" && /^0x[0-9a-fA-F]{40}$/.test(addr.trim());
+    }
+
+    function padAddress(addr) {
+        return addr.trim().replace(/^0x/i, "").toLowerCase().padStart(64, "0");
+    }
+
+    function encodeUint256(num) {
+        return BigInt(num).toString(16).padStart(64, "0");
+    }
+
+    async function rpcCall(method, params = []) {
+        const eth = activeEth || getEth();
+        if (!eth || !eth.request) throw new Error("No wallet provider available.");
+        return await eth.request({ method, params });
+    }
+
+    async function ethCallData(to, data) {
+        return await rpcCall("eth_call", [{ to, data }, "latest"]);
+    }
+
+    function decodeUint256(hexVal) {
+        if (!hexVal || hexVal === "0x") return 0n;
+        return BigInt(hexVal);
+    }
+
+    function formatWeiToBnb(weiBigInt) {
+        const whole = weiBigInt / 1000000000000000000n;
+        const frac = weiBigInt % 1000000000000000000n;
+        const fracStr = frac.toString().padStart(18, "0").slice(0, 4);
+        return `${whole.toString()}.${fracStr} BNB`;
+    }
+
+    function bnbToWeiHex(bnbStr) {
+        const parts = bnbStr.trim().split(".");
+        const whole = BigInt(parts[0] || "0");
+        const fracRaw = (parts[1] || "").padEnd(18, "0").slice(0, 18);
+        const frac = BigInt(fracRaw || "0");
+        const wei = whole * 1000000000000000000n + frac;
+        return "0x" + wei.toString(16);
+    }
+
+    async function tryReadUint(selectorsWithArgs) {
+        for (const item of selectorsWithArgs) {
+            try {
+                const res = await ethCallData(CONTRACT_ADDRESS, item.selector + item.encodedArgs);
+                if (res && res !== "0x") {
+                    const val = decodeUint256(res);
+                    if (val > 0n) return val;
+                }
+            } catch (_) {}
+        }
+        return 0n;
+    }
+
+    async function refreshBalances() {
