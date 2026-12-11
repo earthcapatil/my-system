@@ -3,30 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EARTH CAPITAL 🌍 — AI Office Web3 Yield Engine</title>
+    <title>Plot & Stall System — BNB Smart Chain</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
     <style>
         :root {
-            --bg-top: #1c2419;
-            --bg-mid: #132530;
-            --bg-bot: #1a1530;
-            --glass: rgba(255, 255, 255, 0.06);
-            --glass-strong: rgba(18, 25, 38, 0.88);
-            --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
-            --gold-1: #f5d076;
-            --gold-2: #d6a23e;
-            --gold-text: #181307;
-            --emerald: #10b981;
-            --emerald-soft: rgba(16, 185, 129, 0.16);
-            --cyan: #38bdf8;
-            --amber: #f59e0b;
-            --err: #f87171;
+            --bg: #070b14;
+            --bg-elevated: #0e1626;
+            --card: rgba(19, 29, 49, 0.9);
+            --card-hover: rgba(25, 38, 64, 0.98);
+            --accent: #f5b927;
+            --accent-soft: rgba(245, 185, 39, 0.14);
             --text: #f8fafc;
-            --text-soft: #cbd5e1;
-            --muted: #94a3b8;
-            --border: rgba(255, 255, 255, 0.12);
-            --border-gold: rgba(245, 208, 118, 0.42);
-            --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            --text-secondary: #cbd5e1;
+            --muted: #8b9bb4;
+            --ok: #10b981;
+            --ok-soft: rgba(16, 185, 129, 0.15);
+            --err: #f87171;
+            --border: rgba(148, 163, 184, 0.16);
+            --border-strong: rgba(245, 185, 39, 0.38);
+            --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
         }
 
         * {
@@ -38,471 +33,315 @@
 
         body {
             background:
-                radial-gradient(circle at 82% 8%, rgba(214, 162, 62, 0.28), transparent 42%),
-                radial-gradient(circle at 12% 22%, rgba(20, 83, 68, 0.42), transparent 48%),
-                radial-gradient(circle at 50% 88%, rgba(56, 36, 98, 0.55), transparent 55%),
-                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+                radial-gradient(circle at 12% 0%, rgba(245, 185, 39, 0.11), transparent 36%),
+                radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.08), transparent 34%),
+                var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding-bottom: 98px;
-            line-height: 1.45;
+            padding-bottom: 64px;
+            line-height: 1.5;
         }
 
-        /* Top Bar (AI Office Style) */
-        .topbar {
+        header {
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 14px 18px;
-            max-width: 1120px;
-            margin: 0 auto;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 5%;
+            background: rgba(11, 18, 32, 0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
-            z-index: 40;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            background: rgba(16, 22, 24, 0.68);
-            border-bottom: 1px solid var(--border);
+            z-index: 50;
         }
 
-        .brand-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid var(--border);
-            padding: 7px 14px;
-            border-radius: 999px;
-            font-weight: 800;
-            font-size: 0.92rem;
-            letter-spacing: 0.03em;
-        }
-
-        .coin-icon {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #ffe69c, #c98a1e);
-            color: #1a1204;
-            font-size: 0.72rem;
-            font-weight: 900;
-            display: grid;
-            place-items: center;
-            box-shadow: 0 0 10px rgba(245, 208, 118, 0.45);
-        }
-
-        .top-actions {
+        .brand {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
         }
 
-        .icon-chip {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 8px 12px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-gold {
-            background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
-            color: var(--gold-text);
-            border: none;
-            padding: 10px 18px;
-            border-radius: 14px;
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #d97706);
+            color: #090d16;
             font-weight: 800;
-            font-size: 0.88rem;
-            cursor: pointer;
-            box-shadow: 0 8px 22px rgba(214, 162, 62, 0.3);
-            transition: transform 0.16s ease, filter 0.16s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            font-size: 1rem;
+            display: grid;
+            place-items: center;
         }
 
-        .btn-gold:hover:not(:disabled) {
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .net-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .net-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+        }
+
+        .net-dot.active {
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent), #e09f10);
+            color: #090d16;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.16s ease, filter 0.16s ease;
+        }
+
+        .btn:hover:not(:disabled) {
             transform: translateY(-1px);
             filter: brightness(1.05);
         }
 
-        .btn-gold:disabled {
-            opacity: 0.5;
+        .btn:disabled {
+            opacity: 0.48;
             cursor: not-allowed;
         }
 
-        .btn-glass {
-            background: rgba(255, 255, 255, 0.08);
+        .btn-green {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+        }
+
+        .btn-outline {
+            background: transparent;
             color: var(--text);
             border: 1px solid var(--border);
-            padding: 10px 16px;
-            border-radius: 14px;
-            font-weight: 700;
-            font-size: 0.86rem;
-            cursor: pointer;
-            transition: background 0.16s ease;
         }
 
-        .btn-glass:hover {
-            background: rgba(255, 255, 255, 0.14);
+        .wrap {
+            max-width: 1140px;
+            margin: 24px auto 0;
+            padding: 0 18px;
         }
 
-        .container {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 16px 16px 24px;
-        }
-
-        /* Hero Section (Matching AI Office Intro) */
-        .hero-card {
-            background: linear-gradient(145deg, rgba(245, 208, 118, 0.14), rgba(16, 185, 129, 0.08) 55%, rgba(15, 23, 42, 0.6));
-            border: 1px solid var(--border-gold);
-            border-radius: 24px;
-            padding: 24px 22px;
-            box-shadow: var(--shadow);
-            margin-bottom: 18px;
-        }
-
-        .eyebrow-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 13px;
-            border-radius: 999px;
-            background: rgba(245, 208, 118, 0.14);
-            border: 1px solid rgba(245, 208, 118, 0.28);
-            color: var(--gold-1);
-            font-size: 0.8rem;
-            font-weight: 700;
-            margin-bottom: 14px;
-        }
-
-        .hero-card h1 {
-            font-size: clamp(1.65rem, 4vw, 2.35rem);
-            font-weight: 900;
-            line-height: 1.12;
-            letter-spacing: -0.02em;
-            margin-bottom: 10px;
-        }
-
-        .hero-card p {
-            color: var(--text-soft);
-            font-size: 0.94rem;
-            max-width: 680px;
-            margin-bottom: 18px;
-        }
-
-        .hero-btns {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        /* Status Banner */
-        .status-banner {
-            padding: 12px 16px;
-            border-radius: 14px;
-            background: rgba(15, 23, 42, 0.72);
-            border: 1px solid var(--border);
-            font-size: 0.88rem;
-            color: var(--text-soft);
-            margin-bottom: 18px;
-        }
-
-        .status-banner.ok {
-            border-color: rgba(16, 185, 129, 0.42);
-            background: rgba(16, 185, 129, 0.12);
-            color: #a7f3d0;
-        }
-
-        .status-banner.err {
-            border-color: rgba(248, 113, 113, 0.42);
-            background: rgba(248, 113, 113, 0.12);
-            color: #fecaca;
-        }
-
-        /* AI Office Telemetry Grid (Total Income + Week/Rent + Pool Cards) */
-        .telemetry-grid {
-            display: grid;
-            grid-template-columns: 1.35fr 1fr;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .glass-panel {
-            background: var(--glass-card);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 18px;
-            box-shadow: var(--shadow);
-        }
-
-        .income-big {
-            font-size: 1.75rem;
-            font-weight: 900;
-            color: var(--gold-1);
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            margin: 8px 0;
-        }
-
-        .income-big span {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--text-soft);
-        }
-
-        .mini-stack {
-            display: grid;
-            gap: 12px;
-        }
-
-        .mini-row {
+        .banner {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            box-shadow: var(--shadow);
         }
 
-        .mini-val {
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--text);
+        .banner.ok-txt {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.08);
+            color: #a7f3d0;
         }
 
-        /* 4-Card Summary */
-        .stats-4 {
+        .banner.err-txt {
+            border-color: rgba(248, 113, 113, 0.35);
+            background: rgba(248, 113, 113, 0.08);
+            color: #fecaca;
+        }
+
+        .grid-4 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-            gap: 14px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
         }
 
-        .stat-label {
-            font-size: 0.8rem;
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .grid-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .slot-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-strong);
+            background: var(--card-hover);
+        }
+
+        .label {
+            font-size: 0.82rem;
             color: var(--muted);
-            font-weight: 600;
+            font-weight: 500;
         }
 
-        .stat-value {
+        .val {
             font-size: 1.3rem;
             font-weight: 800;
-            color: var(--gold-1);
-            margin-top: 6px;
+            color: var(--accent);
+            margin-top: 8px;
             word-break: break-all;
         }
 
-        .stat-sub {
-            font-size: 0.78rem;
-            color: var(--text-soft);
-            margin-top: 6px;
-        }
-
-        .badge-ok {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            background: var(--emerald-soft);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.35);
-        }
-
-        .badge-lock {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            background: rgba(245, 158, 11, 0.16);
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.35);
-        }
-
-        /* Section Titles */
-        .sec-head {
+        .section-head {
             display: flex;
             align-items: baseline;
             justify-content: space-between;
             gap: 10px;
-            margin: 28px 0 14px;
-            flex-wrap: wrap;
+            margin: 30px 0 14px;
         }
 
-        .sec-head h2 {
-            font-size: 1.15rem;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        h2 {
+            font-size: 1.18rem;
+            font-weight: 700;
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
         }
 
-        .sec-sub {
-            font-size: 0.82rem;
+        .section-sub {
+            font-size: 0.84rem;
             color: var(--muted);
         }
 
-        /* Isometric Office Tower Grid (8 Levels: 0.02 -> 2.56 BNB) */
-        .offices-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
-            gap: 16px;
-        }
-
-        .office-card {
-            background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(15, 23, 42, 0.65));
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 18px;
-            position: relative;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-            overflow: hidden;
-        }
-
-        .office-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--border-gold);
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
-        }
-
-        .office-card.royalty-node {
-            border-color: rgba(56, 189, 248, 0.48);
-            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18), var(--shadow);
-        }
-
-        .office-card.activated {
-            border-color: rgba(16, 185, 129, 0.55);
-        }
-
-        .office-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .office-tag {
-            font-size: 0.72rem;
-            font-weight: 800;
+        .slot-badge {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 9px;
+            border-radius: 6px;
+        }
+
+        .price {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin: 10px 0 8px;
+        }
+
+        .price span {
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        .roi {
+            display: inline-block;
+            background: var(--ok-soft);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
             padding: 4px 10px;
             border-radius: 999px;
-            background: rgba(245, 208, 118, 0.15);
-            color: var(--gold-1);
-        }
-
-        /* Custom Isometric SVG Tower Visual */
-        .iso-visual {
-            width: 82px;
-            height: 82px;
-            margin: 12px auto 8px;
-            display: grid;
-            place-items: center;
-            position: relative;
-        }
-
-        .iso-plus {
-            position: absolute;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background: rgba(15, 23, 42, 0.9);
-            border: 2px dashed var(--gold-1);
-            color: var(--gold-1);
-            font-weight: 900;
-            display: grid;
-            place-items: center;
-            font-size: 1rem;
-        }
-
-        .office-name {
-            text-align: center;
-            font-size: 1rem;
-            font-weight: 800;
-            color: var(--text);
-        }
-
-        .office-price {
-            text-align: center;
-            font-size: 1.55rem;
-            font-weight: 900;
-            color: var(--gold-1);
-            margin: 4px 0 8px;
-        }
-
-        .office-price span {
-            font-size: 0.85rem;
-            color: var(--muted);
-            font-weight: 600;
-        }
-
-        .office-yield-row {
-            display: flex;
-            justify-content: space-between;
+            font-weight: 700;
             font-size: 0.8rem;
-            background: rgba(0, 0, 0, 0.25);
-            padding: 8px 11px;
-            border-radius: 12px;
             margin-bottom: 12px;
-            color: var(--text-soft);
         }
 
-        .office-yield-row strong {
+        .claim-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .claim-amt {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .claim-amt strong {
             color: #34d399;
         }
 
-        /* HQ Collect Income Panel (Matching Screenshot 4) */
-        .hq-panel {
-            background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(56, 36, 98, 0.35));
-            border: 1px solid rgba(245, 208, 118, 0.32);
-            border-radius: 22px;
-            padding: 20px;
-            margin-top: 22px;
+        .full {
+            width: 100%;
         }
 
-        .booster-strip {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            gap: 6px;
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            background: var(--bg-elevated);
+            color: var(--text);
+            font-size: 0.96rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        .status {
             margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
         }
 
-        .b-step {
-            text-align: center;
-            padding: 7px 4px;
-            border-radius: 8px;
-            background: rgba(0, 0, 0, 0.38);
+        .ok-txt { color: #34d399; }
+        .err-txt { color: #fca5a5; }
+
+        .table-wrap {
+            background: var(--card);
             border: 1px solid var(--border);
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--muted);
-        }
-
-        .b-step.done {
-            background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
-            color: var(--gold-text);
-            border-color: transparent;
-        }
-
-        /* Tables & Forms */
-        .table-card {
-            background: var(--glass-card);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            overflow-x: auto;
+            border-radius: 16px;
+            overflow: hidden;
             box-shadow: var(--shadow);
         }
 
@@ -512,190 +351,296 @@
         }
 
         th, td {
-            padding: 12px 16px;
+            padding: 12px 18px;
             text-align: left;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            font-size: 0.88rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.92rem;
         }
 
-        tr:last-child td {
-            border-bottom: none;
-        }
+        tr:last-child td { border-bottom: none; }
 
         th {
-            background: rgba(0, 0, 0, 0.28);
-            color: var(--gold-1);
-            font-size: 0.76rem;
+            background: rgba(30, 41, 59, 0.85);
+            color: var(--accent);
+            font-size: 0.78rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
         }
 
         td:last-child, th:last-child {
             text-align: right;
-            font-weight: 800;
+            font-weight: 700;
             color: #34d399;
         }
 
-        th:last-child {
-            color: var(--gold-1);
-        }
-
-        .prog-bar {
-            width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 999px;
-            overflow: hidden;
-            margin-top: 5px;
-        }
-
-        .prog-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--gold-1), var(--emerald));
-        }
-
-        .input-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 12px;
-        }
-
-        input[type="number"], input[type="text"] {
-            flex: 1;
-            min-width: 170px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: rgba(9, 13, 22, 0.75);
-            color: var(--text);
-            font-size: 0.92rem;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: var(--gold-1);
-        }
-
-        .fee-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 10px;
-            margin-top: 12px;
-        }
-
-        .fee-pill {
-            background: rgba(0, 0, 0, 0.28);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 11px 13px;
-        }
+        th:last-child { color: var(--accent); }
 
         .log-box {
-            background: rgba(9, 13, 22, 0.78);
+            background: var(--bg-elevated);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.82rem;
-            max-height: 260px;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.83rem;
+            max-height: 280px;
             overflow-y: auto;
-            color: var(--text-soft);
+            color: var(--text-secondary);
         }
 
-        .log-entry {
-            padding: 9px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        .log-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
             white-space: pre-line;
         }
 
-        .log-entry:last-child {
-            border-bottom: none;
-        }
+        .log-item:last-child { border-bottom: none; }
 
-        /* Bottom Navigation Dock (Matching AI Office Screenshots 3 & 4) */
-        .bottom-dock {
-            position: fixed;
-            bottom: 12px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(500px, calc(100% - 24px));
-            background: rgba(17, 22, 36, 0.92);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 8px 12px;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            z-index: 45;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
-        }
-
-        .dock-btn {
-            background: transparent;
-            border: none;
-            color: var(--muted);
-            width: 48px;
-            height: 46px;
-            border-radius: 14px;
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-            font-size: 1.15rem;
-            transition: all 0.16s ease;
-        }
-
-        .dock-btn:hover {
-            color: var(--text);
-            background: rgba(255, 255, 255, 0.07);
-        }
-
-        .dock-btn.home-active {
-            background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
-            color: var(--gold-text);
-            font-weight: 900;
-            box-shadow: 0 6px 18px rgba(214, 162, 62, 0.4);
-        }
-
-        /* Modals ("Connect a Wallet" & "Hey, Boss!" AI Report) */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(5, 8, 15, 0.76);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(3, 7, 18, 0.78);
+            backdrop-filter: blur(6px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
             z-index: 100;
+            padding: 16px;
         }
 
-        .modal-backdrop.open {
-            display: flex;
-        }
+        .modal-backdrop.open { display: flex; }
 
-        .modal-sheet {
+        .modal-card {
             width: 100%;
             max-width: 430px;
-            background: linear-gradient(180deg, #163b47 0%, #1c2442 52%, #24193d 100%);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 26px;
-            padding: 24px 20px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-            position: relative;
-            animation: popIn 0.2s ease;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow);
         }
 
-        @keyframes popIn {
-            from { transform: scale(0.95); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
         }
 
-        .modal-close {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 32px;
+        .wallet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .wallet-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .wallet-option:hover {
+            border-color: var(--accent);
+            background: var(--card-hover);
+        }
+
+        .wallet-tag {
+            font-size: 0.75rem;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .addr-text {
+            font-family: ui-monospace, monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-mark">PS</div>
+        <div class="logo">PLOT &amp; <span>STALL</span></div>
+    </div>
+    <div class="header-right">
+        <div class="net-pill">
+            <span id="netDot" class="net-dot"></span>
+            <span id="netLabel">BNB Smart Chain</span>
+        </div>
+        <button id="connectBtn" class="btn" type="button" onclick="openWalletModal()">Connect Wallet</button>
+    </div>
+</header>
+
+<div class="wrap">
+    <div id="globalStatus" class="banner">
+        <span>Wallet connect karein, Plot / Stall dekhein, कीमत check karein aur Claim karein.</span>
+    </div>
+
+    <div class="grid-4">
+        <div class="card">
+            <div class="label">Connected Wallet</div>
+            <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
+        </div>
+        <div class="card">
+            <div class="label">BNB Balance</div>
+            <div id="bnbBal" class="val">0.000 BNB</div>
+        </div>
+        <div class="card">
+            <div class="label">Claimable Referral</div>
+            <div id="refClaimBal" class="val">0.0000 BNB</div>
+            <button id="claimRefBtn" class="btn btn-green full" style="margin-top:10px;" type="button" onclick="claimReferral()">Claim Referral</button>
+        </div>
+        <div class="card">
+            <div class="label">Invested BNB</div>
+            <div id="investedBal" class="val">0.0000 BNB</div>
+        </div>
+    </div>
+
+    <div class="section-head">
+        <h2>Sponsor / Referral Address</h2>
+        <span class="section-sub">7-Level Referral Link</span>
+    </div>
+    <div class="card">
+        <div class="label">Sponsor Wallet Address (खाली छोड़ने पर Wallet #1 Root माना जाएगा)</div>
+        <div class="row">
+            <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
+        </div>
+    </div>
+
+    <div class="section-head">
+        <h2>3-Wallet Routing Structure</h2>
+        <span class="section-sub">Deposit, 10% Cut &amp; 5% Dev Fund</span>
+    </div>
+    <div class="grid-3">
+        <div class="card">
+            <span class="slot-badge">Wallet #1 • Main Pool</span>
+            <div class="label" style="margin-top:8px;">Stall purchase जमा, 7-Level Referral &amp; Withdrawal</div>
+            <div class="addr-text">0xB441C95B5d256C058A4750599819908177f0e3f1</div>
+        </div>
+        <div class="card">
+            <span class="slot-badge">Wallet #2 • 10% Cut</span>
+            <div class="label" style="margin-top:8px;">Withdrawal से 10% कटौती इस वॉलेट में</div>
+            <div class="addr-text">0xc2AC068429D54314A90e31E667aDc8a99970A14d</div>
+        </div>
+        <div class="card">
+            <span class="slot-badge">Wallet #3 • 5% Dev Fund</span>
+            <div class="label" style="margin-top:8px;">Wallet #2 के 10% से 5% Development Fund</div>
+            <div class="addr-text">0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</div>
+        </div>
+    </div>
+
+    <div class="section-head">
+        <h2>Plots &amp; Stalls (कीमत व Claim)</h2>
+        <span class="section-sub">Stall के अंदर Plot, कीमत और Claim</span>
+    </div>
+    <div id="slotsGrid" class="grid-slots"></div>
+
+    <div class="section-head">
+        <h2>Withdraw Funds</h2>
+        <span class="section-sub">10% Cut → Wallet #2 • 5% Dev → Wallet #3</span>
+    </div>
+    <div class="card">
+        <div class="label">Withdrawal पर 10% Wallet #2 में और उससे 5% Development Fund Wallet #3 में जाता है।</div>
+        <div class="row">
+            <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001">
+            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()" disabled>Withdraw</button>
+        </div>
+        <div id="wdStatus" class="status"></div>
+    </div>
+
+    <div class="section-head">
+        <h2>7-Level Referral Income &amp; Plan Rules</h2>
+        <span class="section-sub">Commission &amp; Bonus Slabs</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Level / Plan Rule</th>
+                    <th>Share / Bonus</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Level 1 Referral</td><td>6.0%</td></tr>
+                <tr><td>Level 2 Referral</td><td>4.0%</td></tr>
+                <tr><td>Level 3 Referral</td><td>2.5%</td></tr>
+                <tr><td>Level 4 Referral</td><td>2.0%</td></tr>
+                <tr><td>Level 5 Referral</td><td>1.5%</td></tr>
+                <tr><td>Level 6 Referral</td><td>0.8%</td></tr>
+                <tr><td>Level 7 Referral</td><td>0.5%</td></tr>
+                <tr><td>Active ID Royalty Pool (3rd Level 0.08 Active)</td><td>2.0%</td></tr>
+                <tr><td>Leadership Bonus (5 Direct + 3rd Level Active, Monthly)</td><td>3.0%</td></tr>
+                <tr><td>Withdrawal Charge Split (10% Total)</td><td>5% Dev / 3% Leader / 2% Royalty</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section-head">
+        <h2>Direct Turnover Bonus Slabs</h2>
+        <span class="section-sub">Fast Turnover Monthly Bonus</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Direct Business</th>
+                    <th>Reward</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1,000$ Direct Business</td><td>50$ Reward</td></tr>
+                <tr><td>2,000$ Direct Business</td><td>100$ Reward</td></tr>
+                <tr><td>5,000$ Direct Business</td><td>250$ Reward</td></tr>
+                <tr><td>10,000$ Direct Business</td><td>500$ Reward</td></tr>
+                <tr><td>20,000$ Direct Business</td><td>1,000$ Reward</td></tr>
+                <tr><td>40,000$ Direct Business</td><td>2,000$ Reward</td></tr>
+                <tr><td>100,000$ Direct Business</td><td>5,000$ Reward</td></tr>
+                <tr><td>1M$ Direct Business</td><td>50,000$ Reward</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section-head">
+        <h2>Activity &amp; Transaction Log</h2>
+        <span class="section-sub">Live Records</span>
+    </div>
+    <div class="card">
+        <div id="adminLog" class="log-box">No activity recorded yet.</div>
+    </div>
+</div>
+
+<div id="walletModal" class="modal-backdrop" onclick="closeWalletModal(event)">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Select Wallet</h3>
+            <button class="btn btn-outline" type="button" onclick="closeWalletModal()">Close</button>
+        </div>
+        <div class="wallet-list">
+            <button class="wallet-option" type="button" onclick="connectSpecificWallet('metamask')">
+                <span>MetaMask</span>
+                <span class="wallet-tag">Browser / Mobile</span>
+            </button>
+            <button class="wallet-option" type="button" onclick="connectSpecificWallet('trust')">
+                <span>Trust Wallet</span>
+                <span class="wallet-tag">BSC Wallet</span>
+            </button>
+            <button class="wallet-option" type="button" onclick="connectSpecificWallet('binance')">
+                <span>Binance Web3 Wallet</span>
+                <span class="wallet-tag">BSC</span>
+            </button>
+            <button class="wallet-option" type="button" onclick="connectSpecificWallet('safepal')">
+                <span>SafePal</span>
+                <span class="wallet-tag">Wallet</span>
+            </button>
+            <button class="wallet-option" type="button" onclick="connectSpecificWallet('injected')">
