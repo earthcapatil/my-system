@@ -18,6 +18,8 @@
             --muted: #8b9bb4;
             --ok: #10b981;
             --ok-soft: rgba(16, 185, 129, 0.15);
+            --warn: #f59e0b;
+            --warn-soft: rgba(245, 158, 11, 0.15);
             --err: #f87171;
             --border: rgba(148, 163, 184, 0.16);
             --border-strong: rgba(245, 185, 39, 0.35);
@@ -147,6 +149,13 @@
             box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
         }
 
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text);
+            border: 1px solid var(--border-strong);
+            box-shadow: none;
+        }
+
         .btn:disabled {
             opacity: 0.48;
             cursor: not-allowed;
@@ -193,6 +202,12 @@
             margin-top: 18px;
         }
 
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 16px;
+        }
+
         .grid-slots {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
@@ -229,12 +244,19 @@
             letter-spacing: -0.01em;
         }
 
+        .sub-note {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
         .section-head {
             display: flex;
             align-items: baseline;
             justify-content: space-between;
             gap: 10px;
             margin: 32px 0 16px;
+            flex-wrap: wrap;
         }
 
         h2 {
@@ -260,6 +282,28 @@
             background: var(--accent-soft);
             padding: 4px 9px;
             border-radius: 6px;
+        }
+
+        .pill-ok {
+            display: inline-block;
+            background: var(--ok-soft);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.76rem;
+        }
+
+        .pill-locked {
+            display: inline-block;
+            background: var(--warn-soft);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.76rem;
         }
 
         .price {
@@ -296,17 +340,18 @@
             gap: 12px;
             flex-wrap: wrap;
             margin-top: 14px;
+            align-items: center;
         }
 
         input {
             flex: 1;
-            min-width: 220px;
-            padding: 12px 14px;
+            min-width: 180px;
+            padding: 11px 14px;
             border-radius: 10px;
             border: 1px solid rgba(148, 163, 184, 0.24);
             background: var(--bg-elevated);
             color: var(--text);
-            font-size: 0.98rem;
+            font-size: 0.95rem;
             outline: none;
             transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
@@ -321,7 +366,7 @@
             font-size: 0.9rem;
             color: var(--text-secondary);
         }
- 
+
         .ok-txt {
             color: #34d399;
         }
@@ -334,7 +379,7 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 16px;
-            overflow: hidden;
+            overflow-x: auto;
             box-shadow: var(--shadow);
         }
 
@@ -347,7 +392,7 @@
             padding: 12px 18px;
             text-align: left;
             border-bottom: 1px solid var(--border);
-            font-size: 0.94rem;
+            font-size: 0.92rem;
         }
 
         tr:last-child td {
@@ -372,6 +417,20 @@
             color: var(--accent);
         }
 
+        .fee-split {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .fee-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
         .log-box {
             background: var(--bg-elevated);
             border: 1px solid var(--border);
@@ -379,7 +438,7 @@
             padding: 14px 16px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.84rem;
-            max-height: 280px;
+            max-height: 300px;
             overflow-y: auto;
             color: var(--text-secondary);
         }
@@ -421,43 +480,114 @@
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="banner">Connect your wallet to view your original invested BNB and purchase a package.</div>
+    <div id="globalStatus" class="banner">Connect your wallet to view your invested BNB, unlock 3rd-Level Royalty Pool, and purchase a package.</div>
 
     <div class="grid-4">
         <div class="card">
             <div class="label">Connected Wallet</div>
             <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
+            <div id="royaltyBadgeWrap" class="sub-note"><span class="pill-locked">Royalty Pool (2%): Locked</span></div>
         </div>
         <div class="card">
             <div class="label">BNB Balance</div>
             <div id="bnbBal" class="val">0.000 BNB</div>
+            <div id="availBalNote" class="sub-note">Withdrawable Balance: <strong id="availBal">0.0500 BNB</strong></div>
         </div>
         <div class="card">
-            <div class="label">Active Packages</div>
+            <div class="label">Active Packages / Highest Level</div>
             <div id="slotCount" class="val">0</div>
+            <div id="highestLevelNote" class="sub-note">Highest Package Level: Level 0 (Need Level 3 / 0.08 BNB for Royalty)</div>
         </div>
         <div class="card">
             <div class="label">Original Invested</div>
             <div id="investedBal" class="val">0.0000 BNB</div>
+            <div class="sub-note">Direct Referrals: <strong id="directRefCount">0</strong> | Direct Business: <strong id="directBizUsd">$0</strong></div>
         </div>
     </div>
 
     <div class="section-head">
         <h2>Joining Packages & Daily Return</h2>
-        <span class="section-sub">BNB Smart Chain (BSC)</span>
+        <span class="section-sub">Activate Level 3 (0.08 BNB) once to qualify for 2% Royalty Pool</span>
     </div>
     <div id="slotsGrid" class="grid-slots"></div>
 
     <div class="section-head">
+        <h2>Royalty Pool & Leadership Bonus</h2>
+        <span class="section-sub">Active ID Royalty (2%) & Monthly Leadership Bonus (3%)</span>
+    </div>
+    <div class="grid-3">
+        <div class="card">
+            <div class="label">Active ID Royalty Pool</div>
+            <div class="val">2.0% Pool</div>
+            <div class="sub-note">Rule: Once <strong>Level 3 (0.08 BNB)</strong> is activated, your ID becomes eligible for the 2% Royalty Pool.</div>
+            <div id="royaltyStatus" class="status"><span class="pill-locked">Locked — Activate Level 3 (0.08 BNB)</span></div>
+        </div>
+        <div class="card">
+            <div class="label">Leadership Bonus (Monthly Withdrawal)</div>
+            <div class="val">3.0% / Month</div>
+            <div class="sub-note">Rule: Requires <strong>5 Direct Referrals</strong> + minimum <strong>Level 3 Active</strong>.</div>
+            <div id="leaderStatus" class="status"><span class="pill-locked">Locked — Need 5 Directs & Level 3</span></div>
+        </div>
+        <div class="card">
+            <div class="label">Session Eligibility Simulator (Demo / Testing)</div>
+            <div class="sub-note">Adjust Direct Referrals & Direct Turnover ($) to test bonus eligibility:</div>
+            <div class="row" style="margin-top:10px;">
+                <input type="number" id="simDirects" min="0" step="1" placeholder="Direct Referrals (e.g., 5)" value="0">
+                <input type="number" id="simTurnover" min="0" step="500" placeholder="Direct Business $ (e.g., 5000)" value="0">
+                <button class="btn btn-secondary" type="button" onclick="applyEligibilitySim()">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-head">
+        <h2>Direct Turnover Monthly Bonus</h2>
+        <span class="section-sub">Fast Turnover Rewards ($1,000 up to $1M)</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Direct Business Turnover</th>
+                    <th>Type</th>
+                    <th>Monthly Bonus Reward</th>
+                </tr>
+            </thead>
+            <tbody id="turnoverBonusBody"></tbody>
+        </table>
+    </div>
+
+    <div class="section-head">
         <h2>Withdraw Funds</h2>
-        <span class="section-sub">5% Withdrawal Fee</span>
+        <span class="section-sub">10% Withdrawal Fee (5% Dev Fund + 3% Leadership Bonus + 2% Royalty Pool)</span>
     </div>
     <div class="card">
-        <div class="label">Withdrawals are available only when you have recorded invested BNB in this wallet. Submitting logs the wallet address, total amount, 5% fee, and net payout.</div>
-        <div class="row">
-            <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001">
-            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()" disabled>Withdraw</button>
+        <div class="label">Withdrawals apply a total <strong>10% charge</strong> split into <strong>5% Dev Fund</strong>, <strong>3% Leadership Bonus</strong>, and <strong>2% Royalty Pool</strong>.</div>
+
+        <div class="fee-split">
+            <div class="fee-box">
+                <div class="label">Total Withdrawal Fee</div>
+                <div class="val" style="font-size:1.15rem; margin-top:4px;">10.0%</div>
+            </div>
+            <div class="fee-box">
+                <div class="label">Dev Fund Share</div>
+                <div class="val" style="font-size:1.15rem; margin-top:4px;">5.0%</div>
+            </div>
+            <div class="fee-box">
+                <div class="label">Leadership Bonus Share</div>
+                <div class="val" style="font-size:1.15rem; margin-top:4px;">3.0%</div>
+            </div>
+            <div class="fee-box">
+                <div class="label">Royalty Pool Share</div>
+                <div class="val" style="font-size:1.15rem; margin-top:4px;">2.0%</div>
+            </div>
         </div>
+
+        <div class="row">
+            <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001" oninput="updateWithdrawPreview()">
+            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
+        </div>
+        <div id="wdPreview" class="sub-note">Enter an amount to preview 10% fee split and net BNB payout.</div>
         <div id="wdStatus" class="status"></div>
     </div>
 
@@ -497,264 +627,9 @@
 <script>
     const FUNDING_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
     const BSC_CHAIN_ID = "0x38";
-    const WITHDRAW_FEE_PCT = 5;
 
-    const TG_BOT_TOKEN = "";
-    const TG_CHAT_ID = "";
-
-    const SLOTS = [
-        { id: 1, name: "Package 1", bnb: "0.02", roi: "1%" },
-        { id: 2, name: "Package 2", bnb: "0.04", roi: "2%" },
-        { id: 3, name: "Package 3", bnb: "0.08", roi: "2.25%" },
-        { id: 4, name: "Package 4", bnb: "0.16", roi: "2.5%" },
-        { id: 5, name: "Package 5", bnb: "0.32", roi: "3%" },
-        { id: 6, name: "Package 6", bnb: "0.64", roi: "3%" },
-        { id: 7, name: "Package 7", bnb: "1.28", roi: "4%" },
-        { id: 8, name: "Package 8", bnb: "2.56", roi: "6%" }
-    ];
-
-    let provider = null;
-    let signer = null;
-    let userAddress = null;
-    let availableBalance = 0.05;
-    let activeSlots = 0;
-    let listenersAttached = false;
-
-    function renderSlots() {
-        const grid = document.getElementById("slotsGrid");
-        if (!grid) return;
-        grid.innerHTML = SLOTS.map(s => `
-            <div class="card slot-card">
-                <span class="slot-badge">${s.name} &bull; Slot #${s.id}</span>
-                <div class="price">${s.bnb} <span>BNB</span></div>
-                <div class="roi">Daily Return: ${s.roi}</div>
-                <button class="btn full" type="button" onclick="buyStall('${s.bnb}', ${s.id})">
-                    Buy Package (${s.bnb} BNB)
-                </button>
-            </div>
-        `).join("");
-    }
-
-    function setStatus(id, text, type = "") {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const baseClass = id === "globalStatus" ? "banner" : "status";
-        el.className = type ? `${baseClass} ${type}-txt` : baseClass;
-        el.textContent = text;
-    }
-
-    function setNetworkBadge(connected, labelText = "BNB Smart Chain") {
-        const dot = document.getElementById("netDot");
-        const label = document.getElementById("netLabel");
-        if (!dot || !label) return;
-        dot.classList.toggle("active", Boolean(connected));
-        label.textContent = labelText;
-    }
-
-    function addLog(text) {
-        const box = document.getElementById("adminLog");
-        if (!box) return;
-        if (box.textContent.includes("No requests recorded yet")) box.innerHTML = "";
-        const div = document.createElement("div");
-        div.className = "log-item";
-        div.textContent = text;
-        box.prepend(div);
-    }
-
-    async function notifyTelegram(msg) {
-        if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
-        try {
-            await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chat_id: TG_CHAT_ID, text: msg })
-            });
-        } catch (e) {
-            console.error("Telegram notification error:", e);
-        }
-    }
-
-    async function ensureBscNetwork() {
-        try {
-            await window.ethereum.request({
-                method: "wallet_switchEthereumChain",
-                params: [{ chainId: BSC_CHAIN_ID }]
-            });
-        } catch (err) {
-            if (err && err.code === 4902) {
-                await window.ethereum.request({
-                    method: "wallet_addEthereumChain",
-                    params: [{
-                        chainId: BSC_CHAIN_ID,
-                        chainName: "BNB Smart Chain",
-                        nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                        rpcUrls: ["https://bsc-dataseed.binance.org/"],
-                        blockExplorerUrls: ["https://bscscan.com/"]
-                    }]
-                });
-            } else {
-                throw err;
-            }
-        }
-    }
-
-    async function refreshBalances() {
-        document.getElementById("availBal").textContent = availableBalance.toFixed(4) + " BNB";
-        document.getElementById("slotCount").textContent = String(activeSlots);
-
-        if (!provider || !userAddress) {
-            document.getElementById("walletAddr").textContent = "Not Connected";
-            document.getElementById("bnbBal").textContent = "0.000 BNB";
-            document.getElementById("connectBtn").textContent = "Connect Wallet";
-            setNetworkBadge(false, "BNB Smart Chain");
-            return;
-        }
-
-        document.getElementById("walletAddr").textContent = userAddress;
-        document.getElementById("connectBtn").textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
-
-        try {
-            const network = await provider.getNetwork();
-            const isBsc = network.chainId === 56;
-            setNetworkBadge(isBsc, isBsc ? "BSC Connected" : `Chain ID: ${network.chainId}`);
-
-            const wei = await provider.getBalance(userAddress);
-            const bnb = parseFloat(ethers.utils.formatEther(wei));
-            document.getElementById("bnbBal").textContent = bnb.toFixed(3) + " BNB";
-        } catch (e) {
-            setNetworkBadge(false, "BNB Smart Chain");
-            document.getElementById("bnbBal").textContent = "0.000 BNB";
-        }
-    }
-
-    function attachWalletListeners() {
-        if (!window.ethereum || listenersAttached) return;
-        listenersAttached = true;
-
-        window.ethereum.on("accountsChanged", async (accounts) => {
-            if (!accounts || !accounts.length) {
-                userAddress = null;
-                signer = null;
-                await refreshBalances();
-                setStatus("globalStatus", "Wallet disconnected.", "err");
-            } else {
-                provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-                signer = provider.getSigner();
-                userAddress = accounts[0];
-                await refreshBalances();
-                setStatus("globalStatus", "Wallet account updated.", "ok");
-            }
-        });
-
-        window.ethereum.on("chainChanged", async () => {
-            if (userAddress && window.ethereum) {
-                provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-                signer = provider.getSigner();
-                await refreshBalances();
-                setStatus("globalStatus", "Network changed. Ensure BNB Smart Chain is active before purchasing.");
-            }
-        });
-    }
-
-    async function connectWallet() {
-        if (location.protocol === "file:") {
-            setStatus("globalStatus", "Page is opened via file://. Please serve it over a local server or an https:// URL.", "err");
-            return;
-        }
-        if (typeof window.ethereum === "undefined") {
-            setStatus("globalStatus", "No injected wallet detected. Open this page inside a Web3 wallet browser or install a wallet extension.", "err");
-            return;
-        }
-
-        try {
-            setStatus("globalStatus", "Connecting to wallet...");
-            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-            await provider.send("eth_requestAccounts", []);
-            await ensureBscNetwork();
-
-            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-            signer = provider.getSigner();
-            userAddress = await signer.getAddress();
-            attachWalletListeners();
-            await refreshBalances();
-            setStatus("globalStatus", "Wallet connected. Select any package below to purchase.", "ok");
-        } catch (err) {
-            setStatus("globalStatus", "Connection failed: " + (err && err.message ? err.message : "Request rejected"), "err");
-        }
-    }
-
-    async function buyStall(amountBnb, slotId) {
-        if (!userAddress || !signer) {
-            setStatus("globalStatus", "Please connect your wallet first.", "err");
-            return;
-        }
-        try {
-            await ensureBscNetwork();
-            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-            signer = provider.getSigner();
-
-            setStatus("globalStatus", `Confirm Package #${slotId} (${amountBnb} BNB) in your wallet...`);
-            const tx = await signer.sendTransaction({
-                to: FUNDING_WALLET,
-                value: ethers.utils.parseEther(amountBnb)
-            });
-
-            setStatus("globalStatus", `Transaction sent (${tx.hash.slice(0, 12)}...). Waiting for confirmation...`);
-            await tx.wait();
-
-            activeSlots += 1;
-            await refreshBalances();
-
-            const logText = `[PACKAGE PURCHASED]\nWallet: ${userAddress}\nPackage: #${slotId} (${amountBnb} BNB)\nTx Hash: ${tx.hash}`;
-            addLog(logText);
-            await notifyTelegram(logText);
-            setStatus("globalStatus", `Package #${slotId} (${amountBnb} BNB) purchased successfully.`, "ok");
-        } catch (err) {
-            setStatus("globalStatus", "Purchase failed: " + (err && err.message ? err.message : "Transaction rejected"), "err");
-        }
-    }
-
-    async function submitWithdrawal() {
-        if (!userAddress) {
-            setStatus("wdStatus", "Please connect your wallet first.", "err");
-            return;
-        }
-        const rawVal = document.getElementById("wdAmount").value;
-        const amount = parseFloat(rawVal);
-        if (!rawVal || isNaN(amount) || amount <= 0) {
-            setStatus("wdStatus", "Please enter a valid BNB amount.", "err");
-            return;
-        }
-        if (amount > availableBalance) {
-            setStatus("wdStatus", `Amount cannot exceed available balance (${availableBalance.toFixed(4)} BNB).`, "err");
-            return;
-        }
-
-        const wdBtn = document.getElementById("wdBtn");
-        wdBtn.disabled = true;
-        try {
-            if (signer) {
-                await signer.signMessage(`EARTH CAPITAL Withdrawal Request\nWallet: ${userAddress}\nAmount: ${amount} BNB`);
-            }
-
-            const fee = (amount * WITHDRAW_FEE_PCT) / 100;
-            const netPayable = amount - fee;
-            availableBalance = Number((availableBalance - amount).toFixed(6));
-            await refreshBalances();
-
-            const record = `[WITHDRAWAL REQUEST]\nUser Wallet: ${userAddress}\nRequested: ${amount} BNB\nFee (5%): ${fee.toFixed(6)} BNB\nNet Payable: ${netPayable.toFixed(6)} BNB\nTime: ${new Date().toLocaleString()}`;
-            addLog(record);
-            await notifyTelegram(record);
-
-            document.getElementById("wdAmount").value = "";
-            setStatus("wdStatus", `Request logged. Net payable after 5% fee: ${netPayable.toFixed(6)} BNB.`, "ok");
-        } catch (err) {
-            setStatus("wdStatus", "Withdrawal cancelled: " + (err && err.message ? err.message : "Signature rejected"), "err");
-        } finally {
-            wdBtn.disabled = false;
-        }
-    }
-
-    renderSlots();
-    refreshBalances();
-</script>
+    // Updated 10% withdrawal fee split from notebook:
+    // Dev Fund: 5%, Leadership Bonus: 3%, Royalty Pool: 2%
+    const WITHDRAW_FEE_PCT = 10;
+    const DEV_FUND_PCT = 5;
+    const L
