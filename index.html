@@ -9,8 +9,8 @@
         :root {
             --bg: #070b14;
             --bg-elevated: #0e1626;
-            --card: rgba(19, 29, 49, 0.9);
-            --card-hover: rgba(25, 38, 64, 0.98);
+            --card: #131d31;
+            --card-hover: #192640;
             --accent: #f5b927;
             --accent-soft: rgba(245, 185, 39, 0.14);
             --text: #f8fafc;
@@ -21,7 +21,7 @@
             --err: #f87171;
             --border: rgba(148, 163, 184, 0.16);
             --border-strong: rgba(245, 185, 39, 0.38);
-            --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+            --shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
         }
 
         * {
@@ -32,24 +32,21 @@
         }
 
         body {
-            background:
-                radial-gradient(circle at 12% 0%, rgba(245, 185, 39, 0.11), transparent 36%),
-                radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.08), transparent 34%),
-                var(--bg);
+            background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding-bottom: 64px;
+            padding-bottom: 56px;
             line-height: 1.5;
         }
 
+        /* Single-line top header: Brand left, single Connect Wallet button top-right */
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 14px;
-            padding: 15px 5%;
-            background: rgba(11, 18, 32, 0.85);
-            backdrop-filter: blur(14px);
+            gap: 10px;
+            padding: 12px 16px;
+            background: #0b1220;
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
@@ -59,86 +56,53 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            min-width: 0;
         }
 
         .brand-mark {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
             background: linear-gradient(135deg, var(--accent), #d97706);
             color: #090d16;
             font-weight: 800;
-            font-size: 1rem;
+            font-size: 0.92rem;
             display: grid;
             place-items: center;
+            flex-shrink: 0;
         }
 
         .logo {
-            font-size: 1.1rem;
+            font-size: 0.98rem;
             font-weight: 800;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
         }
 
         .logo span {
             color: var(--accent);
         }
 
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .net-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 12px;
-            border-radius: 999px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-
-        .net-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--muted);
-        }
-
-        .net-dot.active {
-            background: var(--ok);
-            box-shadow: 0 0 8px var(--ok);
-        }
-
         .btn {
             background: linear-gradient(135deg, var(--accent), #e09f10);
             color: #090d16;
             border: none;
-            padding: 10px 16px;
-            border-radius: 10px;
+            padding: 9px 14px;
+            border-radius: 9px;
             font-weight: 700;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             cursor: pointer;
-            transition: transform 0.16s ease, filter 0.16s ease;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .btn:hover:not(:disabled) {
-            transform: translateY(-1px);
-            filter: brightness(1.05);
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .btn:disabled {
-            opacity: 0.48;
+            opacity: 0.5;
             cursor: not-allowed;
         }
 
@@ -153,27 +117,37 @@
             border: 1px solid var(--border);
         }
 
-        .wrap {
-            max-width: 1140px;
-            margin: 24px auto 0;
-            padding: 0 18px;
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            border-radius: 8px;
         }
 
-        .connect-gate {
+        .full {
+            width: 100%;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 20px auto 0;
+            padding: 0 16px;
+        }
+
+        .welcome-box {
             max-width: 520px;
-            margin: 56px auto 0;
+            margin: 32px auto 0;
             text-align: center;
         }
 
-        .connect-gate h1 {
-            font-size: 1.5rem;
-            margin-bottom: 10px;
+        .welcome-box h1 {
+            font-size: 1.38rem;
+            margin: 10px 0 8px;
         }
 
-        .connect-gate p {
+        .welcome-box p {
             color: var(--text-secondary);
-            font-size: 0.94rem;
-            margin-bottom: 20px;
+            font-size: 0.92rem;
+            margin-bottom: 16px;
         }
 
         .app-content {
@@ -185,16 +159,11 @@
         }
 
         .banner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding: 13px 16px;
+            padding: 12px 14px;
             border-radius: 12px;
             background: var(--card);
             border: 1px solid var(--border);
-            font-size: 0.92rem;
+            font-size: 0.88rem;
             color: var(--text-secondary);
             box-shadow: var(--shadow);
         }
@@ -213,49 +182,41 @@
 
         .grid-4 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-top: 18px;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
         }
 
         .grid-3 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
         }
 
         .grid-slots {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
-            gap: 18px;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
         }
 
         .card {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px;
+            border-radius: 14px;
+            padding: 16px;
             box-shadow: var(--shadow);
-            transition: transform 0.16s ease, border-color 0.16s ease;
-        }
-
-        .slot-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-strong);
-            background: var(--card-hover);
         }
 
         .label {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             color: var(--muted);
-            font-weight: 500;
         }
 
         .val {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: 800;
             color: var(--accent);
-            margin-top: 8px;
+            margin-top: 6px;
             word-break: break-all;
         }
 
@@ -263,31 +224,31 @@
             display: flex;
             align-items: baseline;
             justify-content: space-between;
-            gap: 10px;
-            margin: 30px 0 14px;
+            gap: 8px;
+            margin: 24px 0 12px;
             flex-wrap: wrap;
         }
 
         h2 {
-            font-size: 1.18rem;
+            font-size: 1.08rem;
             font-weight: 700;
             border-left: 4px solid var(--accent);
-            padding-left: 12px;
+            padding-left: 10px;
         }
 
         .section-sub {
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             color: var(--muted);
         }
 
         .slot-badge {
             display: inline-block;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
             color: var(--accent);
             background: var(--accent-soft);
-            padding: 4px 9px;
+            padding: 4px 8px;
             border-radius: 6px;
         }
 
@@ -297,13 +258,13 @@
         }
 
         .price {
-            font-size: 1.7rem;
+            font-size: 1.5rem;
             font-weight: 800;
-            margin: 10px 0 8px;
+            margin: 8px 0 6px;
         }
 
         .price span {
-            font-size: 0.92rem;
+            font-size: 0.86rem;
             color: var(--muted);
         }
 
@@ -312,16 +273,16 @@
             background: var(--ok-soft);
             color: #34d399;
             border: 1px solid rgba(16, 185, 129, 0.25);
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 999px;
             font-weight: 700;
-            font-size: 0.8rem;
-            margin-bottom: 12px;
+            font-size: 0.76rem;
+            margin-bottom: 10px;
         }
 
         .claim-box {
-            margin-top: 12px;
-            padding-top: 12px;
+            margin-top: 10px;
+            padding-top: 10px;
             border-top: 1px solid var(--border);
             display: flex;
             align-items: center;
@@ -330,7 +291,7 @@
         }
 
         .claim-amt {
-            font-size: 0.86rem;
+            font-size: 0.82rem;
             color: var(--text-secondary);
         }
 
@@ -338,26 +299,22 @@
             color: #34d399;
         }
 
-        .full {
-            width: 100%;
-        }
-
         .row {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
-            margin-top: 14px;
+            margin-top: 10px;
         }
 
         input {
             flex: 1;
-            min-width: 220px;
-            padding: 12px 14px;
-            border-radius: 10px;
+            min-width: 190px;
+            padding: 10px 12px;
+            border-radius: 9px;
             border: 1px solid rgba(148, 163, 184, 0.24);
             background: var(--bg-elevated);
             color: var(--text);
-            font-size: 0.96rem;
+            font-size: 0.9rem;
             outline: none;
         }
 
@@ -366,8 +323,8 @@
         }
 
         .status {
-            margin-top: 12px;
-            font-size: 0.9rem;
+            margin-top: 10px;
+            font-size: 0.86rem;
             color: var(--text-secondary);
         }
 
@@ -377,7 +334,7 @@
         .table-wrap {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 14px;
             overflow: hidden;
             box-shadow: var(--shadow);
         }
@@ -388,10 +345,10 @@
         }
 
         th, td {
-            padding: 12px 18px;
+            padding: 10px 14px;
             text-align: left;
             border-bottom: 1px solid var(--border);
-            font-size: 0.92rem;
+            font-size: 0.88rem;
         }
 
         tr:last-child td { border-bottom: none; }
@@ -399,7 +356,7 @@
         th {
             background: rgba(30, 41, 59, 0.85);
             color: var(--accent);
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             text-transform: uppercase;
         }
 
@@ -411,22 +368,43 @@
 
         th:last-child { color: var(--accent); }
 
+        .addr-text {
+            font-family: ui-monospace, monospace;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+            margin-top: 6px;
+        }
+
+        .ref-list {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-family: ui-monospace, monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            max-height: 160px;
+            overflow-y: auto;
+        }
+
         .log-box {
             background: var(--bg-elevated);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px 16px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.83rem;
-            max-height: 280px;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: ui-monospace, monospace;
+            font-size: 0.8rem;
+            max-height: 220px;
             overflow-y: auto;
             color: var(--text-secondary);
         }
 
         .log-item {
-            padding: 10px 0;
+            padding: 7px 0;
             border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-            white-space: pre-line;
+            word-break: break-word;
         }
 
         .log-item:last-child { border-bottom: none; }
@@ -435,7 +413,6 @@
             position: fixed;
             inset: 0;
             background: rgba(3, 7, 18, 0.78);
-            backdrop-filter: blur(6px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -447,11 +424,11 @@
 
         .modal-card {
             width: 100%;
-            max-width: 430px;
+            max-width: 400px;
             background: var(--bg-elevated);
             border: 1px solid var(--border-strong);
-            border-radius: 16px;
-            padding: 22px;
+            border-radius: 14px;
+            padding: 18px;
             box-shadow: var(--shadow);
         }
 
@@ -459,7 +436,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .wallet-list {
@@ -472,134 +449,73 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 14px;
-            border-radius: 12px;
+            padding: 12px;
+            border-radius: 10px;
             background: var(--card);
             border: 1px solid var(--border);
             color: var(--text);
             font-weight: 600;
             cursor: pointer;
-            text-decoration: none;
         }
 
         .wallet-option:hover {
             border-color: var(--accent);
-            background: var(--card-hover);
         }
 
         .wallet-tag {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             color: var(--accent);
             background: var(--accent-soft);
             padding: 3px 8px;
             border-radius: 999px;
         }
-
-        .addr-text {
-            font-family: ui-monospace, monospace;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            word-break: break-all;
-            margin-top: 6px;
-        }
-
-        .contract-pill {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 14px;
-            padding: 12px 16px;
-            border-radius: 12px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            font-size: 0.84rem;
-        }
-
-        .contract-pill code {
-            color: var(--accent);
-            font-family: ui-monospace, monospace;
-            word-break: break-all;
-        }
-
-        .mini-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .btn-sm {
-            padding: 6px 11px;
-            font-size: 0.8rem;
-            border-radius: 8px;
-        }
-
-        .ref-list {
-            margin-top: 12px;
-            padding: 12px 14px;
-            border-radius: 10px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            font-family: ui-monospace, monospace;
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            max-height: 180px;
-            overflow-y: auto;
-        }
     </style>
 </head>
 <body>
 
+<!-- Single top-right Connect Wallet control -->
 <header>
     <div class="brand">
         <div class="brand-mark">EC</div>
         <div class="logo">EARTH <span>CAPITAL</span></div>
     </div>
-    <div class="header-right">
-        <div class="net-pill">
-            <span id="netDot" class="net-dot"></span>
-            <span id="netLabel">BNB Smart Chain (56)</span>
-        </div>
-        <button id="refreshBtn" class="btn btn-outline btn-sm" type="button" onclick="refreshDashboard()" style="display:none;">Refresh</button>
-        <button id="connectBtn" class="btn" type="button" onclick="openWalletModal()">Connect Wallet</button>
-    </div>
+    <button id="connectBtn" class="btn" type="button" onclick="openWalletModal()">Connect Wallet</button>
 </header>
 
 <div class="wrap">
-    <!-- Initial Connect-Only Screen -->
-    <div id="connectGate" class="card connect-gate">
-        <span class="slot-badge">BNB Smart Chain Mainnet</span>
-        <h1 style="margin-top:12px;">Connect Your Wallet</h1>
-        <p>Connect MetaMask or Trust Wallet on BNB Smart Chain (Chain ID 56) to manage Stalls 1 to 8, claim ROI &amp; referral rewards, and withdraw funds.</p>
-        <div id="gateRefNotice" class="status ok-txt" style="margin-bottom:14px;"></div>
-        <button class="btn full" type="button" onclick="openWalletModal()">Connect Wallet</button>
-        <div class="addr-text" style="margin-top:14px;">
-            Live Contract: 0x4322d97455B73ca2247F4bD990f93c5E77135807
+    <!-- Entry Screen (No duplicate Connect button) -->
+    <div id="welcomeGate" class="card welcome-box">
+        <span class="slot-badge">BNB Smart Chain • Chain ID 56</span>
+        <h1>EARTH CAPITAL Dashboard</h1>
+        <p>Use the <strong>Connect Wallet</strong> button at top-right, or enter the dashboard to check Stalls 1–8, referral links, and plan details.</p>
+        <div id="gateRefNotice" class="status ok-txt" style="margin-bottom:12px;"></div>
+        <button class="btn btn-outline full" type="button" onclick="enterDashboard(false)">Enter Dashboard</button>
+        <div class="addr-text" style="margin-top:12px;">
+            Contract: 0x4322d97455B73ca2247F4bD990f93c5E77135807
         </div>
     </div>
 
-    <!-- Full Dashboard (Shown After Wallet Connection) -->
+    <!-- Main Dashboard -->
     <div id="appContent" class="app-content">
         <div id="globalStatus" class="banner">
-            <span>Wallet connected on BNB Smart Chain. Select a stall (1 to 8) or manage claims and withdrawals.</span>
+            <span>Dashboard ready. Connect wallet at top-right for live BNB Smart Chain transactions.</span>
         </div>
 
-        <div class="contract-pill">
-            <div>
-                <span class="label">Deployed Router Contract: </span>
-                <code id="contractAddrDisplay">0x4322d97455B73ca2247F4bD990f93c5E77135807</code>
-            </div>
-            <div class="mini-actions">
-                <button class="btn btn-outline btn-sm" type="button" onclick="copyContractAddress()">Copy Address</button>
-                <a class="btn btn-outline btn-sm" href="https://bscscan.com/address/0x4322d97455B73ca2247F4bD990f93c5E77135807" target="_blank" rel="noopener noreferrer">View on BscScan</a>
+        <div class="card" style="margin-top:14px;">
+            <div class="label">Deployed Router Contract (BNB Smart Chain Mainnet)</div>
+            <div class="addr-text" style="font-size:0.86rem;color:var(--accent);">0x4322d97455B73ca2247F4bD990f93c5E77135807</div>
+            <div class="row">
+                <button class="btn btn-outline btn-sm" type="button" onclick="copyContractAddress()">Copy Contract</button>
+                <a class="btn btn-outline btn-sm" href="https://bscscan.com/address/0x4322d97455B73ca2247F4bD990f93c5E77135807" target="_blank" rel="noopener noreferrer">Open BscScan</a>
+                <button class="btn btn-outline btn-sm" type="button" onclick="refreshDashboard()">Refresh Data</button>
             </div>
         </div>
 
         <div class="grid-4">
             <div class="card">
-                <div class="label">Connected Wallet</div>
-                <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
+                <div class="label">Wallet / Network Status</div>
+                <div id="walletAddr" class="val" style="font-size:0.9rem;">View Mode (Not Connected)</div>
+                <div id="netStatusText" class="label" style="margin-top:6px;">Network: BSC (56)</div>
             </div>
             <div class="card">
                 <div class="label">Wallet BNB Balance</div>
@@ -618,41 +534,96 @@
 
         <div class="section-head">
             <h2>Referral Link &amp; Team Tracker</h2>
-            <span class="section-sub">Share Link • Auto Sponsor Fill • Downline Check</span>
+            <span class="section-sub">Auto ?ref= Fill • Share Link</span>
         </div>
         <div class="card">
-            <div class="label">Your Personal Referral Link (Auto-fills ?ref= sponsor for invited users)</div>
+            <div class="label">Your Personal Referral Link</div>
             <div class="row">
-                <input type="text" id="myReferralLink" readonly placeholder="Connect wallet to generate your referral link...">
-                <button class="btn" type="button" onclick="copyReferralLink()">Copy Referral Link</button>
+                <input type="text" id="myReferralLink" readonly placeholder="Connect wallet to generate your ?ref=0x... link">
+                <button class="btn" type="button" onclick="copyReferralLink()">Copy Link</button>
             </div>
 
-            <div class="label" style="margin-top:18px;">Sponsor Wallet Address (Auto-filled from ?ref= link or defaults to Wallet #1 if empty)</div>
+            <div class="label" style="margin-top:14px;">Sponsor Wallet Address (Auto-fills from ?ref= or defaults to Wallet #1)</div>
             <div class="row">
                 <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
             </div>
 
-            <div class="label" style="margin-top:18px;">Direct Referrals / Team Count &amp; Addresses (On-Chain Read)</div>
-            <div class="status" id="teamSummary">Direct Team Count: <strong>0</strong> • Active Referrer: <span id="activeReferrerText">None</span></div>
-            <div id="referralAddressesBox" class="ref-list">Connect wallet to check on-chain referrals (if your contract exposes referral list getters).</div>
+            <div class="label" style="margin-top:14px;">Direct Referrals / Team Status</div>
+            <div class="status" id="teamSummary">Direct Team: <strong>0</strong> • Referrer: <span id="activeReferrerText">None</span></div>
+            <div id="referralAddressesBox" class="ref-list">Connect wallet to load on-chain referral status.</div>
         </div>
 
         <div class="section-head">
             <h2>Stalls &amp; Prices (Stall 1 to 8)</h2>
-            <span class="section-sub">Buy &amp; Claim Daily Rewards</span>
+            <span class="section-sub">Buy &amp; Claim</span>
         </div>
         <div id="slotsGrid" class="grid-slots"></div>
 
         <div class="section-head">
-            <h2>Plan &amp; Fund Distribution</h2>
-            <span class="section-sub">7-Level Referral &amp; 3-Wallet Flow</span>
+            <h2>3-Wallet Distribution</h2>
+            <span class="section-sub">Main Pool • 10% Cut • 5% Dev</span>
         </div>
         <div class="grid-3">
             <div class="card">
                 <span class="slot-badge">Wallet #1 • Main Pool</span>
-                <div class="label" style="margin-top:8px;">Stall purchase deposit, 7-Level Referral &amp; Withdrawal source</div>
+                <div class="label" style="margin-top:8px;">Stall deposit, 7-level referral &amp; withdrawal source</div>
                 <div class="addr-text">0xB441C95B5d256C058A4750599819908177f0e3f1</div>
             </div>
             <div class="card">
                 <span class="slot-badge">Wallet #2 • 10% Cut</span>
                 <div class="label" style="margin-top:8px;">10% deduction from withdrawal amount</div>
+                <div class="addr-text">0xc2AC068429D54314A90e31E667aDc8a99970A14d</div>
+            </div>
+            <div class="card">
+                <span class="slot-badge">Wallet #3 • 5% Dev Fund</span>
+                <div class="label" style="margin-top:8px;">5% development fund from withdrawal cut</div>
+                <div class="addr-text">0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</div>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <h2>7-Level Referral &amp; Plan Rules</h2>
+            <span class="section-sub">Distribution Table</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Level / Rule</th>
+                        <th>Share</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Level 1 Referral</td><td>6.0%</td></tr>
+                    <tr><td>Level 2 Referral</td><td>4.0%</td></tr>
+                    <tr><td>Level 3 Referral</td><td>2.5%</td></tr>
+                    <tr><td>Level 4 Referral</td><td>2.0%</td></tr>
+                    <tr><td>Level 5 Referral</td><td>1.5%</td></tr>
+                    <tr><td>Level 6 Referral</td><td>0.8%</td></tr>
+                    <tr><td>Level 7 Referral</td><td>0.5%</td></tr>
+                    <tr><td>Active ID Royalty Pool (3rd Level 0.08 Active)</td><td>2.0%</td></tr>
+                    <tr><td>Leadership Bonus (5 Direct + 3rd Level Active, Monthly)</td><td>3.0%</td></tr>
+                    <tr><td>Withdrawal Charge Split (10% Total)</td><td>5% Dev / 3% Leader / 2% Royalty</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-head">
+            <h2>Direct Turnover Bonus Slabs</h2>
+            <span class="section-sub">Monthly Slabs</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Direct Business</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1,000$ Direct Business</td><td>50$ Reward</td></tr>
+                    <tr><td>2,000$ Direct Business</td><td>100$ Reward</td></tr>
+                    <tr><td>5,000$ Direct Business</td><td>250$ Reward</td></tr>
+                    <tr><td>10,000$ Direct Business</td><td>500$ Reward</td></tr>
+                    <tr><td>20,000$ Direct Business</td><td>1,000$ Reward</td></tr>
+                    <tr><td>40,000$ Direct Business</td><td>2,000
