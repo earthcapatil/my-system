@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,8 +34,6 @@
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .wrap { max-width: 1060px; margin: 20px auto; padding: 0 15px; }
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
         .grid-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
         .label { font-size: 0.85rem; color: var(--muted); }
@@ -55,11 +53,7 @@
         table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
         th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
         th { background: #1e293b; color: var(--accent); }
-        td:last-child, th:last-child { text-align: right; font-weight: 700; color: var(--ok); }
-        th:last-child { color: var(--accent); }
-        .addr-mono { font-family: monospace; font-size: 0.8rem; color: #cbd5e1; word-break: break-all; margin-top: 6px; }
-        .badge { display: inline-block; background: rgba(243,186,47,0.15); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
-        .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.85rem; max-height: 260px; overflow-y: auto; }
+        .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.85rem; max-height: 280px; overflow-y: auto; }
         .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
     </style>
 </head>
@@ -71,219 +65,122 @@
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="status">Connect your wallet and buy or claim any Stall below.</div>
+    <div id="globalStatus" class="status">वॉलेट कनेक्ट करें और नीचे से कोई भी पैकेज (Stall) खरीदें।</div>
 
     <div class="card" style="margin-top:14px;">
-        <div class="label">Live Smart Contract Address (BNB Smart Chain • Chain ID 56)</div>
-        <div class="addr-mono" style="color:var(--accent);font-size:0.88rem;">0x4322d97455B73ca2247F4bD990f93c5E77135807</div>
-        <div class="row">
-            <button class="btn btn-outline btn-sm" type="button" onclick="copyText('0x4322d97455B73ca2247F4bD990f93c5E77135807', 'Contract address copied.')">Copy Contract</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="refreshBalances()">Refresh Data</button>
-        </div>
+        <div class="label">Active Contract / Target Address (BNB Smart Chain)</div>
+        <div class="val" style="font-size:0.95rem;">0x4322d97455B73ca2247F4bD990f93c5E77135807</div>
     </div>
 
     <div class="grid-4" style="margin-top:14px;">
         <div class="card">
-            <div class="label">Connected Wallet</div>
+            <div class="label">आपका वॉलेट (Connected Wallet)</div>
             <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
         </div>
         <div class="card">
-            <div class="label">BNB Balance</div>
-            <div id="bnbBal" class="val">0.0000 BNB</div>
+            <div class="label">वॉलेट बैलेंस (BNB Balance)</div>
+            <div id="bnbBal" class="val">0.000 BNB</div>
         </div>
         <div class="card">
-            <div class="label">Claimable Referral</div>
-            <div id="refClaimBal" class="val">0.0000 BNB</div>
-            <button class="btn btn-green btn-sm full" style="margin-top:8px;" type="button" onclick="claimReferral()">Claim Referral</button>
+            <div class="label">खरीदे गए स्टॉल (Active Slots)</div>
+            <div id="slotCount" class="val">0</div>
         </div>
         <div class="card">
-            <div class="label">Total Invested</div>
-            <div id="investedBal" class="val">0.0000 BNB</div>
+            <div class="label">उपलब्ध विड्रॉल (Available ROI)</div>
+            <div id="availBal" class="val">0.0500 BNB</div>
         </div>
     </div>
 
-    <h2>Royalty &amp; Monthly Leadership Bonus</h2>
-    <div class="grid-2">
-        <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="badge">Royalty Pool • 2.0%</span>
-                <span class="label">3rd Level 0.08 Active</span>
-            </div>
-            <div id="royaltyBal" class="val">0.0000 BNB</div>
-            <div class="label" style="margin-top:6px;">Active ID Royalty Pool (2.0% share)</div>
-            <button class="btn btn-green btn-sm full" style="margin-top:10px;" type="button" onclick="claimRoyalty()">Claim Royalty Bonus</button>
-        </div>
-        <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="badge">Monthly Leadership • 3.0%</span>
-                <span id="leadershipStatusBadge" class="label">5 Direct + 3rd Level Active</span>
-            </div>
-            <div id="leadershipBal" class="val">0.0000 BNB</div>
-            <div class="label" style="margin-top:6px;">Monthly Leadership Bonus (3.0% share)</div>
-            <button class="btn btn-green btn-sm full" style="margin-top:10px;" type="button" onclick="claimLeadership()">Claim Monthly Leadership</button>
-        </div>
-    </div>
-
-    <h2>Referral Link &amp; Sponsor</h2>
+    <h2>रेफरल सिस्टम (Referral Link &amp; Sponsor)</h2>
     <div class="card">
-        <div class="label">Your Referral Link (?ref=0x...)</div>
+        <div class="label">आपका रेफरल लिंक (?ref=0x...)</div>
         <div class="row">
-            <input type="text" id="myRefLink" readonly placeholder="Connect wallet to generate your ?ref=0x... link">
-            <button class="btn" type="button" onclick="copyRefLink()">Copy Referral Link</button>
+            <input type="text" id="myRefLink" readonly placeholder="वॉलेट कनेक्ट करने पर आपका रेफरल लिंक बनेगा">
+            <button class="btn btn-outline btn-sm" type="button" onclick="copyRefLink()">Copy Link</button>
         </div>
-        <div class="label" style="margin-top:14px;">Sponsor Wallet Address (Defaults to Wallet #1 if empty)</div>
+        <div class="label" style="margin-top:14px;">स्पॉन्सर / रेफरर वॉलेट एड्रेस (खाली छोड़ने पर डिफ़ॉल्ट एड्रेस रहेगा)</div>
         <div class="row">
             <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
         </div>
-        <div id="teamInfo" class="status">Direct Team: 0 • Referrer: None</div>
+        <div id="refStatus" class="status">Sponsor: 0x4322d97455B73ca2247F4bD990f93c5E77135807</div>
     </div>
 
-    <h2>Buy Stalls (Stall 1 to 8 • 0.02 to 2.56 BNB)</h2>
+    <h2>स्टॉल खरीदें (Joining Slots &amp; Daily Return)</h2>
     <div id="slotsGrid" class="grid-slots"></div>
 
-    <h2>Three Wallet Distribution</h2>
-    <div class="grid-3">
-        <div class="card">
-            <span class="badge">Wallet #1 • Main Pool</span>
-            <div class="label" style="margin-top:8px;">Stall deposit, 7-level referral &amp; withdrawal source</div>
-            <div class="addr-mono">0xB441C95B5d256C058A4750599819908177f0e3f1</div>
-        </div>
-        <div class="card">
-            <span class="badge">Wallet #2 • 10% Withdrawal Cut</span>
-            <div class="label" style="margin-top:8px;">10% deduction from withdrawal amount</div>
-            <div class="addr-mono">0xc2AC068429D54314A90e31E667aDc8a99970A14d</div>
-        </div>
-        <div class="card">
-            <span class="badge">Wallet #3 • 5% Dev Fund</span>
-            <div class="label" style="margin-top:8px;">5% development fund from the 10% withdrawal cut</div>
-            <div class="addr-mono">0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</div>
-        </div>
-    </div>
-
-    <h2>Withdraw (10% Total Cut → 5% Dev / 3% Leader / 2% Royalty)</h2>
+    <h2>विड्रॉल (5% Fee)</h2>
     <div class="card">
-        <div class="label">Contract Pool Balance: <strong id="poolBal" style="color:var(--accent);">0.0000 BNB</strong></div>
+        <div class="label">विड्रॉल लगाने पर यूज़र का वॉलेट एड्रेस, कुल अमाउंट, 5% फीस और नेट राशि लॉग (व Telegram) में दर्ज होगी।</div>
         <div class="row">
-            <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001" oninput="previewWithdraw()">
+            <input type="number" id="wdAmount" placeholder="अमाउंट (BNB में, उदा. 0.02)" step="0.0001" min="0.0001">
             <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
         </div>
-        <div id="wdPreview" class="status">Enter an amount to preview 90% net payout and 10% split.</div>
         <div id="wdStatus" class="status"></div>
     </div>
 
-    <h2>7-Level Referral, Royalty &amp; Leadership Rules</h2>
+    <h2>7-लेवल रेफरल इनकम (BNB Chain Recording)</h2>
     <table>
         <thead>
-            <tr><th>Level / Plan Rule</th><th>Share</th></tr>
+            <tr><th>लेवल</th><th>कमीशन</th></tr>
         </thead>
         <tbody>
-            <tr><td>Level 1 Referral</td><td>6.0%</td></tr>
-            <tr><td>Level 2 Referral</td><td>4.0%</td></tr>
-            <tr><td>Level 3 Referral</td><td>2.5%</td></tr>
-            <tr><td>Level 4 Referral</td><td>2.0%</td></tr>
-            <tr><td>Level 5 Referral</td><td>1.5%</td></tr>
-            <tr><td>Level 6 Referral</td><td>0.8%</td></tr>
-            <tr><td>Level 7 Referral</td><td>0.5%</td></tr>
-            <tr><td>Active ID Royalty Pool (3rd Level 0.08 Active)</td><td>2.0%</td></tr>
-            <tr><td>Leadership Bonus (5 Direct + 3rd Level Active, Monthly)</td><td>3.0%</td></tr>
-            <tr><td>Withdrawal Fee Split (10% Total Cut)</td><td>5% Dev / 3% Leader / 2% Royalty</td></tr>
+            <tr><td>Level 1</td><td>6.0%</td></tr>
+            <tr><td>Level 2</td><td>4.0%</td></tr>
+            <tr><td>Level 3</td><td>2.5%</td></tr>
+            <tr><td>Level 4</td><td>2.0%</td></tr>
+            <tr><td>Level 5</td><td>1.5%</td></tr>
+            <tr><td>Level 6</td><td>0.8%</td></tr>
+            <tr><td>Level 7</td><td>0.5%</td></tr>
         </tbody>
     </table>
 
-    <h2>Direct Turnover Bonus Slabs</h2>
-    <table>
-        <thead>
-            <tr><th>Direct Business</th><th>Reward</th></tr>
-        </thead>
-        <tbody>
-            <tr><td>1,000$ Direct Business</td><td>50$ Reward</td></tr>
-            <tr><td>2,000$ Direct Business</td><td>100$ Reward</td></tr>
-            <tr><td>5,000$ Direct Business</td><td>250$ Reward</td></tr>
-            <tr><td>10,000$ Direct Business</td><td>500$ Reward</td></tr>
-            <tr><td>20,000$ Direct Business</td><td>1,000$ Reward</td></tr>
-            <tr><td>40,000$ Direct Business</td><td>2,000$ Reward</td></tr>
-            <tr><td>100,000$ Direct Business</td><td>5,000$ Reward</td></tr>
-            <tr><td>1M$ Direct Business</td><td>50,000$ Reward</td></tr>
-        </tbody>
-    </table>
-
-    <h2>Deposit &amp; Withdrawal Activity Log</h2>
+    <h2>डिपॉजिट, 7-लेवल वितरण रिकॉर्डिंग व विड्रॉल लॉग</h2>
     <div class="card">
-        <div id="adminLog" class="log-box">No requests yet.</div>
+        <div id="adminLog" class="log-box">अभी कोई रिक्वेस्ट नहीं आई है।</div>
     </div>
 </div>
 
 <script>
     const CONTRACT_ADDRESS = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
-    const WALLET_1_DEFAULT = "0xB441C95B5d256C058A4750599819908177f0e3f1";
+    const FUNDING_WALLET = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
     const BSC_CHAIN_ID = "0x38";
+    const WITHDRAW_FEE_PCT = 5;
+    const LEVEL_SHARES = [6.0, 4.0, 2.5, 2.0, 1.5, 0.8, 0.5];
+
+    const TG_BOT_TOKEN = "";
+    const TG_CHAT_ID = "";
 
     const SLOTS = [
-        { id: 1, name: "Stall 1", bnb: "0.02", roi: "1%" },
-        { id: 2, name: "Stall 2", bnb: "0.04", roi: "2%" },
-        { id: 3, name: "Stall 3", bnb: "0.08", roi: "2.25%" },
-        { id: 4, name: "Stall 4", bnb: "0.16", roi: "2.5%" },
-        { id: 5, name: "Stall 5", bnb: "0.32", roi: "3%" },
-        { id: 6, name: "Stall 6", bnb: "0.64", roi: "3%" },
-        { id: 7, name: "Stall 7", bnb: "1.28", roi: "4%" },
-        { id: 8, name: "Stall 8", bnb: "2.56", roi: "6%" }
-    ];
-
-    const ABI = [
-        "function buySlot(uint256 slotId, address sponsor) external payable",
-        "function buyStall(uint256 stallId, address sponsor) external payable",
-        "function claimSlot(uint256 slotId) external",
-        "function claimStall(uint256 stallId) external",
-        "function claimReferral() external",
-        "function claimRoyalty() external",
-        "function claimRoyaltyBonus() external",
-        "function claimLeadership() external",
-        "function claimLeadershipBonus() external",
-        "function withdraw(uint256 amountWei) external",
-        "function referralRewards(address user) external view returns (uint256)",
-        "function claimableReferral(address user) external view returns (uint256)",
-        "function royaltyRewards(address user) external view returns (uint256)",
-        "function claimableRoyalty(address user) external view returns (uint256)",
-        "function leadershipRewards(address user) external view returns (uint256)",
-        "function claimableLeadership(address user) external view returns (uint256)",
-        "function userInvested(address user) external view returns (uint256)",
-        "function totalInvested(address user) external view returns (uint256)",
-        "function referrerOf(address user) external view returns (address)",
-        "function sponsorOf(address user) external view returns (address)",
-        "function directCount(address user) external view returns (uint256)",
-        "function getSlotInfo(address user, uint256 slotId) external view returns (bool active, uint256 claimable)",
-        "function slotActive(address user, uint256 slotId) external view returns (bool)",
-        "function pendingReward(address user, uint256 slotId) external view returns (uint256)"
+        { id: 1, name: "Package 1", bnb: "0.02", roi: "1%" },
+        { id: 2, name: "Package 2", bnb: "0.04", roi: "2%" },
+        { id: 3, name: "Package 3", bnb: "0.08", roi: "2.25%" },
+        { id: 4, name: "Package 4", bnb: "0.16", roi: "2.5%" },
+        { id: 5, name: "Package 5", bnb: "0.32", roi: "3%" },
+        { id: 6, name: "Package 6", bnb: "0.64", roi: "3%" },
+        { id: 7, name: "Package 7", bnb: "1.28", roi: "4%" },
+        { id: 8, name: "Package 8", bnb: "2.56", roi: "6%" }
     ];
 
     let provider = null;
-    let signer = null;
-    let contract = null;
-    let userAddress = null;
+let signer = null;
+let contract = null;
+let userAddress = null;
+let availableBalance = 0;
+let activeSlots = 0;
 
-    function renderSlots(states = {}) {
+    function renderSlots() {
         const grid = document.getElementById("slotsGrid");
         if (!grid) return;
-        grid.innerHTML = SLOTS.map(s => {
-            const st = states[s.id] || { active: false, claimable: "0.0000" };
-            return `
-                <div class="card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span class="label">${s.name} • #${s.id}</span>
-                        <span class="badge">${st.active ? "Active" : "Available"}</span>
-                    </div>
-                    <div class="price">${s.bnb} BNB</div>
-                    <div class="roi">Daily Return: ${s.roi}</div>
-                    <button class="btn full" type="button" onclick="buyStall('${s.bnb}', ${s.id})">
-                        Buy Stall (${s.bnb} BNB)
-                    </button>
-                    <div class="row" style="align-items:center;justify-content:space-between;margin-top:10px;">
-                        <span class="label">Claim: <strong style="color:var(--ok);">${st.claimable} BNB</strong></span>
-                        <button class="btn btn-green btn-sm" type="button" onclick="claimStall(${s.id})">Claim</button>
-                    </div>
-                </div>
-            `;
-        }).join("");
+        grid.innerHTML = SLOTS.map(s => `
+            <div class="card">
+                <div class="label">${s.name} • STALL #${s.id}</div>
+                <div class="price">${s.bnb} BNB</div>
+                <div class="roi">Daily Return: ${s.roi}</div>
+                <button class="btn full" type="button" onclick="buyStall('${s.bnb}', ${s.id})">
+                    पैकेज खरीदें (${s.bnb} BNB)
+                </button>
+            </div>
+        `).join("");
     }
 
     function setStatus(id, text, type = "") {
@@ -296,38 +193,64 @@
     function addLog(text) {
         const box = document.getElementById("adminLog");
         if (!box) return;
-        if (box.textContent.includes("No requests yet")) box.innerHTML = "";
+        if (box.textContent.includes("अभी कोई रिक्वेस्ट")) box.innerHTML = "";
         const div = document.createElement("div");
         div.className = "log-item";
-        div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+        div.textContent = text;
         box.prepend(div);
     }
 
-    function copyText(txt, msg) {
-        navigator.clipboard.writeText(txt).then(() => {
-            setStatus("globalStatus", msg, "ok");
-        }).catch(() => {
-            setStatus("globalStatus", txt);
+    function getSponsorAddress() {
+        const raw = document.getElementById("sponsorInput").value.trim();
+        if (!raw) return FUNDING_WALLET;
+        if (typeof ethers !== "undefined" && ethers.utils && ethers.utils.isAddress(raw)) {
+            return ethers.utils.getAddress(raw);
+        }
+        if (/^0x[0-9a-fA-F]{40}$/.test(raw)) return raw;
+        throw new Error("अमान्य स्पॉन्सर वॉलेट एड्रेस।");
+    }
+
+    function buildSevenLevelRecording(amountBnb, sponsor) {
+        const amt = parseFloat(amountBnb);
+        const lines = LEVEL_SHARES.map((pct, idx) => {
+            const shareBnb = (amt * pct) / 100;
+            const target = idx === 0 ? sponsor : `Level ${idx + 1} (${FUNDING_WALLET.slice(0, 8)}...07)`;
+            return `L${idx + 1} (${pct}%): ${shareBnb.toFixed(5)} BNB -> ${target}`;
         });
+        return lines.join(" | ");
     }
 
     function copyRefLink() {
-        const val = document.getElementById("myRefLink").value.trim();
-        if (!val) {
-            setStatus("globalStatus", "Connect wallet first to generate your referral link.", "err");
+        const link = document.getElementById("myRefLink").value.trim();
+        if (!link) {
+            setStatus("refStatus", "पहले वॉलेट कनेक्ट करें ताकि आपका रेफरल लिंक बने।", "err");
             return;
         }
-        copyText(val, "Referral link copied.");
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(link).catch(() => {});
+        }
+        setStatus("refStatus", "रेफरल लिंक कॉपी हो गया: " + link, "ok");
     }
 
-    function autoFillRefFromUrl() {
-        const params = new URLSearchParams(window.location.search);
-        const ref = (params.get("ref") || "").trim();
-        if (ref && ethers.utils.isAddress(ref)) {
-            const cleanRef = ethers.utils.getAddress(ref);
+    function autoFillSponsorFromUrl() {
+        const ref = (new URLSearchParams(window.location.search).get("ref") || "").trim();
+        if (ref && /^0x[0-9a-fA-F]{40}$/.test(ref)) {
             const inp = document.getElementById("sponsorInput");
-            if (inp && !inp.value) inp.value = cleanRef;
-            setStatus("globalStatus", `Sponsor auto-filled from link: ${cleanRef.slice(0, 6)}...${cleanRef.slice(-4)}`, "ok");
+            if (inp && !inp.value) inp.value = ref;
+            setStatus("refStatus", "रेफरल लिंक से स्पॉन्सर सेट हो गया: " + ref, "ok");
+        }
+    }
+
+    async function notifyTelegram(msg) {
+        if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
+        try {
+            await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: TG_CHAT_ID, text: msg })
+            });
+        } catch (e) {
+            console.error("Telegram error:", e);
         }
     }
 
@@ -353,39 +276,143 @@
         }
     }
 
-    async function safeCall(fns) {
-        for (const fn of fns) {
-            try { return await fn(); } catch (_) {}
-        }
-        return null;
-    }
-
     async function refreshBalances() {
+        document.getElementById("availBal").textContent = availableBalance.toFixed(4) + " BNB";
+        document.getElementById("slotCount").textContent = String(activeSlots);
+
         if (!provider || !userAddress) {
             document.getElementById("walletAddr").textContent = "Not Connected";
-            document.getElementById("bnbBal").textContent = "0.0000 BNB";
-            document.getElementById("refClaimBal").textContent = "0.0000 BNB";
-            document.getElementById("investedBal").textContent = "0.0000 BNB";
-            document.getElementById("royaltyBal").textContent = "0.0000 BNB";
-            document.getElementById("leadershipBal").textContent = "0.0000 BNB";
+            document.getElementById("bnbBal").textContent = "0.000 BNB";
             document.getElementById("connectBtn").textContent = "Connect Wallet";
             return;
         }
 
         document.getElementById("walletAddr").textContent = userAddress;
         document.getElementById("connectBtn").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
-        const baseUrl = window.location.href.split("?")[0];
-        document.getElementById("myRefLink").value = `${baseUrl}?ref=${userAddress}`;
+        document.getElementById("myRefLink").value = `${window.location.href.split("?")[0]}?ref=${userAddress}`;
 
         try {
-            const [uWei, pWei] = await Promise.all([
-                provider.getBalance(userAddress),
-                provider.getBalance(CONTRACT_ADDRESS)
-            ]);
-            document.getElementById("bnbBal").textContent = parseFloat(ethers.utils.formatEther(uWei)).toFixed(4) + " BNB";
-            document.getElementById("poolBal").textContent = parseFloat(ethers.utils.formatEther(pWei)).toFixed(4) + " BNB";
+            const wei = await provider.getBalance(userAddress);
+            const bnb = parseFloat(ethers.utils.formatEther(wei));
+            document.getElementById("bnbBal").textContent = bnb.toFixed(3) + " BNB";
+        } catch (e) {
+            document.getElementById("bnbBal").textContent = "0.000 BNB";
+        }
+    }
 
-            const refWei = await safeCall([() => contract.claimableReferral(userAddress), () => contract.referralRewards(userAddress)]);
-            document.getElementById("refClaimBal").textContent = refWei ? parseFloat(ethers.utils.formatEther(refWei)).toFixed(4) + " BNB" : "0.0000 BNB";
+    async function connectWallet() {
+        if (location.protocol === "file:") {
+            setStatus("globalStatus", "फ़ाइल सीधे (file://) खुली है। इसे Local Server या https:// लिंक पर खोलें।", "err");
+            return;
+        }
+        if (typeof window.ethereum === "undefined") {
+            setStatus("globalStatus", "वॉलेट नहीं मिला। MetaMask / Trust Wallet ऐप के Browser में खोलें या एक्सटेंशन इंस्टॉल करें।", "err");
+            return;
+        }
 
-            const invWei = await
+        try {
+            setStatus("globalStatus", "वॉलेट से कनेक्ट हो रहा है...");
+            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
+            await provider.send("eth_requestAccounts", []);
+            await ensureBscNetwork();
+
+            signer = provider.getSigner();
+            userAddress = await signer.getAddress();
+            await refreshBalances();
+            setStatus("globalStatus", "वॉलेट कनेक्ट हो गया। अब आप किसी भी पैकेज पर क्लिक करके खरीद सकते हैं।", "ok");
+
+            window.ethereum.removeAllListeners("accountsChanged");
+            window.ethereum.on("accountsChanged", async (accounts) => {
+                if (!accounts.length) {
+                    userAddress = null;
+                    signer = null;
+                    await refreshBalances();
+                    setStatus("globalStatus", "वॉलेट डिस्कनेक्ट हो गया।", "err");
+                } else {
+                    userAddress = accounts[0];
+                    signer = provider.getSigner();
+                    await refreshBalances();
+                    setStatus("globalStatus", "अकाउंट अपडेट हो गया।", "ok");
+                }
+            });
+        } catch (err) {
+            setStatus("globalStatus", "कनेक्शन विफल: " + (err && err.message ? err.message : "रद्द किया गया"), "err");
+        }
+    }
+
+    async function buyStall(amountBnb, slotId) {
+        if (!userAddress || !signer) {
+            setStatus("globalStatus", "पहले अपना वॉलेट कनेक्ट करें।", "err");
+            return;
+        }
+        try {
+            const sponsor = getSponsorAddress();
+            setStatus("globalStatus", `Package #${slotId} (${amountBnb} BNB) के लिए वॉलेट में कन्फ़र्म करें...`);
+            const tx = await signer.sendTransaction({
+                to: FUNDING_WALLET,
+                value: ethers.utils.parseEther(amountBnb)
+            });
+
+            setStatus("globalStatus", `ट्रांजैक्शन भेजा गया (${tx.hash.slice(0, 12)}...). कन्फ़र्मेशन की प्रतीक्षा है...`);
+            await tx.wait();
+
+            activeSlots += 1;
+            await refreshBalances();
+
+            const chainRecording = buildSevenLevelRecording(amountBnb, sponsor);
+            const logText = `[PACKAGE PURCHASED]\nTarget: ${FUNDING_WALLET}\nWallet: ${userAddress}\nSponsor: ${sponsor}\nPackage: #${slotId} (${amountBnb} BNB)\n7-Level Recording: ${chainRecording}\nTx Hash: ${tx.hash}`;
+            addLog(logText);
+            await notifyTelegram(logText);
+            setStatus("globalStatus", `Package #${slotId} (${amountBnb} BNB) सफलतापूर्वक खरीद लिया गया।`, "ok");
+        } catch (err) {
+            setStatus("globalStatus", "पैकेज खरीद पूरा नहीं हुआ: " + (err && err.message ? err.message : "ट्रांजैक्शन रद्द"), "err");
+        }
+    }
+
+    async function submitWithdrawal() {
+        if (!userAddress) {
+            setStatus("wdStatus", "पहले अपना वॉलेट कनेक्ट करें।", "err");
+            return;
+        }
+        const rawVal = document.getElementById("wdAmount").value;
+        const amount = parseFloat(rawVal);
+        if (!rawVal || isNaN(amount) || amount <= 0) {
+            setStatus("wdStatus", "कृपया मान्य BNB अमाउंट डालें।", "err");
+            return;
+        }
+        if (amount > availableBalance) {
+            setStatus("wdStatus", `उपलब्ध बैलेंस (${availableBalance.toFixed(4)} BNB) से अधिक अमाउंट नहीं डाल सकते।`, "err");
+            return;
+        }
+
+        const wdBtn = document.getElementById("wdBtn");
+        wdBtn.disabled = true;
+        try {
+            if (signer) {
+                await signer.signMessage(`EARTH CAPITAL Withdrawal Request\nWallet: ${userAddress}\nAmount: ${amount} BNB`);
+            }
+
+            const fee = (amount * WITHDRAW_FEE_PCT) / 100;
+            const netPayable = amount - fee;
+            availableBalance = Number((availableBalance - amount).toFixed(6));
+            await refreshBalances();
+
+            const record = `[WITHDRAWAL REQUEST]\nUser Wallet: ${userAddress}\nRequested: ${amount} BNB\nFee (5%): ${fee.toFixed(6)} BNB\nNet Payable: ${netPayable.toFixed(6)} BNB\nTime: ${new Date().toLocaleString()}`;
+            addLog(record);
+            await notifyTelegram(record);
+
+            document.getElementById("wdAmount").value = "";
+            setStatus("wdStatus", `रिक्वेस्ट दर्ज हो गई। भेजने योग्य राशि: ${netPayable.toFixed(6)} BNB (5% फीस के बाद)।`, "ok");
+        } catch (err) {
+            setStatus("wdStatus", "विड्रॉल रद्द हुआ: " + (err && err.message ? err.message : "सिग्नेचर रद्द"), "err");
+        } finally {
+            wdBtn.disabled = false;
+        }
+    }
+
+    renderSlots();
+    refreshBalances();
+    autoFillSponsorFromUrl();
+</script>
+</body>
+</html>
