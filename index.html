@@ -337,7 +337,8 @@ ADMIN PANEL
 <h2>STALL PLANS</h2>
 
 <p class="small">
-Select any stall (0.02 BNB to 2.56 BNB) to activate and record 7-level distribution.
+Plan prices are displayed for reference. A plan payment
+does not create a guaranteed return or investment entitlement.
 </p>
 
 <div class="grid" id="plansGrid"></div>
@@ -381,7 +382,8 @@ COPY REFERRAL LINK
 <div class="grid" id="levelsGrid"></div>
 
 <p class="small">
-7-Level distribution shares: 6.0%, 4.0%, 2.5%, 2.0%, 1.5%, 0.8%, 0.5%.
+These are display records only. They do not represent
+verified commission balances or payable earnings.
 </p>
 
 </div>
@@ -415,7 +417,7 @@ No transactions found.
 <h2>WITHDRAWAL</h2>
 
 <p class="small">
-10% total cut (5% Dev / 3% Leader / 2% Royalty) • 90% net payout recorded on request.
+10% cut (5% Dev / 3% Leader / 2% Royalty) • 90% net recorded on request.
 </p>
 
 <p>Connected Wallet</p>
@@ -426,11 +428,7 @@ No transactions found.
 
 <p class="value" id="recordedBalance">0.00000 BNB</p>
 
-<input type="number" id="wdAmount" placeholder="Enter BNB amount (e.g. 0.02)" step="0.0001" min="0.0001" oninput="previewWithdraw()">
-
-<p class="small" id="wdPreview">
-Enter an amount to preview 90% net payout and 10% cut.
-</p>
+<input type="number" id="wdAmount" placeholder="Enter BNB amount (e.g. 0.02)" step="0.0001" min="0.0001">
 
 <button id="withdrawBtn" onclick="submitWithdrawal()">
 SUBMIT WITHDRAWAL
@@ -453,6 +451,8 @@ SUBMIT WITHDRAWAL
 
 <p class="small">
 Admin access is based on the connected wallet address.
+This frontend check is not a substitute for on-chain
+contract authorization.
 </p>
 
 <p>Configured Admin</p>
@@ -480,6 +480,11 @@ Not Verified
 <p>Funding Wallet</p>
 
 <p class="value" id="fundingAddress"></p>
+
+<p class="small">
+Contract ownership and payment controls must be verified
+directly on-chain before administrative actions are enabled.
+</p>
 
 </div>
 
@@ -516,8 +521,6 @@ const ADMIN_WALLET =
 
 const FUNDING_WALLET =
 "0x4322d97455B73ca2247F4bD990f93c5E77135807";
-
-const LEVEL_SHARES = [6.0, 4.0, 2.5, 2.0, 1.5, 0.8, 0.5];
 
 const STALLS = [
 { id:1, price:"0.02", roi:"1%" },
@@ -787,15 +790,13 @@ function renderLevels() {
 
     for(let i=1;i<=7;i++) {
 
-        const pct = LEVEL_SHARES[i - 1];
-
         grid.innerHTML += `
 
         <div class="stat">
 
-            <h3>LEVEL ${i} (${pct}%)</h3>
+            <h3>LEVEL ${i}</h3>
 
-            <p>Active Recording</p>
+            <p>Not Verified</p>
 
         </div>
 
@@ -809,49 +810,6 @@ function renderLevels() {
 // ==================================
 // STALL PLANS
 // ==================================
-
-async function buyStall(priceBnb, stallId) {
-
-    if (!walletAddress || !signer) {
-        alert("Connect Wallet First");
-        return;
-    }
-
-    try {
-
-        const tx = await signer.sendTransaction({
-            to: FUNDING_WALLET,
-            value: ethers.parseEther(priceBnb)
-        });
-
-        await tx.wait();
-
-        if (!userData.stalls.includes(stallId)) {
-            userData.stalls.push(stallId);
-        }
-
-        const amt = parseFloat(priceBnb);
-        const splitSummary = LEVEL_SHARES.map((pct, idx) =>
-            `L${idx + 1} (${pct}%): ${((amt * pct) / 100).toFixed(5)} BNB`
-        ).join(" | ");
-
-        userData.recordedBalance = Number((Number(userData.recordedBalance || 0) + (amt * 0.01)).toFixed(6));
-        saveData();
-
-        addLog(`STALL #${stallId} ACTIVATED (${priceBnb} BNB) | Tx: ${tx.hash} | 7-Level Record: ${splitSummary}`);
-
-        await updateWallet();
-        updateRecordedBalanceUI();
-        renderPlans();
-
-    } catch (error) {
-
-        console.error(error);
-        alert(error.shortMessage || error.message);
-
-    }
-
-}
 
 function renderPlans() {
 
@@ -888,17 +846,16 @@ function renderPlans() {
         note.className = "small";
 
         note.textContent =
-        "Displayed ROI: " + stall.roi;
+        "Displayed ROI: " + stall.roi +
+        " (not a guaranteed return)";
 
         const button =
         document.createElement("button");
 
         button.textContent =
-        active ? "ACTIVE (BUY AGAIN)" : "BUY STALL (" + stall.price + " BNB)";
+        active ? "PAYMENT RECORDED" : "PAYMENT DISABLED";
 
-        button.disabled = false;
-
-        button.onclick = () => buyStall(stall.price, stall.id);
+        button.disabled = true;
 
         div.append(title,price,note,button);
 
@@ -916,25 +873,6 @@ function renderPlans() {
 // ==================================
 // WITHDRAWAL
 // ==================================
-
-function previewWithdraw() {
-
-    const val = parseFloat(document.getElementById("wdAmount").value);
-    const prev = document.getElementById("wdPreview");
-
-    if (!val || val <= 0) {
-        prev.textContent = "Enter an amount to preview 90% net payout and 10% cut.";
-        return;
-    }
-
-    const cut10 = val * 0.10;
-    const dev5 = cut10 * 0.05;
-    const w2 = cut10 - dev5;
-    const net = val - cut10;
-
-    prev.textContent = `Gross: ${val.toFixed(4)} BNB | Net (90%): ${net.toFixed(4)} BNB | Wallet #2 Cut: ${w2.toFixed(5)} BNB | Wallet #3 (5% Dev): ${dev5.toFixed(5)} BNB`;
-
-}
 
 async function submitWithdrawal() {
 
@@ -972,10 +910,9 @@ async function submitWithdrawal() {
         userData.recordedBalance = Number((Number(userData.recordedBalance) - amount).toFixed(6));
         saveData();
 
-        addLog(`WITHDRAWAL RECORDED: ${amount.toFixed(5)} BNB | Net (90%): ${net.toFixed(5)} BNB | 10% Cut: ${cut10.toFixed(5)} BNB`);
+        addLog(`WITHDRAWAL REQUEST: ${amount.toFixed(5)} BNB | Net (90%): ${net.toFixed(5)} BNB | 10% Cut: ${cut10.toFixed(5)} BNB`);
 
         document.getElementById("wdAmount").value = "";
-        previewWithdraw();
         updateRecordedBalanceUI();
         statusEl.textContent = `Withdrawal recorded. Net (90%): ${net.toFixed(5)} BNB.`;
 
@@ -1121,4 +1058,14 @@ if(window.ethereum) {
         () => location.reload()
     );
 
-    wind
+    window.ethereum.on(
+        "chainChanged",
+        () => location.reload()
+    );
+
+}
+
+</script>
+
+</body>
+</html>
