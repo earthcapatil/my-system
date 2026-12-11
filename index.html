@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plot & Stall System — BNB Smart Chain</title>
+    <title>EARTH CAPITAL — BNB Smart Chain Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
     <style>
         :root {
@@ -126,6 +126,10 @@
             font-size: 0.9rem;
             cursor: pointer;
             transition: transform 0.16s ease, filter 0.16s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .btn:hover:not(:disabled) {
@@ -153,6 +157,31 @@
             max-width: 1140px;
             margin: 24px auto 0;
             padding: 0 18px;
+        }
+
+        .connect-gate {
+            max-width: 520px;
+            margin: 56px auto 0;
+            text-align: center;
+        }
+
+        .connect-gate h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .connect-gate p {
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+            margin-bottom: 20px;
+        }
+
+        .app-content {
+            display: none;
+        }
+
+        .app-content.unlocked {
+            display: block;
         }
 
         .banner {
@@ -442,6 +471,7 @@
             color: var(--text);
             font-weight: 600;
             cursor: pointer;
+            text-decoration: none;
         }
 
         .wallet-option:hover {
@@ -470,8 +500,8 @@
 
 <header>
     <div class="brand">
-        <div class="brand-mark">PS</div>
-        <div class="logo">PLOT &amp; <span>STALL</span></div>
+        <div class="brand-mark">EC</div>
+        <div class="logo">EARTH <span>CAPITAL</span></div>
     </div>
     <div class="header-right">
         <div class="net-pill">
@@ -483,164 +513,135 @@
 </header>
 
 <div class="wrap">
-    <div id="globalStatus" class="banner">
-        <span>Wallet connect karein, Plot / Stall dekhein, कीमत check karein aur Claim karein.</span>
+    <!-- Initial Connect-Only Screen -->
+    <div id="connectGate" class="card connect-gate">
+        <span class="slot-badge">BNB Smart Chain</span>
+        <h1 style="margin-top:12px;">Connect Your Wallet</h1>
+        <p>Connect your wallet to view stalls (1 to 8), prices, claim rewards, 7-level referral distribution, and withdrawal rules.</p>
+        <button class="btn full" type="button" onclick="openWalletModal()">Connect Wallet</button>
     </div>
 
-    <div class="grid-4">
+    <!-- Full Dashboard (Shown Only After Wallet Connection) -->
+    <div id="appContent" class="app-content">
+        <div id="globalStatus" class="banner">
+            <span>Wallet connected on BNB Smart Chain. Select a stall (1 to 8) or manage claims and withdrawals.</span>
+        </div>
+
+        <div class="grid-4">
+            <div class="card">
+                <div class="label">Connected Wallet</div>
+                <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
+            </div>
+            <div class="card">
+                <div class="label">BNB Balance</div>
+                <div id="bnbBal" class="val">0.000 BNB</div>
+            </div>
+            <div class="card">
+                <div class="label">Claimable Referral</div>
+                <div id="refClaimBal" class="val">0.0000 BNB</div>
+                <button id="claimRefBtn" class="btn btn-green full" style="margin-top:10px;" type="button" onclick="claimReferral()">Claim Referral</button>
+            </div>
+            <div class="card">
+                <div class="label">Invested BNB</div>
+                <div id="investedBal" class="val">0.0000 BNB</div>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <h2>Stalls &amp; Prices (Stall 1 to 8)</h2>
+            <span class="section-sub">Buy &amp; Claim Rewards</span>
+        </div>
+        <div id="slotsGrid" class="grid-slots"></div>
+
+        <div class="section-head">
+            <h2>Plan &amp; Fund Distribution</h2>
+            <span class="section-sub">7-Level Referral &amp; 3-Wallet Flow</span>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+            <div class="label">Sponsor Wallet Address (Optional — defaults to Wallet #1 if left empty)</div>
+            <div class="row">
+                <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="card">
+                <span class="slot-badge">Wallet #1 • Main Pool</span>
+                <div class="label" style="margin-top:8px;">Stall purchase deposit, 7-Level Referral &amp; Withdrawal source</div>
+                <div class="addr-text">0xB441C95B5d256C058A4750599819908177f0e3f1</div>
+            </div>
+            <div class="card">
+                <span class="slot-badge">Wallet #2 • 10% Cut</span>
+                <div class="label" style="margin-top:8px;">10% deduction from withdrawal amount</div>
+                <div class="addr-text">0xc2AC068429D54314A90e31E667aDc8a99970A14d</div>
+            </div>
+            <div class="card">
+                <span class="slot-badge">Wallet #3 • 5% Dev Fund</span>
+                <div class="label" style="margin-top:8px;">5% development fund from the 10% withdrawal cut</div>
+                <div class="addr-text">0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</div>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <h2>7-Level Referral Income &amp; Plan Rules</h2>
+            <span class="section-sub">Distribution Breakdown</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Level / Plan Rule</th>
+                        <th>Share / Bonus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Level 1 Referral</td><td>6.0%</td></tr>
+                    <tr><td>Level 2 Referral</td><td>4.0%</td></tr>
+                    <tr><td>Level 3 Referral</td><td>2.5%</td></tr>
+                    <tr><td>Level 4 Referral</td><td>2.0%</td></tr>
+                    <tr><td>Level 5 Referral</td><td>1.5%</td></tr>
+                    <tr><td>Level 6 Referral</td><td>0.8%</td></tr>
+                    <tr><td>Level 7 Referral</td><td>0.5%</td></tr>
+                    <tr><td>Active ID Royalty Pool (3rd Level 0.08 Active)</td><td>2.0%</td></tr>
+                    <tr><td>Leadership Bonus (5 Direct + 3rd Level Active, Monthly)</td><td>3.0%</td></tr>
+                    <tr><td>Withdrawal Charge Split (10% Total)</td><td>5% Dev / 3% Leader / 2% Royalty</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-head">
+            <h2>Direct Turnover Bonus Slabs</h2>
+            <span class="section-sub">Fast Turnover Monthly Bonus</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Direct Business</th>
+                        <th>Reward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1,000$ Direct Business</td><td>50$ Reward</td></tr>
+                    <tr><td>2,000$ Direct Business</td><td>100$ Reward</td></tr>
+                    <tr><td>5,000$ Direct Business</td><td>250$ Reward</td></tr>
+                    <tr><td>10,000$ Direct Business</td><td>500$ Reward</td></tr>
+                    <tr><td>20,000$ Direct Business</td><td>1,000$ Reward</td></tr>
+                    <tr><td>40,000$ Direct Business</td><td>2,000$ Reward</td></tr>
+                    <tr><td>100,000$ Direct Business</td><td>5,000$ Reward</td></tr>
+                    <tr><td>1M$ Direct Business</td><td>50,000$ Reward</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-head">
+            <h2>Withdraw Funds</h2>
+            <span class="section-sub">10% Cut → Wallet #2 • 5% Dev → Wallet #3</span>
+        </div>
         <div class="card">
-            <div class="label">Connected Wallet</div>
-            <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
-        </div>
-        <div class="card">
-            <div class="label">BNB Balance</div>
-            <div id="bnbBal" class="val">0.000 BNB</div>
-        </div>
-        <div class="card">
-            <div class="label">Claimable Referral</div>
-            <div id="refClaimBal" class="val">0.0000 BNB</div>
-            <button id="claimRefBtn" class="btn btn-green full" style="margin-top:10px;" type="button" onclick="claimReferral()">Claim Referral</button>
-        </div>
-        <div class="card">
-            <div class="label">Invested BNB</div>
-            <div id="investedBal" class="val">0.0000 BNB</div>
-        </div>
-    </div>
-
-    <div class="section-head">
-        <h2>Sponsor / Referral Address</h2>
-        <span class="section-sub">7-Level Referral Link</span>
-    </div>
-    <div class="card">
-        <div class="label">Sponsor Wallet Address (खाली छोड़ने पर Wallet #1 Root माना जाएगा)</div>
-        <div class="row">
-            <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
-        </div>
-    </div>
-
-    <div class="section-head">
-        <h2>3-Wallet Routing Structure</h2>
-        <span class="section-sub">Deposit, 10% Cut &amp; 5% Dev Fund</span>
-    </div>
-    <div class="grid-3">
-        <div class="card">
-            <span class="slot-badge">Wallet #1 • Main Pool</span>
-            <div class="label" style="margin-top:8px;">Stall purchase जमा, 7-Level Referral &amp; Withdrawal</div>
-            <div class="addr-text">0xB441C95B5d256C058A4750599819908177f0e3f1</div>
-        </div>
-        <div class="card">
-            <span class="slot-badge">Wallet #2 • 10% Cut</span>
-            <div class="label" style="margin-top:8px;">Withdrawal से 10% कटौती इस वॉलेट में</div>
-            <div class="addr-text">0xc2AC068429D54314A90e31E667aDc8a99970A14d</div>
-        </div>
-        <div class="card">
-            <span class="slot-badge">Wallet #3 • 5% Dev Fund</span>
-            <div class="label" style="margin-top:8px;">Wallet #2 के 10% से 5% Development Fund</div>
-            <div class="addr-text">0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</div>
-        </div>
-    </div>
-
-    <div class="section-head">
-        <h2>Plots &amp; Stalls (कीमत व Claim)</h2>
-        <span class="section-sub">Stall के अंदर Plot, कीमत और Claim</span>
-    </div>
-    <div id="slotsGrid" class="grid-slots"></div>
-
-    <div class="section-head">
-        <h2>Withdraw Funds</h2>
-        <span class="section-sub">10% Cut → Wallet #2 • 5% Dev → Wallet #3</span>
-    </div>
-    <div class="card">
-        <div class="label">Withdrawal पर 10% Wallet #2 में और उससे 5% Development Fund Wallet #3 में जाता है।</div>
-        <div class="row">
-            <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001">
-            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()" disabled>Withdraw</button>
-        </div>
-        <div id="wdStatus" class="status"></div>
-    </div>
-
-    <div class="section-head">
-        <h2>7-Level Referral Income &amp; Plan Rules</h2>
-        <span class="section-sub">Commission &amp; Bonus Slabs</span>
-    </div>
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Level / Plan Rule</th>
-                    <th>Share / Bonus</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td>Level 1 Referral</td><td>6.0%</td></tr>
-                <tr><td>Level 2 Referral</td><td>4.0%</td></tr>
-                <tr><td>Level 3 Referral</td><td>2.5%</td></tr>
-                <tr><td>Level 4 Referral</td><td>2.0%</td></tr>
-                <tr><td>Level 5 Referral</td><td>1.5%</td></tr>
-                <tr><td>Level 6 Referral</td><td>0.8%</td></tr>
-                <tr><td>Level 7 Referral</td><td>0.5%</td></tr>
-                <tr><td>Active ID Royalty Pool (3rd Level 0.08 Active)</td><td>2.0%</td></tr>
-                <tr><td>Leadership Bonus (5 Direct + 3rd Level Active, Monthly)</td><td>3.0%</td></tr>
-                <tr><td>Withdrawal Charge Split (10% Total)</td><td>5% Dev / 3% Leader / 2% Royalty</td></tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="section-head">
-        <h2>Direct Turnover Bonus Slabs</h2>
-        <span class="section-sub">Fast Turnover Monthly Bonus</span>
-    </div>
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Direct Business</th>
-                    <th>Reward</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td>1,000$ Direct Business</td><td>50$ Reward</td></tr>
-                <tr><td>2,000$ Direct Business</td><td>100$ Reward</td></tr>
-                <tr><td>5,000$ Direct Business</td><td>250$ Reward</td></tr>
-                <tr><td>10,000$ Direct Business</td><td>500$ Reward</td></tr>
-                <tr><td>20,000$ Direct Business</td><td>1,000$ Reward</td></tr>
-                <tr><td>40,000$ Direct Business</td><td>2,000$ Reward</td></tr>
-                <tr><td>100,000$ Direct Business</td><td>5,000$ Reward</td></tr>
-                <tr><td>1M$ Direct Business</td><td>50,000$ Reward</td></tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="section-head">
-        <h2>Activity &amp; Transaction Log</h2>
-        <span class="section-sub">Live Records</span>
-    </div>
-    <div class="card">
-        <div id="adminLog" class="log-box">No activity recorded yet.</div>
-    </div>
-</div>
-
-<div id="walletModal" class="modal-backdrop" onclick="closeWalletModal(event)">
-    <div class="modal-card">
-        <div class="modal-head">
-            <h3>Select Wallet</h3>
-            <button class="btn btn-outline" type="button" onclick="closeWalletModal()">Close</button>
-        </div>
-        <div class="wallet-list">
-            <button class="wallet-option" type="button" onclick="connectSpecificWallet('metamask')">
-                <span>MetaMask</span>
-                <span class="wallet-tag">Browser / Mobile</span>
-            </button>
-            <button class="wallet-option" type="button" onclick="connectSpecificWallet('trust')">
-                <span>Trust Wallet</span>
-                <span class="wallet-tag">BSC Wallet</span>
-            </button>
-            <button class="wallet-option" type="button" onclick="connectSpecificWallet('binance')">
-                <span>Binance Web3 Wallet</span>
-                <span class="wallet-tag">BSC</span>
-            </button>
-            <button class="wallet-option" type="button" onclick="connectSpecificWallet('safepal')">
-                <span>SafePal</span>
-                <span class="wallet-tag">Wallet</span>
-            </button>
-            <button class="wallet-option" type="button" onclick="connectSpecificWallet('injected')">
+            <div class="label">Withdrawals apply a 10% cut to Wallet #2 and 5% of that cut as Development Fund to Wallet #3.</div>
+            <div class="row">
+                <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001">
+                <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()" disabled>Withdraw</button>
+            </div>
+            <di
