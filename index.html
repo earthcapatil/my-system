@@ -3,27 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EARTH CAPITAL — BNB Smart Chain Dashboard</title>
+    <title>EARTH CAPITAL 🌍 — AI Office Web3 Yield Engine</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
     <style>
         :root {
-            --bg: #070b14;
-            --bg-elevated: #0e1626;
-            --card: rgba(19, 29, 49, 0.88);
-            --card-hover: rgba(25, 38, 64, 0.96);
-            --accent: #f5b927;
-            --accent-soft: rgba(245, 185, 39, 0.14);
-            --text: #f8fafc;
-            --text-secondary: #cbd5e1;
-            --muted: #8b9bb4;
-            --ok: #10b981;
-            --ok-soft: rgba(16, 185, 129, 0.15);
-            --warn: #f59e0b;
-            --warn-soft: rgba(245, 158, 11, 0.15);
+            --bg-top: #1c2419;
+            --bg-mid: #132530;
+            --bg-bot: #1a1530;
+            --glass: rgba(255, 255, 255, 0.06);
+            --glass-strong: rgba(18, 25, 38, 0.88);
+            --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+            --gold-1: #f5d076;
+            --gold-2: #d6a23e;
+            --gold-text: #181307;
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.16);
+            --cyan: #38bdf8;
+            --amber: #f59e0b;
             --err: #f87171;
-            --border: rgba(148, 163, 184, 0.16);
-            --border-strong: rgba(245, 185, 39, 0.35);
-            --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+            --text: #f8fafc;
+            --text-soft: #cbd5e1;
+            --muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.12);
+            --border-gold: rgba(245, 208, 118, 0.42);
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
         }
 
         * {
@@ -35,350 +38,470 @@
 
         body {
             background:
-                radial-gradient(circle at 12% 0%, rgba(245, 185, 39, 0.11), transparent 36%),
-                radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.08), transparent 34%),
-                var(--bg);
+                radial-gradient(circle at 82% 8%, rgba(214, 162, 62, 0.28), transparent 42%),
+                radial-gradient(circle at 12% 22%, rgba(20, 83, 68, 0.42), transparent 48%),
+                radial-gradient(circle at 50% 88%, rgba(56, 36, 98, 0.55), transparent 55%),
+                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
             color: var(--text);
             min-height: 100vh;
-            padding-bottom: 64px;
-            line-height: 1.5;
+            padding-bottom: 98px;
+            line-height: 1.45;
         }
 
-        header {
+        /* Top Bar (AI Office Style) */
+        .topbar {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 14px;
-            padding: 15px 5%;
-            background: rgba(11, 18, 32, 0.82);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border);
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 18px;
+            max-width: 1120px;
+            margin: 0 auto;
             position: sticky;
             top: 0;
-            z-index: 50;
+            z-index: 40;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background: rgba(16, 22, 24, 0.68);
+            border-bottom: 1px solid var(--border);
         }
 
-        .brand {
-            display: flex;
+        .brand-pill {
+            display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            letter-spacing: 0.03em;
         }
 
-        .brand-mark {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent), #d97706);
-            color: #090d16;
-            font-weight: 800;
-            font-size: 1rem;
+        .coin-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffe69c, #c98a1e);
+            color: #1a1204;
+            font-size: 0.72rem;
+            font-weight: 900;
             display: grid;
             place-items: center;
-            box-shadow: 0 6px 18px rgba(245, 185, 39, 0.25);
+            box-shadow: 0 0 10px rgba(245, 208, 118, 0.45);
         }
 
-        .logo {
-            font-size: 1.15rem;
-            font-weight: 800;
-            letter-spacing: 0.06em;
-            color: var(--text);
-        }
-
-        .logo span {
-            color: var(--accent);
-        }
-
-        .header-right {
+        .top-actions {
             display: flex;
             align-items: center;
+            gap: 8px;
+        }
+
+        .icon-chip {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+            color: var(--gold-text);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(214, 162, 62, 0.3);
+            transition: transform 0.16s ease, filter 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+
+        .btn-gold:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: background 0.16s ease;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px 16px 24px;
+        }
+
+        /* Hero Section (Matching AI Office Intro) */
+        .hero-card {
+            background: linear-gradient(145deg, rgba(245, 208, 118, 0.14), rgba(16, 185, 129, 0.08) 55%, rgba(15, 23, 42, 0.6));
+            border: 1px solid var(--border-gold);
+            border-radius: 24px;
+            padding: 24px 22px;
+            box-shadow: var(--shadow);
+            margin-bottom: 18px;
+        }
+
+        .eyebrow-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: rgba(245, 208, 118, 0.14);
+            border: 1px solid rgba(245, 208, 118, 0.28);
+            color: var(--gold-1);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .hero-card h1 {
+            font-size: clamp(1.65rem, 4vw, 2.35rem);
+            font-weight: 900;
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+
+        .hero-card p {
+            color: var(--text-soft);
+            font-size: 0.94rem;
+            max-width: 680px;
+            margin-bottom: 18px;
+        }
+
+        .hero-btns {
+            display: flex;
             gap: 10px;
             flex-wrap: wrap;
         }
 
-        .net-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 12px;
-            border-radius: 999px;
-            background: var(--bg-elevated);
+        /* Status Banner */
+        .status-banner {
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.72);
             border: 1px solid var(--border);
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--text-soft);
+            margin-bottom: 18px;
         }
 
-        .net-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--muted);
-        }
-
-        .net-dot.active {
-            background: var(--ok);
-            box-shadow: 0 0 8px var(--ok);
-        }
-
-        .btn {
-            background: linear-gradient(135deg, var(--accent), #e09f10);
-            color: #090d16;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 0.92rem;
-            cursor: pointer;
-            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
-            box-shadow: 0 6px 18px rgba(245, 185, 39, 0.2);
-        }
-
-        .btn:hover:not(:disabled) {
-            transform: translateY(-1px);
-            filter: brightness(1.04);
-        }
-
-        .btn:active:not(:disabled) {
-            transform: translateY(0);
-        }
-
-        .btn-green {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #ffffff;
-            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
-        }
-
-        .btn-secondary {
-            background: var(--bg-elevated);
-            color: var(--text);
-            border: 1px solid var(--border-strong);
-            box-shadow: none;
-        }
-
-        .btn:disabled {
-            opacity: 0.48;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        .wrap {
-            max-width: 1120px;
-            margin: 26px auto 0;
-            padding: 0 18px;
-        }
-
-        .banner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 13px 16px;
-            border-radius: 12px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            font-size: 0.92rem;
-            color: var(--text-secondary);
-            box-shadow: var(--shadow);
-        }
-
-        .banner.ok-txt {
-            border-color: rgba(16, 185, 129, 0.35);
-            background: rgba(16, 185, 129, 0.08);
+        .status-banner.ok {
+            border-color: rgba(16, 185, 129, 0.42);
+            background: rgba(16, 185, 129, 0.12);
             color: #a7f3d0;
         }
 
-        .banner.err-txt {
-            border-color: rgba(248, 113, 113, 0.35);
-            background: rgba(248, 113, 113, 0.08);
+        .status-banner.err {
+            border-color: rgba(248, 113, 113, 0.42);
+            background: rgba(248, 113, 113, 0.12);
             color: #fecaca;
         }
 
-        .grid-4 {
+        /* AI Office Telemetry Grid (Total Income + Week/Rent + Pool Cards) */
+        .telemetry-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-top: 18px;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
         }
 
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-            gap: 16px;
-        }
-
-        .grid-slots {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-            gap: 18px;
-        }
-
-        .card {
-            background: var(--card);
+        .glass-panel {
+            background: var(--glass-card);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px;
+            border-radius: 20px;
+            padding: 18px;
             box-shadow: var(--shadow);
-            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
         }
 
-        .slot-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--border-strong);
-            background: var(--card-hover);
+        .income-big {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--gold-1);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 8px 0;
         }
 
-        .label {
-            font-size: 0.82rem;
-            color: var(--muted);
-            font-weight: 500;
+        .income-big span {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-soft);
         }
 
-        .val {
-            font-size: 1.35rem;
+        .mini-stack {
+            display: grid;
+            gap: 12px;
+        }
+
+        .mini-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mini-val {
+            font-size: 1.2rem;
             font-weight: 800;
-            color: var(--accent);
-            margin-top: 8px;
-            word-break: break-all;
-            letter-spacing: -0.01em;
+            color: var(--text);
         }
 
-        .sub-note {
+        /* 4-Card Summary */
+        .stats-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--gold-1);
+            margin-top: 6px;
+            word-break: break-all;
+        }
+
+        .stat-sub {
             font-size: 0.78rem;
-            color: var(--text-secondary);
+            color: var(--text-soft);
             margin-top: 6px;
         }
 
-        .section-head {
+        .badge-ok {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: var(--emerald-soft);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .badge-lock {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        /* Section Titles */
+        .sec-head {
             display: flex;
             align-items: baseline;
             justify-content: space-between;
             gap: 10px;
-            margin: 32px 0 16px;
+            margin: 28px 0 14px;
             flex-wrap: wrap;
         }
 
-        h2 {
-            font-size: 1.2rem;
-            font-weight: 700;
-            border-left: 4px solid var(--accent);
-            padding-left: 12px;
-            color: var(--text);
+        .sec-head h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .section-sub {
-            font-size: 0.84rem;
+        .sec-sub {
+            font-size: 0.82rem;
             color: var(--muted);
         }
 
-        .slot-badge {
-            display: inline-block;
+        /* Isometric Office Tower Grid (8 Levels: 0.02 -> 2.56 BNB) */
+        .offices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 16px;
+        }
+
+        .office-card {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(15, 23, 42, 0.65));
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 18px;
+            position: relative;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            overflow: hidden;
+        }
+
+        .office-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-gold);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        .office-card.royalty-node {
+            border-color: rgba(56, 189, 248, 0.48);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18), var(--shadow);
+        }
+
+        .office-card.activated {
+            border-color: rgba(16, 185, 129, 0.55);
+        }
+
+        .office-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .office-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(245, 208, 118, 0.15);
+            color: var(--gold-1);
+        }
+
+        /* Custom Isometric SVG Tower Visual */
+        .iso-visual {
+            width: 82px;
+            height: 82px;
+            margin: 12px auto 8px;
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+
+        .iso-plus {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px dashed var(--gold-1);
+            color: var(--gold-1);
+            font-weight: 900;
+            display: grid;
+            place-items: center;
+            font-size: 1rem;
+        }
+
+        .office-name {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .office-price {
+            text-align: center;
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--gold-1);
+            margin: 4px 0 8px;
+        }
+
+        .office-price span {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .office-yield-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 8px 11px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            color: var(--text-soft);
+        }
+
+        .office-yield-row strong {
+            color: #34d399;
+        }
+
+        /* HQ Collect Income Panel (Matching Screenshot 4) */
+        .hq-panel {
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(56, 36, 98, 0.35));
+            border: 1px solid rgba(245, 208, 118, 0.32);
+            border-radius: 22px;
+            padding: 20px;
+            margin-top: 22px;
+        }
+
+        .booster-strip {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .b-step {
+            text-align: center;
+            padding: 7px 4px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid var(--border);
             font-size: 0.75rem;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--accent);
-            background: var(--accent-soft);
-            padding: 4px 9px;
-            border-radius: 6px;
-        }
-
-        .pill-ok {
-            display: inline-block;
-            background: var(--ok-soft);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.28);
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 0.76rem;
-        }
-
-        .pill-locked {
-            display: inline-block;
-            background: var(--warn-soft);
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.28);
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 0.76rem;
-        }
-
-        .price {
-            font-size: 1.75rem;
-            font-weight: 800;
-            margin: 12px 0 8px;
-            color: var(--text);
-        }
-
-        .price span {
-            font-size: 0.95rem;
-            font-weight: 600;
             color: var(--muted);
         }
 
-        .roi {
-            display: inline-block;
-            background: var(--ok-soft);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            padding: 4px 11px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 0.82rem;
-            margin-bottom: 16px;
+        .b-step.done {
+            background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+            color: var(--gold-text);
+            border-color: transparent;
         }
 
-        .full {
-            width: 100%;
-        }
-
-        .row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 14px;
-            align-items: center;
-        }
-
-        input {
-            flex: 1;
-            min-width: 180px;
-            padding: 11px 14px;
-            border-radius: 10px;
-            border: 1px solid rgba(148, 163, 184, 0.24);
-            background: var(--bg-elevated);
-            color: var(--text);
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.16s ease, box-shadow 0.16s ease;
-        }
-
-        input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(245, 185, 39, 0.14);
-        }
-
-        .status {
-            margin-top: 12px;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .ok-txt {
-            color: #34d399;
-        }
-
-        .err-txt {
-            color: #fca5a5;
-        }
-
-        .table-wrap {
-            background: var(--card);
+        /* Tables & Forms */
+        .table-card {
+            background: var(--glass-card);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 20px;
             overflow-x: auto;
             box-shadow: var(--shadow);
         }
@@ -389,10 +512,10 @@
         }
 
         th, td {
-            padding: 12px 18px;
+            padding: 12px 16px;
             text-align: left;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.92rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.88rem;
         }
 
         tr:last-child td {
@@ -400,236 +523,179 @@
         }
 
         th {
-            background: rgba(30, 41, 59, 0.85);
-            color: var(--accent);
-            font-size: 0.8rem;
+            background: rgba(0, 0, 0, 0.28);
+            color: var(--gold-1);
+            font-size: 0.76rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
 
         td:last-child, th:last-child {
             text-align: right;
-            font-weight: 700;
+            font-weight: 800;
             color: #34d399;
         }
 
         th:last-child {
-            color: var(--accent);
+            color: var(--gold-1);
         }
 
-        .fee-split {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-            margin-top: 14px;
+        .prog-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 5px;
         }
 
-        .fee-box {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
+        .prog-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-1), var(--emerald));
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        input[type="number"], input[type="text"] {
+            flex: 1;
+            min-width: 170px;
+            padding: 11px 14px;
             border-radius: 12px;
-            padding: 12px 14px;
+            border: 1px solid var(--border);
+            background: rgba(9, 13, 22, 0.75);
+            color: var(--text);
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--gold-1);
+        }
+
+        .fee-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .fee-pill {
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 11px 13px;
         }
 
         .log-box {
-            background: var(--bg-elevated);
+            background: rgba(9, 13, 22, 0.78);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px 16px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.84rem;
-            max-height: 300px;
+            border-radius: 14px;
+            padding: 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.82rem;
+            max-height: 260px;
             overflow-y: auto;
-            color: var(--text-secondary);
+            color: var(--text-soft);
         }
 
-        .log-item {
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        .log-entry {
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             white-space: pre-line;
         }
 
-        .log-item:last-child {
+        .log-entry:last-child {
             border-bottom: none;
         }
 
-        @media (max-width: 600px) {
-            .net-pill {
-                display: none;
-            }
-            .card {
-                padding: 16px;
-            }
+        /* Bottom Navigation Dock (Matching AI Office Screenshots 3 & 4) */
+        .bottom-dock {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(500px, calc(100% - 24px));
+            background: rgba(17, 22, 36, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 45;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
         }
-    </style>
-</head>
-<body>
 
-<header>
-    <div class="brand">
-        <div class="brand-mark">EC</div>
-        <div class="logo">EARTH <span>CAPITAL</span></div>
-    </div>
-    <div class="header-right">
-        <div class="net-pill" title="Target Network">
-            <span id="netDot" class="net-dot"></span>
-            <span id="netLabel">BNB Smart Chain</span>
-        </div>
-        <button id="connectBtn" class="btn" type="button" onclick="connectWallet()">Connect Wallet</button>
-    </div>
-</header>
+        .dock-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            width: 48px;
+            height: 46px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            font-size: 1.15rem;
+            transition: all 0.16s ease;
+        }
 
-<div class="wrap">
-    <div id="globalStatus" class="banner">Connect your wallet to view your invested BNB, unlock 3rd-Level Royalty Pool, and purchase a package.</div>
+        .dock-btn:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.07);
+        }
 
-    <div class="grid-4">
-        <div class="card">
-            <div class="label">Connected Wallet</div>
-            <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
-            <div id="royaltyBadgeWrap" class="sub-note"><span class="pill-locked">Royalty Pool (2%): Locked</span></div>
-        </div>
-        <div class="card">
-            <div class="label">BNB Balance</div>
-            <div id="bnbBal" class="val">0.000 BNB</div>
-            <div id="availBalNote" class="sub-note">Withdrawable Balance: <strong id="availBal">0.0500 BNB</strong></div>
-        </div>
-        <div class="card">
-            <div class="label">Active Packages / Highest Level</div>
-            <div id="slotCount" class="val">0</div>
-            <div id="highestLevelNote" class="sub-note">Highest Package Level: Level 0 (Need Level 3 / 0.08 BNB for Royalty)</div>
-        </div>
-        <div class="card">
-            <div class="label">Original Invested</div>
-            <div id="investedBal" class="val">0.0000 BNB</div>
-            <div class="sub-note">Direct Referrals: <strong id="directRefCount">0</strong> | Direct Business: <strong id="directBizUsd">$0</strong></div>
-        </div>
-    </div>
+        .dock-btn.home-active {
+            background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+            color: var(--gold-text);
+            font-weight: 900;
+            box-shadow: 0 6px 18px rgba(214, 162, 62, 0.4);
+        }
 
-    <div class="section-head">
-        <h2>Joining Packages & Daily Return</h2>
-        <span class="section-sub">Activate Level 3 (0.08 BNB) once to qualify for 2% Royalty Pool</span>
-    </div>
-    <div id="slotsGrid" class="grid-slots"></div>
+        /* Modals ("Connect a Wallet" & "Hey, Boss!" AI Report) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 15, 0.76);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
 
-    <div class="section-head">
-        <h2>Royalty Pool & Leadership Bonus</h2>
-        <span class="section-sub">Active ID Royalty (2%) & Monthly Leadership Bonus (3%)</span>
-    </div>
-    <div class="grid-3">
-        <div class="card">
-            <div class="label">Active ID Royalty Pool</div>
-            <div class="val">2.0% Pool</div>
-            <div class="sub-note">Rule: Once <strong>Level 3 (0.08 BNB)</strong> is activated, your ID becomes eligible for the 2% Royalty Pool.</div>
-            <div id="royaltyStatus" class="status"><span class="pill-locked">Locked — Activate Level 3 (0.08 BNB)</span></div>
-        </div>
-        <div class="card">
-            <div class="label">Leadership Bonus (Monthly Withdrawal)</div>
-            <div class="val">3.0% / Month</div>
-            <div class="sub-note">Rule: Requires <strong>5 Direct Referrals</strong> + minimum <strong>Level 3 Active</strong>.</div>
-            <div id="leaderStatus" class="status"><span class="pill-locked">Locked — Need 5 Directs & Level 3</span></div>
-        </div>
-        <div class="card">
-            <div class="label">Session Eligibility Simulator (Demo / Testing)</div>
-            <div class="sub-note">Adjust Direct Referrals & Direct Turnover ($) to test bonus eligibility:</div>
-            <div class="row" style="margin-top:10px;">
-                <input type="number" id="simDirects" min="0" step="1" placeholder="Direct Referrals (e.g., 5)" value="0">
-                <input type="number" id="simTurnover" min="0" step="500" placeholder="Direct Business $ (e.g., 5000)" value="0">
-                <button class="btn btn-secondary" type="button" onclick="applyEligibilitySim()">Update</button>
-            </div>
-        </div>
-    </div>
+        .modal-backdrop.open {
+            display: flex;
+        }
 
-    <div class="section-head">
-        <h2>Direct Turnover Monthly Bonus</h2>
-        <span class="section-sub">Fast Turnover Rewards ($1,000 up to $1M)</span>
-    </div>
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Direct Business Turnover</th>
-                    <th>Type</th>
-                    <th>Monthly Bonus Reward</th>
-                </tr>
-            </thead>
-            <tbody id="turnoverBonusBody"></tbody>
-        </table>
-    </div>
+        .modal-sheet {
+            width: 100%;
+            max-width: 430px;
+            background: linear-gradient(180deg, #163b47 0%, #1c2442 52%, #24193d 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 26px;
+            padding: 24px 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            position: relative;
+            animation: popIn 0.2s ease;
+        }
 
-    <div class="section-head">
-        <h2>Withdraw Funds</h2>
-        <span class="section-sub">10% Withdrawal Fee (5% Dev Fund + 3% Leadership Bonus + 2% Royalty Pool)</span>
-    </div>
-    <div class="card">
-        <div class="label">Withdrawals apply a total <strong>10% charge</strong> split into <strong>5% Dev Fund</strong>, <strong>3% Leadership Bonus</strong>, and <strong>2% Royalty Pool</strong>.</div>
+        @keyframes popIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
 
-        <div class="fee-split">
-            <div class="fee-box">
-                <div class="label">Total Withdrawal Fee</div>
-                <div class="val" style="font-size:1.15rem; margin-top:4px;">10.0%</div>
-            </div>
-            <div class="fee-box">
-                <div class="label">Dev Fund Share</div>
-                <div class="val" style="font-size:1.15rem; margin-top:4px;">5.0%</div>
-            </div>
-            <div class="fee-box">
-                <div class="label">Leadership Bonus Share</div>
-                <div class="val" style="font-size:1.15rem; margin-top:4px;">3.0%</div>
-            </div>
-            <div class="fee-box">
-                <div class="label">Royalty Pool Share</div>
-                <div class="val" style="font-size:1.15rem; margin-top:4px;">2.0%</div>
-            </div>
-        </div>
-
-        <div class="row">
-            <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001" oninput="updateWithdrawPreview()">
-            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
-        </div>
-        <div id="wdPreview" class="sub-note">Enter an amount to preview 10% fee split and net BNB payout.</div>
-        <div id="wdStatus" class="status"></div>
-    </div>
-
-    <div class="section-head">
-        <h2>7-Level Referral Income</h2>
-        <span class="section-sub">Commission Structure</span>
-    </div>
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Level</th>
-                    <th>Commission</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td>Level 1</td><td>6.0%</td></tr>
-                <tr><td>Level 2</td><td>4.0%</td></tr>
-                <tr><td>Level 3</td><td>2.5%</td></tr>
-                <tr><td>Level 4</td><td>2.0%</td></tr>
-                <tr><td>Level 5</td><td>1.5%</td></tr>
-                <tr><td>Level 6</td><td>0.8%</td></tr>
-                <tr><td>Level 7</td><td>0.5%</td></tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="section-head">
-        <h2>Deposit & Withdrawal Activity Log</h2>
-        <span class="section-sub">Wallet Session Records</span>
-    </div>
-    <div class="card">
-        <div id="adminLog" class="log-box">No requests recorded yet.</div>
-    </div>
-</div>
-
-<script>
-    const FUNDING_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
-    const BSC_CHAIN_ID = "0x38";
-
-    // Updated 10% withdrawal fee split from notebook:
-    // Dev Fund: 5%, Leadership Bonus: 3%, Royalty Pool: 2%
-    const WITHDRAW_FEE_PCT = 10;
-    const DEV_FUND_PCT = 5;
-    const L
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
