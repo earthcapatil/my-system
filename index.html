@@ -1,418 +1,379 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EARTH CAPITAL</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
-    <style>
-        :root {
-            --bg: #0b1120;
-            --card: #151e32;
-            --accent: #f3ba2f;
-            --text: #ffffff;
-            --muted: #94a3b8;
-            --ok: #10b981;
-            --err: #f87171;
-            --border: #26334d;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
-        header {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-            padding: 14px 5%; background: var(--card); border-bottom: 1px solid var(--border);
-            position: sticky; top: 0; z-index: 50;
-        }
-        .logo { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-        .btn {
-            background: var(--accent); color: #000; border: none; padding: 10px 16px;
-            border-radius: 8px; font-weight: 700; cursor: pointer;
-        }
-        .btn-green { background: var(--ok); color: #fff; }
-        .btn-outline { background: transparent; color: #fff; border: 1px solid var(--border); }
-        .btn-sm { padding: 7px 11px; font-size: 0.82rem; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .wrap { max-width: 1060px; margin: 20px auto; padding: 0 15px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-        .grid-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-        .label { font-size: 0.85rem; color: var(--muted); }
-        .val { font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-top: 6px; word-break: break-all; }
-        h2 { font-size: 1.2rem; margin: 26px 0 14px; border-left: 4px solid var(--accent); padding-left: 10px; }
-        .price { font-size: 1.65rem; font-weight: 700; margin: 8px 0; }
-        .roi { display: inline-block; background: rgba(16,185,129,0.15); color: var(--ok); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; margin-bottom: 12px; }
-        .full { width: 100%; }
-        .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-        input {
-            flex: 1; min-width: 200px; padding: 11px 12px; border-radius: 8px;
-            border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem;
-        }
-        .status { margin-top: 10px; font-size: 0.92rem; }
-        .ok-txt { color: var(--ok); }
-        .err-txt { color: var(--err); }
-        table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
-        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
-        th { background: #1e293b; color: var(--accent); }
-        .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.85rem; max-height: 280px; overflow-y: auto; }
-        .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EARTH CAPITAL WALLET</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 450px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #1e293b;
+    border-radius: 16px;
+    text-align: center;
+}
+
+h2 {
+    color: #f0b90b;
+}
+
+.card {
+    background: #101827;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #f0b90b;
+    color: black;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+p {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.label {
+    color: #f0b90b;
+}
+
+#dashboard {
+    display: none;
+}
+
+</style>
+
 </head>
+
 <body>
 
-<header>
-    <div class="logo">EARTH CAPITAL</div>
-    <button id="connectBtn" class="btn" type="button" onclick="connectWallet()">Connect Wallet</button>
-</header>
+<div class="container">
 
-<div class="wrap">
-    <div id="globalStatus" class="status">वॉलेट कनेक्ट करें और नीचे से कोई भी पैकेज (Stall) खरीदें।</div>
+<h2>EARTH CAPITAL</h2>
 
-    <div class="card" style="margin-top:14px;">
-        <div class="label">Active Contract / Target Address (BNB Smart Chain)</div>
-        <div class="val" style="font-size:0.95rem;">0x4322d97455B73ca2247F4bD990f93c5E77135807</div>
-    </div>
+<h3>BEP-20 WALLET SYSTEM</h3>
 
-    <div class="grid-4" style="margin-top:14px;">
-        <div class="card">
-            <div class="label">आपका वॉलेट (Connected Wallet)</div>
-            <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
-        </div>
-        <div class="card">
-            <div class="label">वॉलेट बैलेंस (BNB Balance)</div>
-            <div id="bnbBal" class="val">0.000 BNB</div>
-        </div>
-        <div class="card">
-            <div class="label">खरीदे गए स्टॉल (Active Slots)</div>
-            <div id="slotCount" class="val">0</div>
-        </div>
-        <div class="card">
-            <div class="label">उपलब्ध विड्रॉल (Available ROI)</div>
-            <div id="availBal" class="val">0.0500 BNB</div>
-        </div>
-    </div>
+<p id="status">Wallet Not Connected</p>
 
-    <h2>रेफरल सिस्टम (Referral Link &amp; Sponsor)</h2>
-    <div class="card">
-        <div class="label">आपका रेफरल लिंक (?ref=0x...)</div>
-        <div class="row">
-            <input type="text" id="myRefLink" readonly placeholder="वॉलेट कनेक्ट करने पर आपका रेफरल लिंक बनेगा">
-            <button class="btn btn-outline btn-sm" type="button" onclick="copyRefLink()">Copy Link</button>
-        </div>
-        <div class="label" style="margin-top:14px;">स्पॉन्सर / रेफरर वॉलेट एड्रेस (खाली छोड़ने पर डिफ़ॉल्ट एड्रेस रहेगा)</div>
-        <div class="row">
-            <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
-        </div>
-        <div id="refStatus" class="status">Sponsor: 0x4322d97455B73ca2247F4bD990f93c5E77135807</div>
-    </div>
+<button onclick="connectWallet()">
+CONNECT WALLET
+</button>
 
-    <h2>स्टॉल खरीदें (Joining Slots &amp; Daily Return)</h2>
-    <div id="slotsGrid" class="grid-slots"></div>
+<div id="dashboard">
 
-    <h2>विड्रॉल (5% Fee)</h2>
-    <div class="card">
-        <div class="label">विड्रॉल लगाने पर यूज़र का वॉलेट एड्रेस, कुल अमाउंट, 5% फीस और नेट राशि लॉग (व Telegram) में दर्ज होगी।</div>
-        <div class="row">
-            <input type="number" id="wdAmount" placeholder="अमाउंट (BNB में, उदा. 0.02)" step="0.0001" min="0.0001">
-            <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()">Withdraw</button>
-        </div>
-        <div id="wdStatus" class="status"></div>
-    </div>
+<div class="card">
 
-    <h2>7-लेवल रेफरल इनकम (BNB Chain Recording)</h2>
-    <table>
-        <thead>
-            <tr><th>लेवल</th><th>कमीशन</th></tr>
-        </thead>
-        <tbody>
-            <tr><td>Level 1</td><td>6.0%</td></tr>
-            <tr><td>Level 2</td><td>4.0%</td></tr>
-            <tr><td>Level 3</td><td>2.5%</td></tr>
-            <tr><td>Level 4</td><td>2.0%</td></tr>
-            <tr><td>Level 5</td><td>1.5%</td></tr>
-            <tr><td>Level 6</td><td>0.8%</td></tr>
-            <tr><td>Level 7</td><td>0.5%</td></tr>
-        </tbody>
-    </table>
+<h3>WALLET INFORMATION</h3>
 
-    <h2>डिपॉजिट, 7-लेवल वितरण रिकॉर्डिंग व विड्रॉल लॉग</h2>
-    <div class="card">
-        <div id="adminLog" class="log-box">अभी कोई रिक्वेस्ट नहीं आई है।</div>
-    </div>
+<p class="label">Wallet Address</p>
+
+<p id="walletAddress">-</p>
+
+<p class="label">Network</p>
+
+<p id="network">-</p>
+
+<p class="label">BNB Balance</p>
+
+<p id="balance">-</p>
+
+</div>
+
+<div class="card">
+
+<h3>REFERRAL INFORMATION</h3>
+
+<p class="label">Your Referral ID</p>
+
+<p id="referralID">-</p>
+
+<p class="label">Sponsor ID</p>
+
+<p id="sponsorID">-</p>
+
+<p class="label">Direct Referrals</p>
+
+<p id="referralCount">0</p>
+
+<button onclick="copyReferral()">
+COPY REFERRAL LINK
+</button>
+
+</div>
+
+<button onclick="disconnectWallet()">
+DISCONNECT WALLET
+</button>
+
+</div>
+
 </div>
 
 <script>
-    const CONTRACT_ADDRESS = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
-    const FUNDING_WALLET = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
-    const BSC_CHAIN_ID = "0x38";
-    const WITHDRAW_FEE_PCT = 5;
-    const LEVEL_SHARES = [6.0, 4.0, 2.5, 2.0, 1.5, 0.8, 0.5];
 
-    const TG_BOT_TOKEN = "";
-    const TG_CHAT_ID = "";
+const BSC_CHAIN_ID = "0x38";
 
-    const SLOTS = [
-        { id: 1, name: "Package 1", bnb: "0.02", roi: "1%" },
-        { id: 2, name: "Package 2", bnb: "0.04", roi: "2%" },
-        { id: 3, name: "Package 3", bnb: "0.08", roi: "2.25%" },
-        { id: 4, name: "Package 4", bnb: "0.16", roi: "2.5%" },
-        { id: 5, name: "Package 5", bnb: "0.32", roi: "3%" },
-        { id: 6, name: "Package 6", bnb: "0.64", roi: "3%" },
-        { id: 7, name: "Package 7", bnb: "1.28", roi: "4%" },
-        { id: 8, name: "Package 8", bnb: "2.56", roi: "6%" }
-    ];
+let walletAddress = "";
+let referralLink = "";
 
-    let provider = null;
-let signer = null;
-let contract = null;
-let userAddress = null;
-let availableBalance = 0;
-let activeSlots = 0;
+let referralUsers =
+JSON.parse(localStorage.getItem("earthUsers") || "{}");
 
-    function renderSlots() {
-        const grid = document.getElementById("slotsGrid");
-        if (!grid) return;
-        grid.innerHTML = SLOTS.map(s => `
-            <div class="card">
-                <div class="label">${s.name} • STALL #${s.id}</div>
-                <div class="price">${s.bnb} BNB</div>
-                <div class="roi">Daily Return: ${s.roi}</div>
-                <button class="btn full" type="button" onclick="buyStall('${s.bnb}', ${s.id})">
-                    पैकेज खरीदें (${s.bnb} BNB)
-                </button>
-            </div>
-        `).join("");
-    }
+async function connectWallet() {
 
-    function setStatus(id, text, type = "") {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = "status " + (type === "ok" ? "ok-txt" : type === "err" ? "err-txt" : "");
-        el.textContent = text;
-    }
+    try {
 
-    function addLog(text) {
-        const box = document.getElementById("adminLog");
-        if (!box) return;
-        if (box.textContent.includes("अभी कोई रिक्वेस्ट")) box.innerHTML = "";
-        const div = document.createElement("div");
-        div.className = "log-item";
-        div.textContent = text;
-        box.prepend(div);
-    }
-
-    function getSponsorAddress() {
-        const raw = document.getElementById("sponsorInput").value.trim();
-        if (!raw) return FUNDING_WALLET;
-        if (typeof ethers !== "undefined" && ethers.utils && ethers.utils.isAddress(raw)) {
-            return ethers.utils.getAddress(raw);
+        if (!window.ethereum) {
+            alert("Please install MetaMask Wallet");
+            return;
         }
-        if (/^0x[0-9a-fA-F]{40}$/.test(raw)) return raw;
-        throw new Error("अमान्य स्पॉन्सर वॉलेट एड्रेस।");
-    }
 
-    function buildSevenLevelRecording(amountBnb, sponsor) {
-        const amt = parseFloat(amountBnb);
-        const lines = LEVEL_SHARES.map((pct, idx) => {
-            const shareBnb = (amt * pct) / 100;
-            const target = idx === 0 ? sponsor : `Level ${idx + 1} (${FUNDING_WALLET.slice(0, 8)}...07)`;
-            return `L${idx + 1} (${pct}%): ${shareBnb.toFixed(5)} BNB -> ${target}`;
+        const accounts = await ethereum.request({
+            method: "eth_requestAccounts"
         });
-        return lines.join(" | ");
-    }
 
-    function copyRefLink() {
-        const link = document.getElementById("myRefLink").value.trim();
-        if (!link) {
-            setStatus("refStatus", "पहले वॉलेट कनेक्ट करें ताकि आपका रेफरल लिंक बने।", "err");
-            return;
-        }
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(link).catch(() => {});
-        }
-        setStatus("refStatus", "रेफरल लिंक कॉपी हो गया: " + link, "ok");
-    }
+        walletAddress = ethers.getAddress(accounts[0]);
 
-    function autoFillSponsorFromUrl() {
-        const ref = (new URLSearchParams(window.location.search).get("ref") || "").trim();
-        if (ref && /^0x[0-9a-fA-F]{40}$/.test(ref)) {
-            const inp = document.getElementById("sponsorInput");
-            if (inp && !inp.value) inp.value = ref;
-            setStatus("refStatus", "रेफरल लिंक से स्पॉन्सर सेट हो गया: " + ref, "ok");
-        }
-    }
+        let chainId = await ethereum.request({
+            method: "eth_chainId"
+        });
 
-    async function notifyTelegram(msg) {
-        if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
-        try {
-            await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chat_id: TG_CHAT_ID, text: msg })
-            });
-        } catch (e) {
-            console.error("Telegram error:", e);
-        }
-    }
+        if (chainId !== BSC_CHAIN_ID) {
 
-    async function ensureBscNetwork() {
-        try {
-            await window.ethereum.request({
-                method: "wallet_switchEthereumChain",
-                params: [{ chainId: BSC_CHAIN_ID }]
-            });
-        } catch (err) {
-            if (err && err.code === 4902) {
-                await window.ethereum.request({
-                    method: "wallet_addEthereumChain",
-                    params: [{
-                        chainId: BSC_CHAIN_ID,
-                        chainName: "BNB Smart Chain",
-                        nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                        rpcUrls: ["https://bsc-dataseed.binance.org/"],
-                        blockExplorerUrls: ["https://bscscan.com/"]
-                    }]
+            try {
+
+                await ethereum.request({
+                    method: "wallet_switchEthereumChain",
+                    params: [{chainId: BSC_CHAIN_ID}]
                 });
-            }
-        }
-    }
 
-    async function refreshBalances() {
-        document.getElementById("availBal").textContent = availableBalance.toFixed(4) + " BNB";
-        document.getElementById("slotCount").textContent = String(activeSlots);
+            } catch(error) {
 
-        if (!provider || !userAddress) {
-            document.getElementById("walletAddr").textContent = "Not Connected";
-            document.getElementById("bnbBal").textContent = "0.000 BNB";
-            document.getElementById("connectBtn").textContent = "Connect Wallet";
-            return;
-        }
+                if (error.code === 4902) {
 
-        document.getElementById("walletAddr").textContent = userAddress;
-        document.getElementById("connectBtn").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
-        document.getElementById("myRefLink").value = `${window.location.href.split("?")[0]}?ref=${userAddress}`;
+                    await ethereum.request({
+                        method: "wallet_addEthereumChain",
+                        params: [{
+                            chainId: BSC_CHAIN_ID,
+                            chainName: "BNB Smart Chain",
+                            nativeCurrency: {
+                                name: "BNB",
+                                symbol: "BNB",
+                                decimals: 18
+                            },
+                            rpcUrls: [
+                                "https://bsc-dataseed.binance.org/"
+                            ],
+                            blockExplorerUrls: [
+                                "https://bscscan.com/"
+                            ]
+                        }]
+                    });
 
-        try {
-            const wei = await provider.getBalance(userAddress);
-            const bnb = parseFloat(ethers.utils.formatEther(wei));
-            document.getElementById("bnbBal").textContent = bnb.toFixed(3) + " BNB";
-        } catch (e) {
-            document.getElementById("bnbBal").textContent = "0.000 BNB";
-        }
-    }
-
-    async function connectWallet() {
-        if (location.protocol === "file:") {
-            setStatus("globalStatus", "फ़ाइल सीधे (file://) खुली है। इसे Local Server या https:// लिंक पर खोलें।", "err");
-            return;
-        }
-        if (typeof window.ethereum === "undefined") {
-            setStatus("globalStatus", "वॉलेट नहीं मिला। MetaMask / Trust Wallet ऐप के Browser में खोलें या एक्सटेंशन इंस्टॉल करें।", "err");
-            return;
-        }
-
-        try {
-            setStatus("globalStatus", "वॉलेट से कनेक्ट हो रहा है...");
-            provider = new ethers.providers.Web3Provider(window.ethereum, "any");
-            await provider.send("eth_requestAccounts", []);
-            await ensureBscNetwork();
-
-            signer = provider.getSigner();
-            userAddress = await signer.getAddress();
-            await refreshBalances();
-            setStatus("globalStatus", "वॉलेट कनेक्ट हो गया। अब आप किसी भी पैकेज पर क्लिक करके खरीद सकते हैं।", "ok");
-
-            window.ethereum.removeAllListeners("accountsChanged");
-            window.ethereum.on("accountsChanged", async (accounts) => {
-                if (!accounts.length) {
-                    userAddress = null;
-                    signer = null;
-                    await refreshBalances();
-                    setStatus("globalStatus", "वॉलेट डिस्कनेक्ट हो गया।", "err");
                 } else {
-                    userAddress = accounts[0];
-                    signer = provider.getSigner();
-                    await refreshBalances();
-                    setStatus("globalStatus", "अकाउंट अपडेट हो गया।", "ok");
+                    throw error;
                 }
-            });
-        } catch (err) {
-            setStatus("globalStatus", "कनेक्शन विफल: " + (err && err.message ? err.message : "रद्द किया गया"), "err");
-        }
-    }
 
-    async function buyStall(amountBnb, slotId) {
-        if (!userAddress || !signer) {
-            setStatus("globalStatus", "पहले अपना वॉलेट कनेक्ट करें।", "err");
-            return;
-        }
-        try {
-            const sponsor = getSponsorAddress();
-            setStatus("globalStatus", `Package #${slotId} (${amountBnb} BNB) के लिए वॉलेट में कन्फ़र्म करें...`);
-            const tx = await signer.sendTransaction({
-                to: FUNDING_WALLET,
-                value: ethers.utils.parseEther(amountBnb)
-            });
-
-            setStatus("globalStatus", `ट्रांजैक्शन भेजा गया (${tx.hash.slice(0, 12)}...). कन्फ़र्मेशन की प्रतीक्षा है...`);
-            await tx.wait();
-
-            activeSlots += 1;
-            await refreshBalances();
-
-            const chainRecording = buildSevenLevelRecording(amountBnb, sponsor);
-            const logText = `[PACKAGE PURCHASED]\nTarget: ${FUNDING_WALLET}\nWallet: ${userAddress}\nSponsor: ${sponsor}\nPackage: #${slotId} (${amountBnb} BNB)\n7-Level Recording: ${chainRecording}\nTx Hash: ${tx.hash}`;
-            addLog(logText);
-            await notifyTelegram(logText);
-            setStatus("globalStatus", `Package #${slotId} (${amountBnb} BNB) सफलतापूर्वक खरीद लिया गया।`, "ok");
-        } catch (err) {
-            setStatus("globalStatus", "पैकेज खरीद पूरा नहीं हुआ: " + (err && err.message ? err.message : "ट्रांजैक्शन रद्द"), "err");
-        }
-    }
-
-    async function submitWithdrawal() {
-        if (!userAddress) {
-            setStatus("wdStatus", "पहले अपना वॉलेट कनेक्ट करें।", "err");
-            return;
-        }
-        const rawVal = document.getElementById("wdAmount").value;
-        const amount = parseFloat(rawVal);
-        if (!rawVal || isNaN(amount) || amount <= 0) {
-            setStatus("wdStatus", "कृपया मान्य BNB अमाउंट डालें।", "err");
-            return;
-        }
-        if (amount > availableBalance) {
-            setStatus("wdStatus", `उपलब्ध बैलेंस (${availableBalance.toFixed(4)} BNB) से अधिक अमाउंट नहीं डाल सकते।`, "err");
-            return;
-        }
-
-        const wdBtn = document.getElementById("wdBtn");
-        wdBtn.disabled = true;
-        try {
-            if (signer) {
-                await signer.signMessage(`EARTH CAPITAL Withdrawal Request\nWallet: ${userAddress}\nAmount: ${amount} BNB`);
             }
 
-            const fee = (amount * WITHDRAW_FEE_PCT) / 100;
-            const netPayable = amount - fee;
-            availableBalance = Number((availableBalance - amount).toFixed(6));
-            await refreshBalances();
-
-            const record = `[WITHDRAWAL REQUEST]\nUser Wallet: ${userAddress}\nRequested: ${amount} BNB\nFee (5%): ${fee.toFixed(6)} BNB\nNet Payable: ${netPayable.toFixed(6)} BNB\nTime: ${new Date().toLocaleString()}`;
-            addLog(record);
-            await notifyTelegram(record);
-
-            document.getElementById("wdAmount").value = "";
-            setStatus("wdStatus", `रिक्वेस्ट दर्ज हो गई। भेजने योग्य राशि: ${netPayable.toFixed(6)} BNB (5% फीस के बाद)।`, "ok");
-        } catch (err) {
-            setStatus("wdStatus", "विड्रॉल रद्द हुआ: " + (err && err.message ? err.message : "सिग्नेचर रद्द"), "err");
-        } finally {
-            wdBtn.disabled = false;
         }
+
+        const provider =
+        new ethers.BrowserProvider(window.ethereum);
+
+        const balance =
+        await provider.getBalance(walletAddress);
+
+        document.getElementById("walletAddress").innerText =
+        walletAddress;
+
+        document.getElementById("network").innerText =
+        "BNB Smart Chain (BEP-20)";
+
+        document.getElementById("balance").innerText =
+        Number(ethers.formatEther(balance)).toFixed(5) + " BNB";
+
+        document.getElementById("status").innerText =
+        "Wallet Connected";
+
+        document.getElementById("dashboard").style.display =
+        "block";
+
+        registerReferral();
+
+    } catch(error) {
+
+        console.error(error);
+
+        alert(error.message);
+
     }
 
-    renderSlots();
-    refreshBalances();
-    autoFillSponsorFromUrl();
+}
+
+
+function registerReferral() {
+
+    const wallet = walletAddress.toLowerCase();
+
+    const params =
+    new URLSearchParams(window.location.search);
+
+    const sponsor =
+    params.get("ref");
+
+    let user = referralUsers[wallet];
+
+    if (!user) {
+
+        let sponsorWallet = null;
+
+        if (sponsor) {
+
+            for (const key in referralUsers) {
+
+                if (
+                    referralUsers[key].referralID === sponsor
+                ) {
+                    sponsorWallet = key;
+                    break;
+                }
+
+            }
+
+        }
+
+        if (sponsorWallet === wallet) {
+            sponsorWallet = null;
+        }
+
+        const referralID =
+        "EC" + Math.random().toString(36)
+        .substring(2, 10).toUpperCase();
+
+        user = {
+            wallet: wallet,
+            referralID: referralID,
+            sponsor: sponsorWallet
+                ? referralUsers[sponsorWallet].referralID
+                : null
+        };
+
+        referralUsers[wallet] = user;
+
+        localStorage.setItem(
+            "earthUsers",
+            JSON.stringify(referralUsers)
+        );
+
+    }
+
+    document.getElementById("referralID").innerText =
+    user.referralID;
+
+    document.getElementById("sponsorID").innerText =
+    user.sponsor || "No Sponsor";
+
+    let count = 0;
+
+    for (const key in referralUsers) {
+
+        if (
+            referralUsers[key].sponsor === user.referralID
+        ) {
+            count++;
+        }
+
+    }
+
+    document.getElementById("referralCount").innerText =
+    count;
+
+    referralLink =
+    window.location.origin +
+    window.location.pathname +
+    "?ref=" + user.referralID;
+
+}
+
+
+function copyReferral() {
+
+    if (!referralLink) {
+        alert("Connect Wallet First");
+        return;
+    }
+
+    navigator.clipboard.writeText(referralLink)
+    .then(() => {
+        alert("Referral Link Copied Successfully");
+    })
+    .catch(() => {
+        prompt("Copy your referral link:", referralLink);
+    });
+
+}
+
+
+function disconnectWallet() {
+
+    walletAddress = "";
+
+    document.getElementById("dashboard").style.display =
+    "none";
+
+    document.getElementById("status").innerText =
+    "Wallet Disconnected";
+
+}
+
+
+if (window.ethereum) {
+
+    window.ethereum.on("accountsChanged", () => {
+        window.location.reload();
+    });
+
+    window.ethereum.on("chainChanged", () => {
+        window.location.reload();
+    });
+
+}
+
 </script>
+
 </body>
 </html>
