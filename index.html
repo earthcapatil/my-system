@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EARTH CAPITAL — BNB Smart Chain</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
     <style>
         :root {
             --bg: #0b1120;
@@ -61,22 +61,13 @@
         .badge { display: inline-block; background: rgba(243,186,47,0.15); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
         .log-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.82rem; max-height: 240px; overflow-y: auto; }
         .log-item { padding: 8px 0; border-bottom: 1px solid #1e293b; white-space: pre-line; }
-        .popup-bg {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-            display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px;
-        }
-        .popup-bg.open { display: flex; }
-        .popup-box {
-            width: 100%; max-width: 400px; background: var(--card);
-            border: 1px solid var(--accent); border-radius: 12px; padding: 18px;
-        }
     </style>
 </head>
 <body>
 
 <header>
     <div class="logo">EARTH CAPITAL</div>
-    <button id="connectBtn" class="btn" type="button" onclick="openConnectBox()">Connect Wallet</button>
+    <button id="connectBtn" class="btn" type="button" onclick="connectWallet()">Connect Wallet</button>
 </header>
 
 <div class="wrap">
@@ -231,18 +222,6 @@
     </div>
 </div>
 
-<!-- Visible Connect Popup so feedback is always seen on screen -->
-<div id="connectPopup" class="popup-bg" onclick="if(event.target===this) closeConnectBox()">
-    <div class="popup-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <strong style="font-size:1rem;">Wallet Connection</strong>
-            <button class="btn btn-outline btn-sm" type="button" onclick="closeConnectBox()">✕</button>
-        </div>
-        <div id="popupMsg" class="status" style="margin-top:0;margin-bottom:14px;">Connect your wallet on BNB Smart Chain (Chain ID 56).</div>
-        <button class="btn full" type="button" onclick="connectWallet()">Connect Browser Wallet</button>
-    </div>
-</div>
-
 <script>
     const CONTRACT_ADDRESS = "0x4322d97455B73ca2247F4bD990f93c5E77135807";
     const WALLET_1_DEFAULT = "0xB441C95B5d256C058A4750599819908177f0e3f1";
@@ -282,14 +261,11 @@
 
     let provider = null, signer = null, contract = null, userAddress = null;
 
-    function openConnectBox() {
-        document.getElementById("popupMsg").className = "status";
-        document.getElementById("popupMsg").textContent = "Tap Connect Browser Wallet (MetaMask / Trust Wallet on BSC Chain ID 56).";
-        document.getElementById("connectPopup").classList.add("open");
-    }
-
-    function closeConnectBox() {
-        document.getElementById("connectPopup").classList.remove("open");
+    function getInjectedProvider() {
+        if (window.ethereum && window.ethereum.providers && Array.isArray(window.ethereum.providers)) {
+            return window.ethereum.providers.find(p => p.isMetaMask) || window.ethereum.providers[0];
+        }
+        return window.ethereum || null;
     }
 
     function setStatus(id, text, type = "") {
@@ -299,4 +275,34 @@
         el.textContent = text;
     }
 
-    fun
+    function addLog(text) {
+        const box = document.getElementById("adminLog");
+        if (!box) return;
+        if (box.textContent.includes("No requests yet")) box.innerHTML = "";
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+        box.prepend(div);
+    }
+
+    function copyText(txt, msg) {
+        navigator.clipboard.writeText(txt).then(() => setStatus("globalStatus", msg, "ok")).catch(() => setStatus("globalStatus", txt));
+    }
+
+    function copyRefLink() {
+        const val = document.getElementById("myRefLink").value.trim();
+        if (!val) {
+            setStatus("globalStatus", "Connect wallet first to generate your referral link.", "err");
+            return;
+        }
+        copyText(val, "Referral link copied.");
+    }
+
+    function autoFillRefFromUrl() {
+        if (typeof ethers === "undefined") return;
+        const ref = (new URLSearchParams(window.location.search).get("ref") || "").trim();
+        if (ref && ethers.utils.isAddress(ref)) {
+            const cleanRef = ethers.utils.getAddress(ref);
+            const inp = document.getElementById("sponsorInput");
+            if (inp && !inp.value) inp.value = cleanRef;
+            setStatus("globalStatus",
