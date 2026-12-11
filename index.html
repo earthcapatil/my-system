@@ -534,6 +534,19 @@
             font-size: 0.8rem;
             border-radius: 8px;
         }
+
+        .ref-list {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-family: ui-monospace, monospace;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            max-height: 180px;
+            overflow-y: auto;
+        }
     </style>
 </head>
 <body>
@@ -559,6 +572,7 @@
         <span class="slot-badge">BNB Smart Chain Mainnet</span>
         <h1 style="margin-top:12px;">Connect Your Wallet</h1>
         <p>Connect MetaMask or Trust Wallet on BNB Smart Chain (Chain ID 56) to manage Stalls 1 to 8, claim ROI &amp; referral rewards, and withdraw funds.</p>
+        <div id="gateRefNotice" class="status ok-txt" style="margin-bottom:14px;"></div>
         <button class="btn full" type="button" onclick="openWalletModal()">Connect Wallet</button>
         <div class="addr-text" style="margin-top:14px;">
             Live Contract: 0x4322d97455B73ca2247F4bD990f93c5E77135807
@@ -603,6 +617,27 @@
         </div>
 
         <div class="section-head">
+            <h2>Referral Link &amp; Team Tracker</h2>
+            <span class="section-sub">Share Link • Auto Sponsor Fill • Downline Check</span>
+        </div>
+        <div class="card">
+            <div class="label">Your Personal Referral Link (Auto-fills ?ref= sponsor for invited users)</div>
+            <div class="row">
+                <input type="text" id="myReferralLink" readonly placeholder="Connect wallet to generate your referral link...">
+                <button class="btn" type="button" onclick="copyReferralLink()">Copy Referral Link</button>
+            </div>
+
+            <div class="label" style="margin-top:18px;">Sponsor Wallet Address (Auto-filled from ?ref= link or defaults to Wallet #1 if empty)</div>
+            <div class="row">
+                <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
+            </div>
+
+            <div class="label" style="margin-top:18px;">Direct Referrals / Team Count &amp; Addresses (On-Chain Read)</div>
+            <div class="status" id="teamSummary">Direct Team Count: <strong>0</strong> • Active Referrer: <span id="activeReferrerText">None</span></div>
+            <div id="referralAddressesBox" class="ref-list">Connect wallet to check on-chain referrals (if your contract exposes referral list getters).</div>
+        </div>
+
+        <div class="section-head">
             <h2>Stalls &amp; Prices (Stall 1 to 8)</h2>
             <span class="section-sub">Buy &amp; Claim Daily Rewards</span>
         </div>
@@ -612,13 +647,6 @@
             <h2>Plan &amp; Fund Distribution</h2>
             <span class="section-sub">7-Level Referral &amp; 3-Wallet Flow</span>
         </div>
-        <div class="card" style="margin-bottom:16px;">
-            <div class="label">Sponsor Wallet Address (Optional — defaults to Wallet #1 if left empty)</div>
-            <div class="row">
-                <input type="text" id="sponsorInput" placeholder="0x... Sponsor Address (optional)">
-            </div>
-        </div>
-
         <div class="grid-3">
             <div class="card">
                 <span class="slot-badge">Wallet #1 • Main Pool</span>
@@ -628,34 +656,3 @@
             <div class="card">
                 <span class="slot-badge">Wallet #2 • 10% Cut</span>
                 <div class="label" style="margin-top:8px;">10% deduction from withdrawal amount</div>
-                <div class="addr-text">0xc2AC068429D54314A90e31E667aDc8a99970A14d</div>
-            </div>
-            <div class="card">
-                <span class="slot-badge">Wallet #3 • 5% Dev Fund</span>
-                <div class="label" style="margin-top:8px;">5% development fund from the 10% withdrawal cut</div>
-                <div class="addr-text">0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</div>
-            </div>
-        </div>
-
-        <div class="section-head">
-            <h2>7-Level Referral Income &amp; Plan Rules</h2>
-            <span class="section-sub">Distribution Breakdown</span>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Level / Plan Rule</th>
-                        <th>Share / Bonus</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>Level 1 Referral</td><td>6.0%</td></tr>
-                    <tr><td>Level 2 Referral</td><td>4.0%</td></tr>
-                    <tr><td>Level 3 Referral</td><td>2.5%</td></tr>
-                    <tr><td>Level 4 Referral</td><td>2.0%</td></tr>
-                    <tr><td>Level 5 Referral</td><td>1.5%</td></tr>
-                    <tr><td>Level 6 Referral</td><td>0.8%</td></tr>
-                    <tr><td>Level 7 Referral</td><td>0.5%</td></tr>
-                    <tr><td>Active ID Royalty Pool (3rd Level 0.08 Active)</td><td>2.0%</td></tr>
-                    <tr><td>Leadership Bonus (5 Direct + 3rd Level Act
