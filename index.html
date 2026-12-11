@@ -188,6 +188,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
             gap: 12px;
             padding: 13px 16px;
             border-radius: 12px;
@@ -235,6 +236,7 @@
             border-radius: 16px;
             padding: 20px;
             box-shadow: var(--shadow);
+            transition: transform 0.16s ease, border-color 0.16s ease;
         }
 
         .slot-card:hover {
@@ -263,6 +265,7 @@
             justify-content: space-between;
             gap: 10px;
             margin: 30px 0 14px;
+            flex-wrap: wrap;
         }
 
         h2 {
@@ -286,6 +289,11 @@
             background: var(--accent-soft);
             padding: 4px 9px;
             border-radius: 6px;
+        }
+
+        .slot-badge.active-slot {
+            background: var(--ok-soft);
+            color: #34d399;
         }
 
         .price {
@@ -494,6 +502,38 @@
             word-break: break-all;
             margin-top: 6px;
         }
+
+        .contract-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-size: 0.84rem;
+        }
+
+        .contract-pill code {
+            color: var(--accent);
+            font-family: ui-monospace, monospace;
+            word-break: break-all;
+        }
+
+        .mini-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+        }
     </style>
 </head>
 <body>
@@ -506,8 +546,9 @@
     <div class="header-right">
         <div class="net-pill">
             <span id="netDot" class="net-dot"></span>
-            <span id="netLabel">BNB Smart Chain</span>
+            <span id="netLabel">BNB Smart Chain (56)</span>
         </div>
+        <button id="refreshBtn" class="btn btn-outline btn-sm" type="button" onclick="refreshDashboard()" style="display:none;">Refresh</button>
         <button id="connectBtn" class="btn" type="button" onclick="openWalletModal()">Connect Wallet</button>
     </div>
 </header>
@@ -515,16 +556,30 @@
 <div class="wrap">
     <!-- Initial Connect-Only Screen -->
     <div id="connectGate" class="card connect-gate">
-        <span class="slot-badge">BNB Smart Chain</span>
+        <span class="slot-badge">BNB Smart Chain Mainnet</span>
         <h1 style="margin-top:12px;">Connect Your Wallet</h1>
-        <p>Connect your wallet to view stalls (1 to 8), prices, claim rewards, 7-level referral distribution, and withdrawal rules.</p>
+        <p>Connect MetaMask or Trust Wallet on BNB Smart Chain (Chain ID 56) to manage Stalls 1 to 8, claim ROI &amp; referral rewards, and withdraw funds.</p>
         <button class="btn full" type="button" onclick="openWalletModal()">Connect Wallet</button>
+        <div class="addr-text" style="margin-top:14px;">
+            Live Contract: 0x4322d97455B73ca2247F4bD990f93c5E77135807
+        </div>
     </div>
 
-    <!-- Full Dashboard (Shown Only After Wallet Connection) -->
+    <!-- Full Dashboard (Shown After Wallet Connection) -->
     <div id="appContent" class="app-content">
         <div id="globalStatus" class="banner">
             <span>Wallet connected on BNB Smart Chain. Select a stall (1 to 8) or manage claims and withdrawals.</span>
+        </div>
+
+        <div class="contract-pill">
+            <div>
+                <span class="label">Deployed Router Contract: </span>
+                <code id="contractAddrDisplay">0x4322d97455B73ca2247F4bD990f93c5E77135807</code>
+            </div>
+            <div class="mini-actions">
+                <button class="btn btn-outline btn-sm" type="button" onclick="copyContractAddress()">Copy Address</button>
+                <a class="btn btn-outline btn-sm" href="https://bscscan.com/address/0x4322d97455B73ca2247F4bD990f93c5E77135807" target="_blank" rel="noopener noreferrer">View on BscScan</a>
+            </div>
         </div>
 
         <div class="grid-4">
@@ -533,8 +588,8 @@
                 <div id="walletAddr" class="val" style="font-size:0.95rem;">Not Connected</div>
             </div>
             <div class="card">
-                <div class="label">BNB Balance</div>
-                <div id="bnbBal" class="val">0.000 BNB</div>
+                <div class="label">Wallet BNB Balance</div>
+                <div id="bnbBal" class="val">0.0000 BNB</div>
             </div>
             <div class="card">
                 <div class="label">Claimable Referral</div>
@@ -542,14 +597,14 @@
                 <button id="claimRefBtn" class="btn btn-green full" style="margin-top:10px;" type="button" onclick="claimReferral()">Claim Referral</button>
             </div>
             <div class="card">
-                <div class="label">Invested BNB</div>
+                <div class="label">Total Invested BNB</div>
                 <div id="investedBal" class="val">0.0000 BNB</div>
             </div>
         </div>
 
         <div class="section-head">
             <h2>Stalls &amp; Prices (Stall 1 to 8)</h2>
-            <span class="section-sub">Buy &amp; Claim Rewards</span>
+            <span class="section-sub">Buy &amp; Claim Daily Rewards</span>
         </div>
         <div id="slotsGrid" class="grid-slots"></div>
 
@@ -603,45 +658,4 @@
                     <tr><td>Level 6 Referral</td><td>0.8%</td></tr>
                     <tr><td>Level 7 Referral</td><td>0.5%</td></tr>
                     <tr><td>Active ID Royalty Pool (3rd Level 0.08 Active)</td><td>2.0%</td></tr>
-                    <tr><td>Leadership Bonus (5 Direct + 3rd Level Active, Monthly)</td><td>3.0%</td></tr>
-                    <tr><td>Withdrawal Charge Split (10% Total)</td><td>5% Dev / 3% Leader / 2% Royalty</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="section-head">
-            <h2>Direct Turnover Bonus Slabs</h2>
-            <span class="section-sub">Fast Turnover Monthly Bonus</span>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Direct Business</th>
-                        <th>Reward</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>1,000$ Direct Business</td><td>50$ Reward</td></tr>
-                    <tr><td>2,000$ Direct Business</td><td>100$ Reward</td></tr>
-                    <tr><td>5,000$ Direct Business</td><td>250$ Reward</td></tr>
-                    <tr><td>10,000$ Direct Business</td><td>500$ Reward</td></tr>
-                    <tr><td>20,000$ Direct Business</td><td>1,000$ Reward</td></tr>
-                    <tr><td>40,000$ Direct Business</td><td>2,000$ Reward</td></tr>
-                    <tr><td>100,000$ Direct Business</td><td>5,000$ Reward</td></tr>
-                    <tr><td>1M$ Direct Business</td><td>50,000$ Reward</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="section-head">
-            <h2>Withdraw Funds</h2>
-            <span class="section-sub">10% Cut → Wallet #2 • 5% Dev → Wallet #3</span>
-        </div>
-        <div class="card">
-            <div class="label">Withdrawals apply a 10% cut to Wallet #2 and 5% of that cut as Development Fund to Wallet #3.</div>
-            <div class="row">
-                <input type="number" id="wdAmount" placeholder="Amount in BNB (e.g., 0.02)" step="0.0001" min="0.0001">
-                <button id="wdBtn" class="btn btn-green" type="button" onclick="submitWithdrawal()" disabled>Withdraw</button>
-            </div>
-            <di
+                    <tr><td>Leadership Bonus (5 Direct + 3rd Level Act
