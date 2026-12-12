@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EARTH CAPITAL — Three Wallet Plan Router</title>
+<title>EARTH CAPITAL — Live BSC Dashboard</title>
 
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
 
@@ -17,7 +17,6 @@
     --text:#eef6ff;
     --muted:#93abc4;
     --green:#21d69b;
-    --green-dark:#129e6f;
     --blue:#3d9cff;
     --yellow:#ffc857;
     --red:#ff647c;
@@ -77,12 +76,63 @@ input:focus,select:focus{
     display:none!important;
 }
 
+/* REGISTRATION SCREEN FIRST */
+.reg-screen{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:20px 14px;
+    background:radial-gradient(circle at top,#0d2746 0%,var(--bg) 65%);
+}
+
+.reg-header{
+    max-width:540px;
+    width:100%;
+    margin:0 auto 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.reg-card{
+    max-width:540px;
+    width:100%;
+    margin:auto;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:24px 20px;
+    text-align:center;
+}
+
+.reg-card h2{
+    color:var(--green);
+    font-size:24px;
+    margin-bottom:8px;
+}
+
+.reg-card p{
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+}
+
+.reg-form{
+    text-align:left;
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+}
+
+/* APP SHELL AFTER REGISTRATION */
 .app-shell{
     display:flex;
     min-height:100vh;
 }
 
-/* SIDEBAR */
 .sidebar{
     width:230px;
     flex-shrink:0;
@@ -101,7 +151,7 @@ input:focus,select:focus{
 }
 
 .brand-side .tag{
-    font-size:11px;
+    font-size:12px;
     color:var(--green);
     letter-spacing:1px;
     font-weight:bold;
@@ -120,9 +170,6 @@ input:focus,select:focus{
     color:var(--muted);
     padding:12px 14px;
     border-radius:8px;
-    display:flex;
-    align-items:center;
-    gap:10px;
 }
 
 .nav-btn.active{
@@ -131,7 +178,6 @@ input:focus,select:focus{
     border:1px solid rgba(33,214,155,0.45);
 }
 
-/* MAIN AREA */
 .main-area{
     flex:1;
     min-width:0;
@@ -256,7 +302,6 @@ input:focus,select:focus{
 .yellow{color:var(--yellow)}
 .red{color:var(--red)}
 
-/* STALL STRIP / GRID */
 .stall-box-wrap{
     background:var(--panel);
     border:1px solid rgba(33,214,155,0.45);
@@ -334,11 +379,6 @@ input:focus,select:focus{
     font-size:16px;
 }
 
-.reg-box{
-    max-width:520px;
-    margin:18px auto;
-}
-
 .two-col{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -379,7 +419,6 @@ a{
     color:var(--blue);
 }
 
-/* TABLET & MOBILE RESPONSIVE */
 @media(max-width:1050px){
     .kpi-grid{
         grid-template-columns:repeat(2,minmax(0,1fr));
@@ -435,9 +474,44 @@ a{
 
 <body>
 
-<div class="app-shell">
+<!-- STEP 1: REGISTRATION GATE -->
+<div id="registrationGate" class="reg-screen">
+    <div class="reg-header">
+        <div class="pill-live">EARTH CAPITAL • BSC</div>
+        <button class="btn-primary" id="regConnectBtn" onclick="connectWallet()">Connect Wallet</button>
+    </div>
 
-    <!-- SIDEBAR -->
+    <div class="reg-card">
+        <h2>EARTH CAPITAL</h2>
+        <p>
+            पहले अपना वॉलेट कनेक्ट करें और ऑन-चेन रजिस्ट्रेशन पूरा करें — इसके बाद डैशबोर्ड खुलेगा।
+        </p>
+
+        <div id="regStepForm" class="reg-form hidden">
+            <p style="font-size:12px;color:var(--muted);">Connected Wallet:</p>
+            <p id="regWalletAddr" style="color:var(--green);font-weight:bold;word-break:break-all;margin:4px 0 12px;">--</p>
+
+            <label style="font-size:13px;color:var(--muted);">Sponsor Wallet Address (Optional — defaults to Root ID #1)</label>
+            <input type="text" id="sponsorInput" placeholder="0x... (Leave blank for Root Admin)">
+
+            <button class="btn-primary" style="width:100%;" id="registerBtn" onclick="registerOnChain()">
+                REGISTER ACCOUNT &amp; ENTER DASHBOARD
+            </button>
+        </div>
+
+        <p id="regStatusMsg" style="margin-top:14px;font-size:12px;color:var(--muted);">
+            Wallet not connected.
+        </p>
+    </div>
+
+    <div class="bottom-bar" style="border-top:0;">
+        Contract: 0x71bf61EBDA02FBB0Aad8ddb3AF8EdC91E4007e67 • BNB Smart Chain
+    </div>
+</div>
+
+<!-- STEP 2: FULL LIVE DASHBOARD -->
+<div id="dashboardShell" class="app-shell hidden">
+
     <aside class="sidebar">
         <div class="brand-side">
             <div class="tag">EARTH CAPITAL</div>
@@ -452,7 +526,6 @@ a{
         <button class="nav-btn" data-tab="admin">Owner Panel</button>
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="main-area">
 
         <div class="top-banner">
@@ -461,32 +534,18 @@ a{
                 <p>Three Wallet Plan Router — BSC Dashboard</p>
             </div>
             <div class="banner-right">
-                <span class="pill-live" id="bscBadge">Connected on BSC</span>
-                <button class="btn-primary" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+                <span class="pill-live">Connected on BSC</span>
                 <button class="btn-ghost" onclick="refreshAllData()">Refresh</button>
+                <button class="btn-danger" onclick="disconnectWallet()">Disconnect</button>
             </div>
         </div>
 
         <div class="status-strip">
-            <span id="connStatus">Wallet: Not Connected</span>
-            <span id="txStatus">Contract: 0x71bf61EBDA02FBB0Aad8ddb3AF8EdC91E4007e67</span>
+            <span id="connStatus">Wallet: --</span>
+            <span id="txStatus">Live Contract Ready</span>
         </div>
 
-        <!-- REGISTRATION BOX (SHOWN IF NOT REGISTERED OR NOT CONNECTED) -->
-        <div id="registrationCard" class="card reg-box">
-            <h3>Account Registration (On-Chain)</h3>
-            <p style="color:var(--muted);font-size:13px;margin-bottom:10px;">
-                Connect wallet to register your permanent sponsor on BNB Smart Chain.
-            </p>
-            <label style="font-size:13px;color:var(--muted);">Sponsor Wallet Address (Optional — defaults to Root ID #1)</label>
-            <input type="text" id="sponsorInput" placeholder="0x... (Leave blank for Root Admin)">
-            <button class="btn-primary" style="width:100%;" id="registerBtn" onclick="registerOnChain()">
-                REGISTER ACCOUNT ON BSC
-            </button>
-            <p id="regMessage" style="color:var(--muted);font-size:12px;margin-top:10px;"></p>
-        </div>
-
-        <!-- TAB 1: OVERVIEW -->
+        <!-- OVERVIEW -->
         <section id="overview" class="tab-section active">
             <div class="kpi-grid">
                 <div class="kpi-card">
@@ -519,20 +578,18 @@ a{
                     <div class="kpi-val green" id="kpiLevel3">--</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">Contract Pool (Main + ROI + Royalty)</div>
+                    <div class="kpi-label">Contract Pool</div>
                     <div class="kpi-val green" id="kpiTotalPool">--</div>
                 </div>
             </div>
 
-            <!-- 8 STALL QUICK BUY / CLAIM ROW -->
             <div class="stall-box-wrap">
                 <div class="stall-box-title">Stall Plans (1 to 8) — Live Buy &amp; Daily ROI Claim</div>
                 <div class="stall-grid-8" id="overviewStallGrid"></div>
             </div>
 
-            <!-- POOL BREAKDOWN -->
             <div class="card">
-                <h3>Pool &amp; Account Details</h3>
+                <h3>Pool &amp; Account Breakdown</h3>
                 <div class="kpi-grid" style="margin-bottom:0;">
                     <div class="kpi-card">
                         <div class="kpi-label">User ID &amp; Status</div>
@@ -554,7 +611,7 @@ a{
             </div>
         </section>
 
-        <!-- TAB 2: STALL PLANS -->
+        <!-- STALL PLANS -->
         <section id="stalls" class="tab-section">
             <div class="card">
                 <h3>All 8 Stall Plans — Details, Cooldown &amp; ROI Claim</h3>
@@ -572,14 +629,14 @@ a{
                             </tr>
                         </thead>
                         <tbody id="stallDetailBody">
-                            <tr><td colspan="7">Connect wallet to load stall details</td></tr>
+                            <tr><td colspan="7">Loading stall details...</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- TAB 3: REFERRALS & CLAIMS -->
+        <!-- REFERRALS & CLAIMS -->
         <section id="referrals" class="tab-section">
             <div class="card">
                 <h3>7-Level Referral &amp; Reward Claims</h3>
@@ -607,7 +664,7 @@ a{
             </div>
         </section>
 
-        <!-- TAB 4: TRANSACTIONS -->
+        <!-- TRANSACTIONS -->
         <section id="transactions" class="tab-section">
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
@@ -628,14 +685,14 @@ a{
                             </tr>
                         </thead>
                         <tbody id="txBody">
-                            <tr><td colspan="4">Connect wallet to view events</td></tr>
+                            <tr><td colspan="4">Loading blockchain events...</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- TAB 5: WITHDRAWAL -->
+        <!-- WITHDRAWAL -->
         <section id="withdrawal" class="tab-section">
             <div class="card">
                 <h3>Live Withdrawal (90% User / 5% Dev / 2% Royalty / 3% Pool)</h3>
@@ -650,12 +707,12 @@ a{
             </div>
         </section>
 
-        <!-- TAB 6: OWNER PANEL -->
+        <!-- OWNER PANEL -->
         <section id="admin" class="tab-section">
             <div class="card">
                 <h3>Owner Panel (Wallet 1 Admin)</h3>
                 <p id="adminStateText" style="color:var(--muted);font-size:13px;margin-bottom:14px;">
-                    Connect Wallet 1 to use admin functions.
+                    Checking admin permissions...
                 </p>
                 <div class="two-col">
                     <div class="kpi-card">
@@ -681,20 +738,4 @@ a{
                     <div class="kpi-card">
                         <div class="kpi-label">Gift Stall Level (1–8)</div>
                         <input type="text" id="admGiftUser" placeholder="User address 0x...">
-                        <select id="admGiftSlot">
-                            <option value="1">Stall 1 (0.02 BNB)</option>
-                            <option value="2">Stall 2 (0.04 BNB)</option>
-                            <option value="3">Stall 3 (0.08 BNB)</option>
-                            <option value="4">Stall 4 (0.16 BNB)</option>
-                            <option value="5">Stall 5 (0.32 BNB)</option>
-                            <option value="6">Stall 6 (0.64 BNB)</option>
-                            <option value="7">Stall 7 (1.28 BNB)</option>
-                            <option value="8">Stall 8 (2.56 BNB)</option>
-                        </select>
-                        <button class="btn-primary" onclick="adminGiftStall()">Gift Stall</button>
-                    </div>
-
-                    <div class="kpi-card">
-                        <div class="kpi-label">Assign Slot Bonus</div>
-                        <input type="text" id="admBonusUser" placeholder="User address 0x...">
-                        <input type="number" min="1" max="8" id="admBonusSlot" placeh
+                        <sel
