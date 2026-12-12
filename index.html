@@ -1,534 +1,711 @@
-<script>
-"use strict";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EARTH CAPITAL | Three Wallet Plan Router – BSC Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
 
-// ==========================================
-// EARTH CAPITAL — BSC CONFIGURATION
-// ==========================================
-
-const CONFIG = {
-    CONTRACT_ADDRESS:
-    "0x71bf61E8DA02FB80Aad8ddb3AF8EdC91E40D7e67",
-
-    CHAIN_ID: 56,
-
-    RPC_URL:
-    "https://bsc-dataseed.binance.org/",
-
-    EXPLORER:
-    "https://bscscan.com/address/"
-};
-
-// ==========================================
-// CONTRACT ABI — READ ONLY
-// ==========================================
-
-const CONTRACT_ABI = [
-
-    "function paused() view returns (bool)",
-
-    "function nextUserId() view returns (uint256)",
-
-    "function mainPoolWei() view returns (uint256)",
-
-    "function roiPoolWei() view returns (uint256)",
-
-    "function royaltyPoolWei() view returns (uint256)",
-
-    "function totalReferralLiability() view returns (uint256)",
-
-    "function totalSlotClaimable() view returns (uint256)",
-
-    "function slotPricesWei(uint256) view returns (uint256)",
-
-    "function hasBoughtSlot(address,uint256) view returns (bool)",
-
-    "function giftedSlot(address,uint256) view returns (bool)",
-
-    "function slotClaimableWei(address,uint256) view returns (uint256)",
-
-    "function dailyRoiBps(uint256) view returns (uint256)",
-
-    "function referralRatesBps(uint256) view returns (uint256)",
-
-    "function calculatePendingSlotRoi(address,uint256) view returns (uint256)",
-
-    "function getRemainingCooldown(address) view returns (uint256)",
-
-    "function getSlotRemainingCooldown(address,uint256) view returns (uint256)",
-
-    "function users(address) view returns (uint256,bool,bool,bool,address,uint256,uint256,uint256,uint256,bool,uint256,uint256)",
-
-    "event UserRegistered(address indexed user,uint256 indexed userId,address indexed sponsor,bool sponsorLocked)",
-
-    "event StallPurchased(address indexed user,address indexed sponsor,uint256 indexed slotId,uint256 amountWei,uint256 purchasedAt)",
-
-    "event StallGifted(address indexed admin,address indexed user,uint256 indexed slotId,uint256 giftedAt)",
-
-    "event ReferralCredited(address indexed fromUser,address indexed receiver,uint256 level,uint256 amountWei)",
-
-    "event ReferralRewardClaimed(address indexed user,uint256 amountWei,uint256 nextAllowedTimestamp)",
-
-    "event SlotRewardClaimed(address indexed user,uint256 indexed slotId,uint256 roiAmountWei,uint256 manualBonusWei,uint256 totalPaidWei,uint256 nextAllowedTimestamp)",
-
-    "event Withdrawn(address indexed user,uint256 totalWei,uint256 netWei,uint256 devWei,uint256 royaltyDirectWei,uint256 royaltyPoolWeiAdded)"
-];
-
-// ==========================================
-// GLOBAL VARIABLES
-// ==========================================
-
-let provider = null;
-let signer = null;
-let contract = null;
-let currentAccount = null;
-
-// ==========================================
-// HELPER FUNCTIONS
-// ==========================================
-
-function formatBNB(value) {
-    return Number(ethers.formatEther(value)).toFixed(6) + " BNB";
+<style>
+:root{
+  --bg-outer:#040b14;
+  --bg-shell:#071526;
+  --bg-card:#0c223b;
+  --bg-card-2:#102b4a;
+  --bg-sidebar:#091c31;
+  --border:#1e4976;
+  --border-glow:#1fd660;
+  --green:#24e064;
+  --green-dark:#129c43;
+  --cyan:#38bdf8;
+  --purple:#c084fc;
+  --amber:#fbbf24;
+  --red:#ff5c77;
+  --text:#f0f7ff;
+  --muted:#8fb1d4;
 }
 
-function shortAddress(address) {
-    if (!address) return "-";
-    return address.slice(0, 6) + "..." + address.slice(-4);
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:radial-gradient(circle at top right, #0d2b4d 0%, var(--bg-outer) 65%);
+  color:var(--text);
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height:100vh;
+  padding:14px;
 }
 
-function setText(id, value) {
-    const element = document.getElementById(id);
-    if (element) element.textContent = value;
+/* Main App Frame */
+.app-frame{
+  max-width:1440px;
+  margin:0 auto;
+  background:linear-gradient(180deg, #091d34 0%, var(--bg-shell) 100%);
+  border:2px solid var(--border);
+  border-radius:18px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.65);
+  overflow:hidden;
 }
 
-// ==========================================
-// CONNECT WALLET
-// ==========================================
-
-async function connectWallet() {
-
-    try {
-
-        if (!window.ethereum) {
-            throw new Error("MetaMask is not installed.");
-        }
-
-        await window.ethereum.request({
-            method: "eth_requestAccounts"
-        });
-
-        provider = new ethers.BrowserProvider(window.ethereum);
-
-        const network = await provider.getNetwork();
-
-        if (Number(network.chainId) !== CONFIG.CHAIN_ID) {
-
-            throw new Error(
-                "Please connect to BNB Smart Chain Mainnet."
-            );
-        }
-
-        signer = await provider.getSigner();
-
-        currentAccount = await signer.getAddress();
-
-        contract = new ethers.Contract(
-            CONFIG.CONTRACT_ADDRESS,
-            CONTRACT_ABI,
-            provider
-        );
-
-        setText("sidebarWallet", shortAddress(currentAccount));
-        setText("yourWalletVal", shortAddress(currentAccount));
-        setText("wdWalletVal", shortAddress(currentAccount));
-
-        setText("statusText", "BSC Wallet Connected");
-
-        const badge = document.getElementById("statusBadge");
-
-        if (badge) {
-            badge.classList.remove("disconnected");
-        }
-
-        await refreshAllData();
-
-        console.log("Wallet connected:", currentAccount);
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.shortMessage || error.message);
-    }
+/* Top Header Bar */
+.top-header{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:18px 24px;
+  background:linear-gradient(90deg, #0a223d 0%, #071628 60%, #0b2642 100%);
+  border-bottom:1px solid var(--border);
 }
 
-// ==========================================
-// DISCONNECT WALLET
-// ==========================================
-
-function disconnectWallet() {
-
-    provider = null;
-    signer = null;
-    contract = null;
-    currentAccount = null;
-
-    setText("sidebarWallet", "Not Connected");
-    setText("yourWalletVal", "-");
-    setText("wdWalletVal", "-");
-    setText("statusText", "Wallet Not Connected");
-
-    const badge = document.getElementById("statusBadge");
-
-    if (badge) {
-        badge.classList.add("disconnected");
-    }
+.brand-wrap{
+  display:flex;
+  align-items:center;
+  gap:14px;
 }
 
-// ==========================================
-// LOAD USER DATA
-// ==========================================
-
-async function loadUserData() {
-
-    if (!contract || !currentAccount) return;
-
-    const user = await contract.users(currentAccount);
-
-    const balance = await provider.getBalance(currentAccount);
-
-    setText(
-        "bnbBalanceVal",
-        formatBNB(balance)
-    );
-
-    setText(
-        "investedVal",
-        formatBNB(user[7])
-    );
-
-    setText(
-        "claimableRefVal",
-        formatBNB(user[8])
-    );
-
-    setText(
-        "refTabClaimable",
-        formatBNB(user[8])
-    );
-
-    setText(
-        "directRefVal",
-        user[5].toString()
-    );
-
-    setText(
-        "directVolVal",
-        formatBNB(user[6])
-    );
-
-    setText(
-        "level3Val",
-        user[9] ? "Active" : "Inactive"
-    );
-
-    setText(
-        "activeSponsorVal",
-        shortAddress(user[4])
-    );
-
-    setText(
-        "wdInvestedVal",
-        formatBNB(user[7])
-    );
-
-    const remaining = await contract.getRemainingCooldown(
-        currentAccount
-    );
-
-    setText(
-        "claimTimerVal",
-        remaining == 0
-            ? "Ready"
-            : formatTime(remaining)
-    );
-
-    return user;
+.earth-badge{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #34d399, #0284c7 65%, #062849 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  box-shadow:0 0 18px rgba(36,224,100,0.35);
+  flex-shrink:0;
 }
 
-// ==========================================
-// LOAD STALL DATA
-// ==========================================
-
-async function loadStallData() {
-
-    if (!contract || !currentAccount) return;
-
-    const grids = [
-        document.getElementById("overviewStallGrid"),
-        document.getElementById("plansTabGrid")
-    ];
-
-    for (let slot = 1; slot <= 8; slot++) {
-
-        const price = await contract.slotPricesWei(slot);
-
-        const purchased = await contract.hasBoughtSlot(
-            currentAccount,
-            slot
-        );
-
-        const gifted = await contract.giftedSlot(
-            currentAccount,
-            slot
-        );
-
-        const pending = await contract.calculatePendingSlotRoi(
-            currentAccount,
-            slot
-        );
-
-        const manual = await contract.slotClaimableWei(
-            currentAccount,
-            slot
-        );
-
-        const cooldown = await contract.getSlotRemainingCooldown(
-            currentAccount,
-            slot
-        );
-
-        grids.forEach(grid => {
-
-            if (!grid) return;
-
-            const card = document.createElement("div");
-
-            card.className = "stall-mini-card";
-
-            card.innerHTML = `
-                <div class="stall-num">STALL ${slot}</div>
-
-                <div class="stall-bnb">
-                    ${formatBNB(price)}
-                </div>
-
-                <div class="stall-claim-txt">
-                    ${purchased ? "ACTIVE" : "NOT PURCHASED"}
-                </div>
-
-                <div style="font-size:11px;color:#9bb4ce">
-                    ${gifted ? "ADMIN GIFT" : ""}
-                </div>
-
-                <div style="font-size:11px;color:#22e584">
-                    Pending: ${formatBNB(pending)}
-                </div>
-
-                <div style="font-size:11px;color:#38bdf8">
-                    Bonus: ${formatBNB(manual)}
-                </div>
-
-                <div style="font-size:11px;color:#9bb4ce">
-                    ${cooldown == 0
-                        ? "Claim Timer: Ready"
-                        : "Wait: " + formatTime(cooldown)}
-                </div>
-            `;
-
-            grid.appendChild(card);
-        });
-    }
+.brand-title{
+  font-size:clamp(22px, 3vw, 32px);
+  font-weight:900;
+  letter-spacing:1px;
+  color:var(--green);
+  line-height:1.1;
 }
 
-// ==========================================
-// REFERRAL LINK
-// ==========================================
-
-function generateReferralLink() {
-
-    if (!currentAccount) return;
-
-    const link = new URL(window.location.href);
-
-    link.searchParams.set("ref", currentAccount);
-
-    setText("referralLink", link.toString());
-
-    const input = document.getElementById("referralLink");
-
-    if (input) {
-        input.value = link.toString();
-    }
+.brand-subtitle{
+  font-size:clamp(13px, 1.6vw, 17px);
+  font-weight:600;
+  color:#dcebfa;
+  margin-top:4px;
 }
 
-// ==========================================
-// COPY REFERRAL LINK
-// ==========================================
-
-async function copyReferral() {
-
-    const input = document.getElementById("referralLink");
-
-    if (!input || !input.value) {
-        alert("Connect your wallet first.");
-        return;
-    }
-
-    try {
-
-        await navigator.clipboard.writeText(input.value);
-
-        alert("Referral link copied successfully.");
-
-    } catch (error) {
-
-        alert("Unable to copy referral link.");
-    }
+.header-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
 }
 
-// ==========================================
-// CONTRACT POOL INFORMATION
-// ==========================================
-
-async function loadPoolData() {
-
-    if (!contract) return;
-
-    const mainPool = await contract.mainPoolWei();
-
-    const roiPool = await contract.roiPoolWei();
-
-    const royaltyPool = await contract.royaltyPoolWei();
-
-    const paused = await contract.paused();
-
-    console.log("MAIN POOL:", formatBNB(mainPool));
-
-    console.log("ROI POOL:", formatBNB(roiPool));
-
-    console.log("ROYALTY POOL:", formatBNB(royaltyPool));
-
-    console.log("CONTRACT PAUSED:", paused);
+.net-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:#0a2c24;
+  border:1.5px solid var(--green);
+  color:#86efac;
+  padding:9px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
 }
 
-// ==========================================
-// REFERRAL COMMISSION RATES
-// ==========================================
+.btn{
+  border:0;
+  border-radius:9px;
+  padding:10px 16px;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+  transition:transform .12s ease, opacity .15s ease, filter .15s ease;
+}
 
-async function loadReferralRates() {
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-green{background:linear-gradient(180deg, #2ce66b, #16a34a);color:#04150b}
+.btn-blue{background:linear-gradient(180deg, #38bdf8, #0284c7);color:#041422}
+.btn-dark{background:#163659;color:#e6f2ff;border:1px solid #2b5c8f}
+.btn-red{background:linear-gradient(180deg, #ff6b81, #e11d48);color:#fff}
 
-    if (!contract) return;
+/* Layout Body: Sidebar + Main Content */
+.workspace{
+  display:grid;
+  grid-template-columns:240px 1fr;
+  min-height:680px;
+}
 
-    const grid = document.getElementById("levelsGrid");
+/* Left Sidebar */
+.sidebar{
+  background:var(--bg-sidebar);
+  border-right:1px solid var(--border);
+  padding:16px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
 
-    if (!grid) return;
+.nav-item{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 14px;
+  border-radius:10px;
+  border:1px solid transparent;
+  background:transparent;
+  color:#c8ddf2;
+  font-size:14px;
+  font-weight:700;
+  text-align:left;
+  cursor:pointer;
+  transition:all .15s ease;
+}
 
-    grid.innerHTML = "";
+.nav-item:hover{
+  background:#102b49;
+  color:#fff;
+}
 
-    for (let i = 0; i < 7; i++) {
+.nav-item.active{
+  background:linear-gradient(90deg, #1d70b8 0%, #144d82 100%);
+  border-color:#4ea8f5;
+  color:#ffffff;
+  box-shadow:0 4px 14px rgba(29,112,184,0.35);
+}
 
-        const rate = await contract.referralRatesBps(i);
+.nav-icon{
+  font-size:17px;
+  width:22px;
+  text-align:center;
+  flex-shrink:0;
+}
 
-        const card = document.createElement("div");
+/* Main Content Area */
+.main-content{
+  padding:18px 20px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
 
-        card.className = "level-box";
+/* Status Banner */
+.status-strip{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:rgba(12,34,59,0.85);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 15px;
+  font-size:12.5px;
+  color:var(--muted);
+}
 
-        card.innerHTML = `
-            <div class="lvl">LEVEL ${i + 1}</div>
-            <div class="rate">
-                ${(Number(rate) / 100).toFixed(2)}%
+.status-strip strong{color:var(--green)}
+
+/* 4x2 KPI Cards Grid */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:13px;
+}
+
+.kpi-card{
+  background:linear-gradient(180deg, #102a47 0%, #0b1e34 100%);
+  border:1px solid #245280;
+  border-radius:12px;
+  padding:14px 15px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  min-width:0;
+}
+
+.kpi-icon{
+  width:42px;
+  height:42px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.05);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:21px;
+  flex-shrink:0;
+}
+
+.kpi-meta{min-width:0;flex:1}
+.kpi-label{
+  font-size:12.5px;
+  color:#b7d1eb;
+  font-weight:600;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.kpi-val{
+  font-size:clamp(15px, 1.5vw, 19px);
+  font-weight:800;
+  color:var(--green);
+  margin-top:3px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Stall Plans 1 to 8 Box */
+.stalls-box{
+  background:linear-gradient(180deg, #0a223b 0%, #07182b 100%);
+  border:1.5px solid var(--green);
+  border-radius:14px;
+  padding:14px 16px 16px;
+  box-shadow:inset 0 0 22px rgba(36,224,100,0.08);
+}
+
+.stalls-top{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.stalls-heading{
+  font-size:16px;
+  font-weight:800;
+  color:#e8f4ff;
+}
+
+.sponsor-inline{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:1;
+  max-width:420px;
+}
+
+.stalls-grid-8{
+  display:grid;
+  grid-template-columns:repeat(8, minmax(0, 1fr));
+  gap:9px;
+}
+
+.stall-tile{
+  background:linear-gradient(180deg, #123152 0%, #0b1e33 100%);
+  border:1px solid #2b5c8c;
+  border-radius:10px;
+  padding:10px 6px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  min-width:0;
+}
+
+.stall-tile.owned{
+  border-color:var(--green);
+  box-shadow:0 0 12px rgba(36,224,100,0.2);
+}
+
+.stall-num{
+  font-size:15px;
+  font-weight:900;
+  color:#ffffff;
+}
+
+.stall-price{
+  font-size:12px;
+  font-weight:700;
+  color:#dcebfa;
+  line-height:1.25;
+}
+
+.stall-sub{
+  font-size:10.5px;
+  color:var(--muted);
+}
+
+.btn-buy{
+  width:100%;
+  padding:7px 4px;
+  border:0;
+  border-radius:6px;
+  background:linear-gradient(180deg, #28e066, #159943);
+  color:#05170c;
+  font-weight:800;
+  font-size:12.5px;
+  cursor:pointer;
+}
+
+.btn-buy:hover:not(:disabled){filter:brightness(1.08)}
+
+/* Tab Pages */
+.tab-panel{display:none}
+.tab-panel.active{display:flex;flex-direction:column;gap:14px}
+
+.section-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+}
+
+.section-title{
+  font-size:15px;
+  font-weight:800;
+  color:var(--cyan);
+  margin-bottom:12px;
+}
+
+.sub-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+  gap:11px;
+}
+
+.mini-box{
+  background:var(--bg-card-2);
+  border:1px solid #244f7c;
+  border-radius:10px;
+  padding:12px;
+  overflow-wrap:anywhere;
+}
+
+.mini-box .k{font-size:11.5px;color:var(--muted)}
+.mini-box .v{font-size:14px;font-weight:700;color:var(--green);margin-top:5px}
+
+input, select{
+  width:100%;
+  padding:10px 12px;
+  border-radius:8px;
+  border:1px solid #2a5988;
+  background:#061220;
+  color:#fff;
+  font-size:13px;
+}
+
+.log-box{
+  background:#050f1b;
+  border:1px solid #1e4369;
+  border-radius:9px;
+  padding:12px;
+  max-height:320px;
+  overflow:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-family:monospace;
+  font-size:12px;
+  color:#cbe4ff;
+}
+
+/* Footer Strip */
+.bottom-footer{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:13px 18px;
+  background:#071729;
+  border-top:1px solid var(--border);
+  font-size:13.5px;
+  font-weight:700;
+  color:#d9ecff;
+}
+
+.check-dot{color:var(--green)}
+
+/* Tablet / Small Laptop */
+@media (max-width: 1120px){
+  .stalls-grid-8{
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Mobile Layout */
+@media (max-width: 820px){
+  body{padding:8px}
+  .app-frame{border-radius:14px}
+  .top-header{padding:14px}
+  .workspace{
+    grid-template-columns:1fr;
+    min-height:auto;
+  }
+  .sidebar{
+    flex-direction:row;
+    overflow-x:auto;
+    border-right:0;
+    border-bottom:1px solid var(--border);
+    padding:10px;
+    gap:7px;
+    scrollbar-width:thin;
+  }
+  .nav-item{
+    width:auto;
+    flex-shrink:0;
+    padding:10px 12px;
+    font-size:12.5px;
+    white-space:nowrap;
+  }
+  .main-content{padding:12px}
+  .kpi-grid{
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:9px;
+  }
+  .kpi-card{padding:11px;gap:9px}
+  .kpi-icon{width:34px;height:34px;font-size:17px}
+  .stalls-grid-8{
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:9px;
+  }
+  .sponsor-inline{max-width:100%;width:100%}
+}
+
+@media (max-width: 420px){
+  .kpi-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app-frame">
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="brand-wrap">
+      <div class="earth-badge">🌍</div>
+      <div>
+        <div class="brand-title">EARTH CAPITAL</div>
+        <div class="brand-subtitle">Three Wallet Plan Router – BSC Dashboard</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="net-pill" id="netPill">
+        <span id="netDot">●</span>
+        <span id="netText">Not Connected</span>
+      </div>
+      <button class="btn btn-green" id="connectBtn">CONNECT WALLET</button>
+      <button class="btn btn-dark" id="refreshBtn" disabled>REFRESH</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE: LEFT SIDEBAR + MAIN CONTENT -->
+  <div class="workspace">
+
+    <!-- LEFT NAVIGATION SIDEBAR -->
+    <aside class="sidebar" aria-label="Dashboard Navigation">
+      <button class="nav-item active" data-tab="overview">
+        <span class="nav-icon">🏠</span><span>Overview</span>
+      </button>
+      <button class="nav-item" data-tab="plans">
+        <span class="nav-icon">🛒</span><span>Stall Plans</span>
+      </button>
+      <button class="nav-item" data-tab="referrals">
+        <span class="nav-icon">👥</span><span>Referrals &amp; Claims</span>
+      </button>
+      <button class="nav-item" data-tab="transactions">
+        <span class="nav-icon">📄</span><span>Transactions</span>
+      </button>
+      <button class="nav-item" data-tab="withdrawal">
+        <span class="nav-icon">💳</span><span>Withdrawal</span>
+      </button>
+      <button class="nav-item" data-tab="owner">
+        <span class="nav-icon">💠</span><span>Owner Panel</span>
+      </button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- LIVE STATUS STRIP -->
+      <div class="status-strip">
+        <div>Wallet: <strong id="walletShort">Not Connected</strong> | Contract: <strong id="contractShort">0x71bf...7e67</strong></div>
+        <div>Status: <strong id="txStatus">Ready • All Controls Active</strong></div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW (MATCHES DESIGN LAYOUT) -->
+      <section id="tab-overview" class="tab-panel active">
+
+        <!-- 8 STAT CARDS (4x2 ON DESKTOP) -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon" style="color:#38bdf8">👤</div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Your Wallet</div>
+              <div class="kpi-val" id="kpiWallet">0x0000...0000</div>
             </div>
-        `;
+          </div>
 
-        grid.appendChild(card);
-    }
-}
+          <div class="kpi-card">
+            <div class="kpi-icon" style="color:#fbbf24">👛</div>
+            <div class="kpi-meta">
+              <div class="kpi-label">BNB Balance</div>
+              <div class="kpi-val" id="kpiBnbBal">0.000 BNB</div>
+            </div>
+          </div>
 
-// ==========================================
-// TRANSACTION TIME FORMAT
-// ==========================================
+          <div class="kpi-card">
+            <div class="kpi-icon" style="color:#24e064">📈</div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Invested</div>
+              <div class="kpi-val" id="kpiInvested">0.00 BNB</div>
+            </div>
+          </div>
 
-function formatTime(seconds) {
+          <div class="kpi-card">
+            <div class="kpi-icon" style="color:#f472b6">🎁</div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Claimable Ref</div>
+              <div class="kpi-val" id="kpiClaimRef">0.00 BNB</div>
+            </div>
+          </div>
 
-    const hours = Math.floor(seconds / 3600);
+          <div class="kpi-card">
+            <div class="kpi-icon" style="color:#e879f9">👥</div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Direct Referrals</div>
+              <div class="kpi-val" id="kpiDirects">0</div>
+            </div>
+          </div>
 
-    const minutes = Math.floor((seconds % 3600) / 60);
+          <div class="kpi-card">
+            <div class="kpi-icon" style="color:#60a5fa">📊</div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Direct Volume</div>
+              <div class="kpi-val" id="kpiVolume">0.00 BNB</div>
+            </div>
+          </div>
 
-    const secs = seconds % 60;
+          <div class="kpi-card">
+            <div class="kpi-icon" style="color:#4ade80">★</div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Level 3 Status</div>
+              <div class="kpi-val" id="kpiLevel3">Inactive</div>
+            </div>
+          </div>
 
-    return `${hours}h ${minutes}m ${secs}s`;
-}
+          <div class="kpi-card">
+            <div class="kpi-icon" style="color:#f59e0b">🪙</div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Contract Pool</div>
+              <div class="kpi-val" id="kpiPool">0.00 BNB</div>
+            </div>
+          </div>
+        </div>
 
-// ==========================================
-// REFRESH ALL ON-CHAIN DATA
-// ==========================================
+        <!-- STALL PLANS (1 TO 8) GREEN BORDERED BOX -->
+        <div class="stalls-box">
+          <div class="stalls-top">
+            <div class="stalls-heading">Stall Plans (1 to 8)</div>
+            <div class="sponsor-inline">
+              <input id="sponsorInput" placeholder="Sponsor Address (optional 0x...)">
+            </div>
+          </div>
+          <div class="stalls-grid-8" id="overviewStallsGrid"></div>
+        </div>
 
-async function refreshAllData() {
+      </section>
 
-    if (!contract || !currentAccount) {
-        alert("Please connect your wallet first.");
-        return;
-    }
+      <!-- TAB 2: STALL PLANS (DETAILED VIEW + POOLS & SOLVENCY) -->
+      <section id="tab-plans" class="tab-panel">
+        <div class="section-card">
+          <div class="section-title">All 8 Stall Plans — Details, Daily ROI &amp; Purchase</div>
+          <div class="sub-grid" id="detailedPlansGrid"></div>
+        </div>
 
-    try {
+        <div class="section-card">
+          <div class="section-title">Pools &amp; Solvency Breakdown</div>
+          <div class="sub-grid">
+            <div class="mini-box"><div class="k">Main Pool</div><div class="v" id="poolMain">-</div></div>
+            <div class="mini-box"><div class="k">ROI Pool</div><div class="v" id="poolRoi">-</div></div>
+            <div class="mini-box"><div class="k">Royalty Pool</div><div class="v" id="poolRoyalty">-</div></div>
+            <div class="mini-box"><div class="k">Referral Liability</div><div class="v" id="poolRefLiab">-</div></div>
+            <div class="mini-box"><div class="k">Slot Liability</div><div class="v" id="poolSlotLiab">-</div></div>
+            <div class="mini-box"><div class="k">Total Accounted</div><div class="v" id="poolAccounted">-</div></div>
+            <div class="mini-box"><div class="k">Contract Balance</div><div class="v" id="poolContractBal">-</div></div>
+            <div class="mini-box"><div class="k">Solvency Status</div><div class="v" id="poolSolvency">-</div></div>
+          </div>
+        </div>
+      </section>
 
-        const grids = [
-            document.getElementById("overviewStallGrid"),
-            document.getElementById("plansTabGrid")
-        ];
+      <!-- TAB 3: REFERRALS & CLAIMS -->
+      <section id="tab-referrals" class="tab-panel">
+        <div class="section-card">
+          <div class="section-title">Referral Link &amp; Reward Claims</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <input id="refLink" readonly style="flex:1;min-width:240px">
+            <button class="btn btn-dark" id="copyRefBtn">COPY LINK</button>
+            <button class="btn btn-green" id="claimRefBtn">CLAIM REFERRAL REWARD</button>
+          </div>
+          <div class="sub-grid" style="margin-top:12px">
+            <div class="mini-box"><div class="k">Referral Cooldown</div><div class="v" id="refCooldown">-</div></div>
+            <div class="mini-box"><div class="k">Sponsor Address</div><div class="v" id="userSponsor">-</div></div>
+            <div class="mini-box"><div class="k">User ID</div><div class="v" id="userIdVal">-</div></div>
+            <div class="mini-box"><div class="k">Registered Status</div><div class="v" id="userRegVal">-</div></div>
+          </div>
+        </div>
 
-        grids.forEach(grid => {
-            if (grid) grid.innerHTML = "";
-        });
+        <div class="section-card">
+          <div class="section-title">7-Level Referral Rates</div>
+          <div class="sub-grid" id="refLevelsGrid"></div>
+        </div>
 
-        await loadUserData();
+        <div class="section-card">
+          <div class="section-title">Slot ROI &amp; Reward Claims (Slots 1–8)</div>
+          <div class="sub-grid" id="slotClaimsGrid"></div>
+        </div>
+      </section>
 
-        await loadStallData();
+      <!-- TAB 4: TRANSACTIONS -->
+      <section id="tab-transactions" class="tab-panel">
+        <div class="section-card">
+          <div class="section-title">On-Chain Event &amp; Transaction History (Last 2,000 Blocks)</div>
+          <button class="btn btn-blue" id="loadEventsBtn" style="max-width:240px;margin-bottom:12px">LOAD EVENTS</button>
+          <div class="log-box" id="eventLog">Click "LOAD EVENTS" to fetch recent on-chain logs.</div>
+        </div>
+      </section>
 
-        await loadPoolData();
+      <!-- TAB 5: WITHDRAWAL -->
+      <section id="tab-withdrawal" class="tab-panel">
+        <div class="section-card">
+          <div class="section-title">User Balance &amp; Withdrawal</div>
+          <div class="sub-grid">
+            <div class="mini-box"><div class="k">Claimable BNB</div><div class="v" id="wdClaimable">-</div></div>
+            <div class="mini-box"><div class="k">Invested BNB</div><div class="v" id="wdInvested">-</div></div>
+            <div class="mini-box"><div class="k">General Cooldown</div><div class="v" id="wdCooldown">-</div></div>
+            <div class="mini-box"><div class="k">Blocked Status</div><div class="v" id="wdBlocked">-</div></div>
+          </div>
+          <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">
+            <button class="btn btn-green" id="withdrawBtn">WITHDRAW BALANCE</button>
+            <button class="btn btn-blue" id="withdrawClaimRefBtn">CLAIM REFERRAL REWARD</button>
+          </div>
+        </div>
+      </section>
 
-        await loadReferralRates();
+      <!-- TAB 6: OWNER PANEL -->
+      <section id="tab-owner" class="tab-panel">
+        <div class="section-card">
+          <div class="section-title">Contract Wallets &amp; BPS Settings</div>
+          <div class="sub-grid">
+            <div class="mini-box"><div class="k">Owner</div><div class="v" id="admOwner">-</div></div>
+            <div class="mini-box"><div class="k">Connected Role</div><div class="v" id="admRole">-</div></div>
+            <div class="mini-box"><div class="k">Wallet 1 (Main)</div><div class="v" id="admW1">-</div></div>
+            <div class="mini-box"><div class="k">Wallet 2 (Royalty)</div><div class="v" id="admW2">-</div></div>
+            <div class="mini-box"><div class="k">Wallet 3 (Dev)</div><div class="v" id="admW3">-</div></div>
+            <div class="mini-box"><div class="k">Paused</div><div class="v" id="admPaused">-</div></div>
+            <div class="mini-box"><div class="k">User / Dev BPS</div><div class="v" id="admBps1">-</div></div>
+            <div class="mini-box"><div class="k">Royalty / Leadership BPS</div><div class="v" id="admBps2">-</div></div>
+          </div>
+        </div>
 
-        generateReferralLink();
-
-        console.log("On-chain data refreshed.");
-
-    } catch (error) {
-
-        console.error("Refresh error:", error);
-
-        alert("Unable to load contract data: " + error.message);
-    }
-}
-
-// ==========================================
-// AUTOMATIC WALLET EVENTS
-// ==========================================
-
-if (window.ethereum) {
-
-    window.ethereum.on("accountsChanged", () => {
-        location.reload();
-    });
-
-    window.ethereum.on("chainChanged", () => {
-        location.reload();
-    });
-}
-
-// ==========================================
-// INITIALIZATION
-// ==========================================
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    console.log("EARTH CAPITAL Dashboard Initialized");
-
-    console.log(
-        "Contract:",
-        CONFIG.CONTRACT_ADDRESS
-    );
-
-});
-
-</script>
+        <div class="section-card">
+          <div class="section-title">Admin Fund &amp; Contract Controls</div>
+          <div class="sub-grid">
+            <input id="adminTargetUser" placeholder="Target User Address (0x...)">
