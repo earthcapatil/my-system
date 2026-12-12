@@ -1,741 +1,746 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EARTH CAPITAL — Live BSC Dashboard</title>
-
+<title>EARTH CAPITAL — Three Wallet Plan Router - BSC Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
-
 <style>
-:root{
-    --bg:#05101e;
-    --sidebar:#08182c;
-    --panel:#0c1e33;
-    --panel2:#112741;
-    --border:#1f3d5e;
-    --text:#eef6ff;
-    --muted:#93abc4;
-    --green:#21d69b;
-    --blue:#3d9cff;
-    --yellow:#ffc857;
-    --red:#ff647c;
+:root {
+    --bg: #050f1d;
+    --shell: #08182c;
+    --sidebar: #091d36;
+    --card: #0c223e;
+    --card-border: #1d4e78;
+    --green: #22e584;
+    --blue: #38bdf8;
+    --white: #ffffff;
+    --muted: #9bb4ce;
+    --red: #ff5c77;
 }
 
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-    font-family:Arial,sans-serif;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-body{
-    background:var(--bg);
-    color:var(--text);
-    min-height:100vh;
+body {
+    background: radial-gradient(circle at top left, #0e2c52 0%, var(--bg) 55%);
+    color: var(--white);
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    padding: 16px;
 }
 
-button,input,select{
-    font:inherit;
+.app-frame {
+    max-width: 1280px;
+    margin: 0 auto;
+    background: var(--shell);
+    border: 2px solid #2b6cb0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
-button{
-    border:0;
-    border-radius:8px;
-    padding:10px 15px;
-    cursor:pointer;
-    font-weight:bold;
-    transition:0.15s ease;
+.app-body {
+    display: flex;
+    min-height: 620px;
 }
 
-button:hover:not(:disabled){
-    opacity:0.92;
+.sidebar {
+    width: 225px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0b2442 0%, #071629 100%);
+    border-right: 1px solid #1b3f63;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-button:disabled{
-    opacity:0.45;
-    cursor:not-allowed;
+.brand-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 14px;
 }
 
-input,select{
-    width:100%;
-    padding:11px 12px;
-    background:#071424;
-    border:1px solid var(--border);
-    border-radius:8px;
-    color:var(--text);
-    margin:8px 0 12px;
-    outline:none;
+.earth-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4ade80, #0284c7 65%, #0f172a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 0 16px rgba(34, 229, 132, 0.35);
+    flex-shrink: 0;
 }
 
-input:focus,select:focus{
-    border-color:var(--green);
+.brand-mini-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--green);
+    letter-spacing: 0.6px;
 }
 
-.hidden{
-    display:none!important;
+.brand-mini-sub {
+    font-size: 11px;
+    color: var(--muted);
 }
 
-/* REGISTRATION SCREEN FIRST */
-.reg-screen{
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-    padding:20px 14px;
-    background:radial-gradient(circle at top,#0d2746 0%,var(--bg) 65%);
+.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.reg-header{
-    max-width:540px;
-    width:100%;
-    margin:0 auto 14px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    flex-wrap:wrap;
+.nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: rgba(16, 44, 77, 0.65);
+    color: #dcebfa;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s ease;
 }
 
-.reg-card{
-    max-width:540px;
-    width:100%;
-    margin:auto;
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:24px 20px;
-    text-align:center;
+.nav-btn:hover {
+    background: rgba(30, 78, 128, 0.7);
+    border-color: rgba(56, 189, 248, 0.4);
 }
 
-.reg-card h2{
-    color:var(--green);
-    font-size:24px;
-    margin-bottom:8px;
+.nav-btn.active {
+    background: linear-gradient(90deg, #1d70b8, #144d82);
+    border-color: #60a5fa;
+    color: var(--white);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
 }
 
-.reg-card p{
-    color:var(--muted);
-    font-size:13px;
-    line-height:1.5;
+.wallet-box {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(6, 19, 36, 0.85);
+    border: 1px solid #1d4266;
 }
 
-.reg-form{
-    text-align:left;
-    margin-top:16px;
-    padding-top:16px;
-    border-top:1px solid var(--border);
+.wallet-box p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
 }
 
-/* APP SHELL AFTER REGISTRATION */
-.app-shell{
-    display:flex;
-    min-height:100vh;
+.wallet-box .addr-val {
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
 }
 
-.sidebar{
-    width:230px;
-    flex-shrink:0;
-    background:var(--sidebar);
-    border-right:1px solid var(--border);
-    padding:18px 12px;
-    display:flex;
-    flex-direction:column;
-    gap:8px;
+.action-btn {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    background: linear-gradient(180deg, #34f596, #16b868);
+    color: #041521;
 }
 
-.brand-side{
-    padding:8px 10px 16px;
-    border-bottom:1px solid var(--border);
-    margin-bottom:6px;
+.action-btn.secondary {
+    background: linear-gradient(180deg, #5cc8ff, #1d8fe1);
+    color: #041521;
+    margin-top: 10px;
 }
 
-.brand-side .tag{
-    font-size:12px;
-    color:var(--green);
-    letter-spacing:1px;
-    font-weight:bold;
+.action-btn.danger {
+    background: linear-gradient(180deg, #ff758f, #d9385a);
+    color: #ffffff;
+    margin-top: 8px;
 }
 
-.brand-side .sub{
-    font-size:12px;
-    color:var(--muted);
-    margin-top:4px;
+.action-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
-.nav-btn{
-    width:100%;
-    text-align:left;
-    background:transparent;
-    color:var(--muted);
-    padding:12px 14px;
-    border-radius:8px;
+.main-content {
+    flex: 1;
+    padding: 18px 22px;
+    background: linear-gradient(180deg, rgba(14, 41, 74, 0.55) 0%, rgba(7, 20, 38, 0.9) 100%);
 }
 
-.nav-btn.active{
-    background:linear-gradient(90deg,#124f75,#146b68);
-    color:#ffffff;
-    border:1px solid rgba(33,214,155,0.45);
+.top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(155, 180, 206, 0.16);
+    margin-bottom: 18px;
 }
 
-.main-area{
-    flex:1;
-    min-width:0;
-    padding:18px 22px 32px;
+.top-header h1 {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: 0.5px;
+    line-height: 1.1;
 }
 
-.top-banner{
-    background:linear-gradient(135deg,#0b213a,#09192d);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:18px 22px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:14px;
-    flex-wrap:wrap;
-    margin-bottom:16px;
+.top-header .sub {
+    font-size: 18px;
+    font-weight: 600;
+    color: #e6f1fc;
+    margin-top: 4px;
 }
 
-.top-banner h1{
-    font-size:26px;
-    color:var(--green);
-    letter-spacing:0.5px;
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-.top-banner p{
-    color:var(--muted);
-    font-size:14px;
-    margin-top:4px;
+.mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(16, 46, 82, 0.85);
+    border: 1px solid var(--blue);
+    color: #bae6fd;
+    font-weight: 700;
+    font-size: 12px;
 }
 
-.banner-right{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    flex-wrap:wrap;
+.network-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(16, 66, 48, 0.85);
+    border: 1.5px solid var(--green);
+    color: #86efac;
+    font-weight: 700;
+    font-size: 14px;
 }
 
-.pill-live{
-    background:#113b31;
-    border:1px solid var(--green);
-    color:#69f5c4;
-    padding:7px 13px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:bold;
+.network-pill.disconnected {
+    background: rgba(75, 22, 38, 0.75);
+    border-color: var(--red);
+    color: #fda4af;
 }
 
-.btn-primary{
-    background:var(--green);
-    color:#041a12;
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
 }
 
-.btn-secondary{
-    background:var(--blue);
-    color:#ffffff;
+.stat-card {
+    background: linear-gradient(145deg, rgba(16, 46, 82, 0.92), rgba(8, 25, 47, 0.95));
+    border: 1.5px solid #2b6cb0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 82px;
 }
 
-.btn-danger{
-    background:#7e2432;
-    color:#ffffff;
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
 }
 
-.btn-ghost{
-    background:var(--panel2);
-    border:1px solid var(--border);
-    color:var(--text);
+.stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
 }
 
-.status-strip{
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:10px 14px;
-    font-size:12px;
-    color:var(--muted);
-    margin-bottom:16px;
-    display:flex;
-    justify-content:space-between;
-    gap:10px;
-    flex-wrap:wrap;
-    overflow-wrap:anywhere;
+.stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--green);
+    margin-top: 4px;
+    overflow-wrap: anywhere;
 }
 
-.tab-section{
-    display:none;
+.stall-strip-box {
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: rgba(7, 24, 45, 0.75);
+    margin-bottom: 14px;
 }
 
-.tab-section.active{
-    display:block;
+.stall-strip-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-.kpi-grid{
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:12px;
-    margin-bottom:16px;
+.stall-strip-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(85px, 1fr));
+    gap: 10px;
 }
 
-.kpi-card{
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:11px;
-    padding:14px;
-    min-width:0;
+.stall-mini-card {
+    background: linear-gradient(180deg, rgba(16, 45, 78, 0.95), rgba(8, 22, 41, 0.95));
+    border: 1px solid #24527a;
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
 }
 
-.kpi-label{
-    font-size:12px;
-    color:var(--muted);
-    margin-bottom:6px;
+.stall-num {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--white);
 }
 
-.kpi-val{
-    font-size:19px;
-    font-weight:bold;
-    overflow-wrap:anywhere;
+.stall-bnb {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+    line-height: 1.2;
 }
 
-.green{color:var(--green)}
-.blue{color:var(--blue)}
-.yellow{color:var(--yellow)}
-.red{color:var(--red)}
-
-.stall-box-wrap{
-    background:var(--panel);
-    border:1px solid rgba(33,214,155,0.45);
-    border-radius:12px;
-    padding:14px;
-    margin-bottom:16px;
+.stall-claim-txt {
+    font-size: 10px;
+    color: var(--green);
 }
 
-.stall-box-title{
-    font-size:14px;
-    font-weight:bold;
-    color:var(--green);
-    margin-bottom:12px;
+.buy-mini-btn {
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #32f08e, #15b365);
+    color: #051622;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
 }
 
-.stall-grid-8{
-    display:grid;
-    grid-template-columns:repeat(8,minmax(0,1fr));
-    gap:10px;
+.buy-mini-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
 }
 
-.stall-tile{
-    background:var(--panel2);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:11px 8px;
-    text-align:center;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-    gap:7px;
+.buy-mini-btn:disabled {
+    background: #1d4266;
+    color: #9bb4ce;
+    cursor: not-allowed;
 }
 
-.stall-lvl{
-    font-size:15px;
-    font-weight:bold;
-    color:#ffffff;
+.claim-mini-btn {
+    width: 100%;
+    padding: 5px 6px;
+    border: 1px solid #38bdf8;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #bae6fd;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
 }
 
-.stall-price{
-    font-size:12px;
-    color:var(--muted);
-    line-height:1.3;
+.claim-mini-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
-.stall-roi{
-    font-size:11px;
-    color:var(--green);
+.panel-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
 }
 
-.stall-btn{
-    width:100%;
-    padding:8px 6px;
-    font-size:12px;
-    border-radius:6px;
-    background:var(--green);
-    color:#041a12;
+.panel-card h2 {
+    font-size: 18px;
+    color: var(--green);
+    margin-bottom: 12px;
 }
 
-.stall-btn.claimed{
-    background:#1e3a56;
-    color:#9fd0ff;
+label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
 }
 
-.card{
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:18px;
-    margin-bottom:16px;
+input {
+    width: 100%;
+    padding: 11px 12px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #2b5b84;
+    background: #061324;
+    color: var(--white);
+    font-size: 14px;
 }
 
-.card h3{
-    margin-bottom:12px;
-    font-size:16px;
+.levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
 }
 
-.two-col{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:14px;
+.level-box {
+    background: #08192f;
+    border: 1px solid #234d73;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
 }
 
-.table-wrap{
-    overflow-x:auto;
+.level-box .lvl {
+    font-size: 12px;
+    color: var(--muted);
 }
 
-table{
-    width:100%;
-    border-collapse:collapse;
-    min-width:620px;
+.level-box .rate {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--green);
+    margin-top: 4px;
 }
 
-th,td{
-    padding:11px;
-    border-bottom:1px solid var(--border);
-    text-align:left;
-    font-size:13px;
+.log-box {
+    background: #050f1d;
+    border: 1px solid #1e4263;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    max-height: 280px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #cbd5e1;
 }
 
-th{
-    color:var(--green);
+.hidden {
+    display: none !important;
 }
 
-.bottom-bar{
-    margin-top:12px;
-    padding:12px;
-    text-align:center;
-    font-size:12px;
-    color:var(--muted);
-    border-top:1px solid var(--border);
+.bottom-bar {
+    background: linear-gradient(90deg, #07192e, #0c294a, #07192e);
+    border-top: 1px solid #1e4870;
+    padding: 12px 18px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-a{
-    color:var(--blue);
+.check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #051622;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
 }
 
-@media(max-width:1050px){
-    .kpi-grid{
-        grid-template-columns:repeat(2,minmax(0,1fr));
+@media (max-width: 1050px) {
+    .stall-strip-grid {
+        grid-template-columns: repeat(4, minmax(90px, 1fr));
     }
-    .stall-grid-8{
-        grid-template-columns:repeat(4,minmax(0,1fr));
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
     }
 }
 
-@media(max-width:780px){
-    .app-shell{
-        flex-direction:column;
+@media (max-width: 760px) {
+    body {
+        padding: 8px;
     }
-    .sidebar{
-        width:100%;
-        border-right:0;
-        border-bottom:1px solid var(--border);
-        flex-direction:row;
-        overflow-x:auto;
-        padding:10px;
-        gap:6px;
+    .app-frame {
+        border-radius: 14px;
     }
-    .brand-side{
-        display:none;
+    .app-body {
+        flex-direction: column;
+        min-height: auto;
     }
-    .nav-btn{
-        width:auto;
-        flex-shrink:0;
-        padding:9px 12px;
-        font-size:13px;
+    .sidebar {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid #1b3f63;
+        padding: 12px;
     }
-    .main-area{
-        padding:14px 12px 24px;
+    .nav-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
     }
-    .top-banner h1{
-        font-size:21px;
+    .nav-btn {
+        padding: 10px;
+        font-size: 12px;
+        gap: 8px;
     }
-    .two-col{
-        grid-template-columns:1fr;
+    .main-content {
+        padding: 14px;
     }
-}
-
-@media(max-width:480px){
-    .kpi-grid{
-        grid-template-columns:1fr;
+    .top-header h1 {
+        font-size: 22px;
     }
-    .stall-grid-8{
-        grid-template-columns:repeat(2,minmax(0,1fr));
+    .top-header .sub {
+        font-size: 13px;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .stall-strip-grid {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+        gap: 8px;
     }
 }
 </style>
 </head>
+<body class="device-desktop">
 
-<body>
+<div class="app-frame">
+    <div class="app-body">
 
-<!-- STEP 1: REGISTRATION GATE -->
-<div id="registrationGate" class="reg-screen">
-    <div class="reg-header">
-        <div class="pill-live">EARTH CAPITAL • BSC</div>
-        <button class="btn-primary" id="regConnectBtn" onclick="connectWallet()">Connect Wallet</button>
-    </div>
-
-    <div class="reg-card">
-        <h2>EARTH CAPITAL</h2>
-        <p>
-            पहले अपना वॉलेट कनेक्ट करें और ऑन-चेन रजिस्ट्रेशन पूरा करें — इसके बाद डैशबोर्ड खुलेगा।
-        </p>
-
-        <div id="regStepForm" class="reg-form hidden">
-            <p style="font-size:12px;color:var(--muted);">Connected Wallet:</p>
-            <p id="regWalletAddr" style="color:var(--green);font-weight:bold;word-break:break-all;margin:4px 0 12px;">--</p>
-
-            <label style="font-size:13px;color:var(--muted);">Sponsor Wallet Address (Optional — defaults to Root ID #1)</label>
-            <input type="text" id="sponsorInput" placeholder="0x... (Leave blank for Root Admin)">
-
-            <button class="btn-primary" style="width:100%;" id="registerBtn" onclick="registerOnChain()">
-                REGISTER ACCOUNT &amp; ENTER DASHBOARD
-            </button>
-        </div>
-
-        <p id="regStatusMsg" style="margin-top:14px;font-size:12px;color:var(--muted);">
-            Wallet not connected.
-        </p>
-    </div>
-
-    <div class="bottom-bar" style="border-top:0;">
-        Contract: 0x71bf61EBDA02FBB0Aad8ddb3AF8EdC91E4007e67 • BNB Smart Chain
-    </div>
-</div>
-
-<!-- STEP 2: FULL LIVE DASHBOARD -->
-<div id="dashboardShell" class="app-shell hidden">
-
-    <aside class="sidebar">
-        <div class="brand-side">
-            <div class="tag">EARTH CAPITAL</div>
-            <div class="sub">BSC Mainnet Live</div>
-        </div>
-
-        <button class="nav-btn active" data-tab="overview">Overview</button>
-        <button class="nav-btn" data-tab="stalls">Stall Plans</button>
-        <button class="nav-btn" data-tab="referrals">Referrals &amp; Claims</button>
-        <button class="nav-btn" data-tab="transactions">Transactions</button>
-        <button class="nav-btn" data-tab="withdrawal">Withdrawal</button>
-        <button class="nav-btn" data-tab="admin">Owner Panel</button>
-    </aside>
-
-    <main class="main-area">
-
-        <div class="top-banner">
+        <aside class="sidebar">
             <div>
-                <h1>EARTH CAPITAL</h1>
-                <p>Three Wallet Plan Router — BSC Dashboard</p>
-            </div>
-            <div class="banner-right">
-                <span class="pill-live">Connected on BSC</span>
-                <button class="btn-ghost" onclick="refreshAllData()">Refresh</button>
-                <button class="btn-danger" onclick="disconnectWallet()">Disconnect</button>
-            </div>
-        </div>
-
-        <div class="status-strip">
-            <span id="connStatus">Wallet: --</span>
-            <span id="txStatus">Live Contract Ready</span>
-        </div>
-
-        <!-- OVERVIEW -->
-        <section id="overview" class="tab-section active">
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-label">Your Wallet</div>
-                    <div class="kpi-val blue" id="kpiWallet">--</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">BNB Balance</div>
-                    <div class="kpi-val green" id="kpiBalance">--</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Invested</div>
-                    <div class="kpi-val" id="kpiInvested">--</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Claimable Ref</div>
-                    <div class="kpi-val yellow" id="kpiClaimRef">--</div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-label">Direct Referrals</div>
-                    <div class="kpi-val" id="kpiDirectCount">--</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Direct Volume</div>
-                    <div class="kpi-val" id="kpiDirectVol">--</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Level 3 Status</div>
-                    <div class="kpi-val green" id="kpiLevel3">--</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Contract Pool</div>
-                    <div class="kpi-val green" id="kpiTotalPool">--</div>
-                </div>
-            </div>
-
-            <div class="stall-box-wrap">
-                <div class="stall-box-title">Stall Plans (1 to 8) — Live Buy &amp; Daily ROI Claim</div>
-                <div class="stall-grid-8" id="overviewStallGrid"></div>
-            </div>
-
-            <div class="card">
-                <h3>Pool &amp; Account Breakdown</h3>
-                <div class="kpi-grid" style="margin-bottom:0;">
-                    <div class="kpi-card">
-                        <div class="kpi-label">User ID &amp; Status</div>
-                        <div class="kpi-val" id="infoUserId">--</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Main Pool</div>
-                        <div class="kpi-val green" id="poolMain">--</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">ROI Pool</div>
-                        <div class="kpi-val" id="poolRoi">--</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Royalty Pool</div>
-                        <div class="kpi-val yellow" id="poolRoyalty">--</div>
+                <div class="brand-box">
+                    <div class="earth-badge">🌍</div>
+                    <div>
+                        <div class="brand-mini-title">EARTH CAPITAL</div>
+                        <div class="brand-mini-sub">BSC Router</div>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <!-- STALL PLANS -->
-        <section id="stalls" class="tab-section">
-            <div class="card">
-                <h3>All 8 Stall Plans — Details, Cooldown &amp; ROI Claim</h3>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Stall</th>
-                                <th>Price</th>
-                                <th>Daily ROI</th>
-                                <th>Status</th>
-                                <th>Pending ROI</th>
-                                <th>Cooldown</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="stallDetailBody">
-                            <tr><td colspan="7">Loading stall details...</td></tr>
-                        </tbody>
-                    </table>
+                <nav class="nav-list">
+                    <button id="nav-overview" class="nav-btn active" onclick="showSection('overview')">
+                        <span>🏠</span><span>Overview</span>
+                    </button>
+                    <button id="nav-plans" class="nav-btn" onclick="showSection('plans')">
+                        <span>🛒</span><span>Stall Plans</span>
+                    </button>
+                    <button id="nav-referrals" class="nav-btn" onclick="showSection('referrals')">
+                        <span>👥</span><span>Referrals &amp; Claims</span>
+                    </button>
+                    <button id="nav-transactions" class="nav-btn" onclick="showSection('transactions')">
+                        <span>📄</span><span>Transactions</span>
+                    </button>
+                    <button id="nav-withdrawal" class="nav-btn" onclick="showSection('withdrawal')">
+                        <span>💳</span><span>Withdrawal</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="wallet-box">
+                <p>Connected Wallet</p>
+                <div class="addr-val" id="sidebarWallet">Not Connected</div>
+                <button id="connectBtn" class="action-btn" onclick="connectWallet()">Connect Wallet</button>
+                <button class="action-btn danger" onclick="disconnectWallet()">Disconnect</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div>
+                    <h1>EARTH CAPITAL</h1>
+                    <div class="sub">Three Wallet Plan Router – BSC Dashboard</div>
                 </div>
-            </div>
-        </section>
-
-        <!-- REFERRALS & CLAIMS -->
-        <section id="referrals" class="tab-section">
-            <div class="card">
-                <h3>7-Level Referral &amp; Reward Claims</h3>
-                <div class="kpi-grid">
-                    <div class="kpi-card">
-                        <div class="kpi-label">Sponsor Address</div>
-                        <div class="kpi-val blue" id="refSponsor">--</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Direct Referrals</div>
-                        <div class="kpi-val" id="refDirects">--</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Direct Volume</div>
-                        <div class="kpi-val" id="refVolume">--</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Claimable Referral</div>
-                        <div class="kpi-val green" id="refClaimable">--</div>
+                <div class="header-right">
+                    <div class="mode-pill" id="deviceViewBadge">💻 Desktop Site</div>
+                    <div id="statusBadge" class="network-pill disconnected">
+                        <span>●</span><span id="statusText">Wallet Not Connected</span>
                     </div>
                 </div>
-                <button class="btn-primary" id="claimRefBtn" onclick="claimReferralReward()">
-                    CLAIM REFERRAL REWARD
-                </button>
-            </div>
-        </section>
+            </header>
 
-        <!-- TRANSACTIONS -->
-        <section id="transactions" class="tab-section">
-            <div class="card">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-                    <h3 style="margin:0;">On-Chain Transaction History</h3>
-                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                        <button class="btn-ghost" onclick="loadTransactions()">Reload Events</button>
-                        <a href="https://bscscan.com/address/0x71bf61EBDA02FBB0Aad8ddb3AF8EdC91E4007e67" target="_blank" rel="noopener">View on BscScan</a>
-                    </div>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Event</th>
-                                <th>Details</th>
-                                <th>Amount</th>
-                                <th>Tx Hash</th>
-                            </tr>
-                        </thead>
-                        <tbody id="txBody">
-                            <tr><td colspan="4">Loading blockchain events...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- WITHDRAWAL -->
-        <section id="withdrawal" class="tab-section">
-            <div class="card">
-                <h3>Live Withdrawal (90% User / 5% Dev / 2% Royalty / 3% Pool)</h3>
-                <p style="color:var(--muted);font-size:13px;margin-bottom:10px;">
-                    Invested Withdrawable Balance: <strong class="green" id="withdrawAvail">0.0000 BNB</strong>
-                </p>
-                <label style="font-size:13px;color:var(--muted);">Amount in BNB</label>
-                <input type="number" step="0.0001" min="0.0001" id="withdrawInput" placeholder="Enter BNB amount (e.g. 0.02)">
-                <button class="btn-primary" id="withdrawBtn" onclick="withdrawBnb()">
-                    WITHDRAW BNB NOW
-                </button>
-            </div>
-        </section>
-
-        <!-- OWNER PANEL -->
-        <section id="admin" class="tab-section">
-            <div class="card">
-                <h3>Owner Panel (Wallet 1 Admin)</h3>
-                <p id="adminStateText" style="color:var(--muted);font-size:13px;margin-bottom:14px;">
-                    Checking admin permissions...
-                </p>
-                <div class="two-col">
-                    <div class="kpi-card">
-                        <div class="kpi-label">Contract Pause Control</div>
-                        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-                            <button class="btn-danger" onclick="adminPause(true)">Pause</button>
-                            <button class="btn-primary" onclick="adminPause(false)">Unpause</button>
+            <section id="sec-overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👤</div>
+                        <div>
+                            <div class="stat-label">Your Wallet</div>
+                            <div class="stat-value" id="yourWalletVal">-</div>
                         </div>
                     </div>
 
-                    <div class="kpi-card">
-                        <div class="kpi-label">Fund Main Pool (BNB)</div>
-                        <input type="number" step="0.001" id="admFundAmt" placeholder="BNB amount">
-                        <button class="btn-primary" onclick="adminFundPool()">Fund Pool</button>
+                    <div class="stat-card">
+                        <div class="stat-icon">👛</div>
+                        <div>
+                            <div class="stat-label">BNB Balance</div>
+                            <div class="stat-value" id="bnbBalanceVal">0 BNB</div>
+                        </div>
                     </div>
 
-                    <div class="kpi-card">
-                        <div class="kpi-label">Allocate ROI Pool (BNB)</div>
-                        <input type="number" step="0.001" id="admAllocAmt" placeholder="BNB from Main Pool">
-                        <button class="btn-primary" onclick="adminAllocateRoi()">Allocate ROI</button>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div>
+                            <div class="stat-label">Invested</div>
+                            <div class="stat-value" id="investedVal">0 BNB</div>
+                        </div>
                     </div>
 
-                    <div class="kpi-card">
-                        <div class="kpi-label">Gift Stall Level (1–8)</div>
-                        <input type="text" id="admGiftUser" placeholder="User address 0x...">
-                        <sel
+                    <div class="stat-card">
+                        <div class="stat-icon">🎁</div>
+                        <div>
+                            <div class="stat-label">Claimable Ref</div>
+                            <div class="stat-value" id="claimableRefVal">0 BNB</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div>
+                            <div class="stat-label">Direct Referrals</div>
+                            <div class="stat-value" id="directRefVal">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div>
+                            <div class="stat-label">Direct Volume</div>
+                            <div class="stat-value" id="directVolVal">0 BNB</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">⭐</div>
+                        <div>
+                            <div class="stat-label">Level 3 Status</div>
+                            <div class="stat-value" id="level3Val">Inactive</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div>
+                            <div class="stat-label">24h Claim Timer</div>
+                            <div class="stat-value" id="claimTimerVal">Ready</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stall-strip-box">
+                    <div class="stall-strip-title">
+                        <span>Stall Plans (1 to 8)</span>
+                        <span id="claimTimerStatusText" style="color:var(--blue);font-size:12px;">Claim karne par 24h timer shuru hoga</span>
+                    </div>
+                    <div class="stall-strip-grid" id="overviewStallGrid"></div>
+                </div>
+            </section>
+
+            <section id="sec-plans" class="hidden">
+                <div class="panel-card">
+                    <h2>Stall Plans (1 to 8) — 0.02 BNB से 2x Double</h2>
+                    <label for="sponsorOverride">Sponsor Address (Optional — defaults to referral link or Main Wallet)</label>
+                    <input id="sponsorOverride" type="text" placeholder="0x... (leave blank for auto sponsor)">
+                    <button class="action-btn secondary" style="width:auto;padding:9px 16px;" onclick="registerUserAction()">
+                        Register Account Only
+                    </button>
+                    <div class="stall-strip-grid" id="plansTabGrid" style="margin-top:16px;"></div>
+                </div>
+            </section>
+
+            <section id="sec-referrals" class="hidden">
+                <div class="panel-card">
+                    <h2>Referral Link &amp; Reward Claim</h2>
+                    <label for="referralLink">Your Referral Link</label>
+                    <input id="referralLink" type="text" readonly placeholder="Connect wallet to generate link">
+                    <button class="action-btn" style="margin-top:12px;" onclick="copyReferral()">Copy Referral Link</button>
+
+                    <div class="stats-grid" style="margin-top:16px;">
+                        <div class="stat-card">
+                            <div class="stat-icon">🎁</div>
+                            <div>
+                                <div class="stat-label">Claimable Referral Reward</div>
+                                <div class="stat-value" id="refTabClaimable">0 BNB</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🔗</div>
+                            <div>
+                                <div class="stat-label">Active Sponsor</div>
+                                <div class="stat-value" id="activeSponsorVal" style="font-size:13px;">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="claimRefBtn" class="action-btn secondary" onclick="claimReferralReward()">Claim Referral Reward</button>
+                </div>
+
+                <div class="panel-card">
+                    <h2>7-Level Commission Rates</h2>
+                    <div class="levels-grid" id="levelsGrid"></div>
+                </div>
+            </section>
+
+            <section id="sec-transactions" class="hidden">
+                <div class="panel-card">
+                    <h2>Transactions &amp; Live Contract Events</h2>
+                    <button class="action-btn secondary" style="width:auto;padding:9px 16px;margin-bottom:12px;" onclick="refreshAllData()">
+                        Refresh On-Chain Data
+                    </button>
+                    <div class="log-box" id="activityLog">No transactions found.</div>
+                </div>
+            </section>
+
+            <section id="sec-withdrawal" class="hidden">
+                <div class="panel-card">
+                    <h2>Withdrawal (90% User • 5% Dev Fund • 3% Leadership • 2% Royalty)</h2>
+                    <p style="font-size:13px;color:var(--muted);">Connected Wallet: <strong style="color:var(--green);" id="wdWalletVal">-</strong></p>
+                    <p st
