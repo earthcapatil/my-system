@@ -642,11 +642,10 @@ input {
                 </div>
             </header>
 
-            <!-- STEP 1: REGISTRATION GATE (FIRST STEP BEFORE ACTIONS) -->
             <div id="registrationGate" class="reg-gate-card">
                 <h2>Step 1: Account Registration Required First</h2>
                 <p id="regGateDesc">
-                    First click <strong>Connect Wallet</strong> (or use the button below), enter your sponsor address (optional), and complete <strong>Register Account</strong> on BNB Smart Chain before buying stalls, claiming rewards, or withdrawing.
+                    Enter your sponsor's BSC wallet address (optional — leave blank for Main/Root Wallet or referral link), then click <strong>2. Register Account</strong>. If your wallet is already registered, this box closes automatically.
                 </p>
 
                 <div class="reg-row">
@@ -855,14 +854,26 @@ let provider = null;
 let signer = null;
 let contract = null;
 let currentAccount = null;
-let rootWallet = null;
+let rootWallet = ethers.ZeroAddress;
 let isUserRegistered = false;
 
 function $(id) { return document.getElementById(id); }
 
+function safeAddress(raw) {
+    if (!raw || typeof raw !== "string") return null;
+    const cleaned = raw.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(cleaned)) return null;
+    try {
+        return ethers.getAddress(cleaned.toLowerCase());
+    } catch (e) {
+        return null;
+    }
+}
+
 function shortAddr(addr) {
-    if (!addr || addr === ethers.ZeroAddress) return "-";
-    return addr.slice(0, 6) + "..." + addr.slice(-4);
+    const valid = safeAddress(addr);
+    if (!valid || valid === ethers.ZeroAddress) return "-";
+    return valid.slice(0, 6) + "..." + valid.slice(-4);
 }
 
 function fmtBnb(wei) {
@@ -902,15 +913,26 @@ function showSection(name) {
     });
 }
 
-function getSponsorFromUrlOrInput() {
-    const inputVal = $("sponsorOverride").value.trim();
-    if (inputVal && ethers.isAddress(inputVal)) return inputVal;
+function resolveSponsorOrThrow() {
+    const rawInput = $("sponsorOverride").value.trim();
+    if (rawInput) {
+        const validInput = safeAddress(rawInput);
+        if (!validInput) {
+            throw new Error("Invalid Sponsor Wallet Address format (must be 0x + 40 hex characters).");
+        }
+        return validInput;
+    }
 
     const params = new URLSearchParams(window.location.search);
     const refParam = params.get("ref");
-    if (refParam && ethers.isAddress(refParam)) return refParam;
+    const validRef = safeAddress(refParam);
+    if (validRef) return validRef;
 
-    return rootWallet || ethers.ZeroAddress;
+    const validRoot = safeAddress(rootWallet);
+    if (validRoot && validRoot !== ethers.ZeroAddress) return validRoot;
+
+    if (currentAccount) return safeAddress(currentAccount);
+    return ethers.ZeroAddress;
 }
 
 function renderLevelsGrid() {
@@ -974,24 +996,32 @@ async function ensureBsc() {
     }
 }
 
-async function connectWallet() {
+async function connectWallet(silent = false) {
     try {
         const eth = await getInjectedEthereum();
         if (!eth) {
-            alert("Web3 wallet (MetaMask / Trust Wallet) not detected. Open inside your wallet browser or enable the extension.");
+            if (!silent) {
+                alert("Web3 wallet (MetaMask / Trust Wallet) not detected. Open inside your wallet browser or enable the extension.");
+            }
             return;
         }
 
-        await eth.request({ method: "eth_requestAccounts" });
+        const method = silent ? "eth_accounts" : "eth_requestAccounts";
+        const accounts = await eth.request({ method });
+        if (!accounts || !accounts.length) return;
+
         provider = new ethers.BrowserProvider(eth);
-        await ensureBsc();
+        if (!silent) {
+            await ensureBsc();
+        }
 
         signer = await provider.getSigner();
-        currentAccount = await signer.getAddress();
+        currentAccount = ethers.getAddress((await signer.getAddress()).toLowerCase());
         contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
 
         try {
-            rootWallet = await contract.WALLET_1_MAIN();
+            const w1 = await contract.WALLET_1_MAIN();
+            rootWallet = safeAddress(w1) || ethers.ZeroAddress;
         } catch (e) {
             rootWallet = ethers.ZeroAddress;
         }
@@ -1011,7 +1041,9 @@ async function connectWallet() {
     } catch (err) {
         console.error(err);
         $("regStatusText").textContent = "Connection Error: " + (err.shortMessage || err.message);
-        alert("Connection Error: " + (err.reason || err.shortMessage || err.message));
+        if (!silent) {
+            alert("Connection Error: " + (err.reason || err.shortMessage || err.message));
+        }
     }
 }
 
@@ -1127,7 +1159,7 @@ async function registerUserAction() {
         return;
     }
     try {
-        const sponsor = getSponsorFromUrlOrInput();
+        const sponsor = resolveSponsorOrThrow();
         $("regStatusText").textContent = `Registering with sponsor ${sponsor}...`;
         logLine(`Registering with sponsor ${sponsor}...`);
         const tx = await contract.registerUser(sponsor);
@@ -1138,15 +1170,16 @@ async function registerUserAction() {
         await loadRecentEvents();
     } catch (err) {
         console.error(err);
-        $("regStatusText").textContent = "Registration failed: " + (err.reason || err.shortMessage || err.message);
-        alert("Registration failed: " + (err.reason || err.shortMessage || err.message));
+        const msg = err.reason || err.shortMessage || err.message;
+        $("regStatusText").textContent = "Registration failed: " + msg;
+        alert("Registration failed: " + msg);
     }
 }
 
 async function buyStallAction(slotId, priceStr) {
     if (!contract) return alert("पहले Wallet Connect करें।");
     try {
-        const sponsor = getSponsorFromUrlOrInput();
+        const sponsor = resolveSponsorOrThrow();
         logLine(`Buying Stall ${slotId} for ${priceStr} BNB...`);
         const tx = await contract.buyStall(slotId, sponsor, {
             value: ethers.parseEther(priceStr)
@@ -1259,16 +1292,19 @@ async function loadRecentEvents() {
 }
 
 window.addEventListener("resize", updateDeviceBadge);
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
     updateDeviceBadge();
     renderLevelsGrid();
     renderDefaultStalls();
 
     const params = new URLSearchParams(window.location.search);
     const refParam = params.get("ref");
-    if (refParam && ethers.isAddress(refParam)) {
-        $("sponsorOverride").value = refParam;
+    const validRef = safeAddress(refParam);
+    if (validRef) {
+        $("sponsorOverride").value = validRef;
     }
+
+    await connectWallet(true);
 });
 
 if (window.ethereum) {
