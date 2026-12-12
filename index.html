@@ -816,10 +816,11 @@ input {
                 <p style="font-size:13px;color:var(--muted);">
                     Admin Link: <strong id="adminLinkDisplay" style="color:var(--blue);"></strong>
                 </p>
-                <p style="font-size:13px;color:var(--muted);margin-top:6px;">
+                <p style="font-size:13px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere;">
                     First / Main ID: <strong id="firstIdDisplay" style="color:var(--green);">Not Connected</strong>
                 </p>
-                <button class="action-btn secondary" style="width:auto;padding:9px 16px;margin-top:10px;" onclick="connectFirstAdminId()">
+                <p id="adminConnectMsg" style="font-size:12px;color:var(--blue);margin-top:6px;"></p>
+                <button id="connectFirstAdminBtn" class="action-btn secondary" style="width:auto;padding:9px 16px;margin-top:10px;" onclick="connectFirstAdminId()">
                     Connect First ID
                 </button>
             </div>
@@ -851,7 +852,12 @@ const ABI = [
     "function buyStall(uint256 slotId, address sponsor) payable",
     "function claimReferralReward()",
     "function claimSlotReward(uint256 slotId)",
-    "function withdraw(uint256 amountWei)"
+    "function withdraw(uint256 amountWei)",
+    "event UserRegistered(address indexed user, address indexed sponsor, uint256 userId)",
+    "event StallPurchased(address indexed user, uint256 indexed slotId, uint256 amountWei)",
+    "event SlotRewardClaimed(address indexed user, uint256 indexed slotId, uint256 rewardWei)",
+    "event ReferralRewardClaimed(address indexed user, uint256 rewardWei)",
+    "event Withdrawn(address indexed user, uint256 amountWei, uint256 netUserWei)"
 ];
 
 const STALL_PRICES = ["0.02", "0.04", "0.08", "0.16", "0.32", "0.64", "1.28", "2.56"];
@@ -861,8 +867,11 @@ const REF_RATES = ["6%", "4%", "2.5%", "2%", "1.8%", "0.8%", "0.5%"];
 let provider = null;
 let signer = null;
 let contract = null;
+let readOnlyProvider = null;
+let readOnlyContract = null;
 let currentAccount = null;
 let rootWallet = ethers.ZeroAddress;
+let isBusy = false;
 
 function $(id) { return document.getElementById(id); }
 
@@ -881,7 +890,10 @@ function initAdminLinkBox() {
 
 function safeAddress(raw) {
     if (!raw || typeof raw !== "string") return null;
-    const cleaned = raw.trim();
+    let cleaned = raw.trim();
+    if (!cleaned.startsWith("0x") && /^[0-9a-fA-F]{40}$/.test(cleaned)) {
+        cleaned = "0x" + cleaned;
+    }
     if (!/^0x[0-9a-fA-F]{40}$/.test(cleaned)) return null;
     try {
         return ethers.getAddress(cleaned.toLowerCase());
@@ -903,14 +915,17 @@ function fmtBnb(wei) {
 
 function fmtTimer(sec) {
     const s = Number(sec);
-    if (s <= 0) return "Ready";
+    if (!Number.isFinite(s) || s <= 0) return "Ready";
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
-    return `${h}h ${m}m`;
+    const remSec = Math.floor(s % 60);
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m ${remSec}s`;
 }
 
 function logLine(msg) {
     const box = $("activityLog");
+    if (!box) return;
     const stamp = new Date().toLocaleTimeString();
     if (box.textContent === "No transactions found.") {
         box.textContent = `[${stamp}] ${msg}`;
@@ -938,7 +953,7 @@ function resolveSponsorOrThrow() {
     if (rawInput) {
         const validInput = safeAddress(rawInput);
         if (!validInput) {
-            throw new Error("Invalid Sponsor Wallet Address format.");
+            throw new Error("Sponsor wallet address galat hai. Khali chhodein ya sahi 0x... address dalein.");
         }
         return validInput;
     }
@@ -964,16 +979,26 @@ function renderLevelsGrid() {
     `).join("");
 }
 
-function renderDefaultStalls() {
+function renderStallCards(states = null) {
     const html = STALL_PRICES.map((price, idx) => {
         const lvl = idx + 1;
+        const st = states && states[idx] ? states[idx] : null;
+        const bought = Boolean(st && st.bought);
+        const cdSec = st ? Number(st.cooldownSec || 0) : 0;
+        const claimableText = st && st.pendingText ? st.pendingText : `ROI ${STALL_ROI[idx]}`;
+        const canClaim = bought && cdSec <= 0 && Boolean(currentAccount);
+        const claimBtnLabel = !bought
+            ? "Locked"
+            : (cdSec > 0 ? `Wait ${fmtTimer(cdSec)}` : "Claim ROI");
+        const buyBtnLabel = bought ? "Owned ✓" : "Buy";
+
         return `
             <div class="stall-mini-card">
                 <div class="stall-num">${lvl}</div>
                 <div class="stall-bnb">${price}<br>BNB</div>
-                <div class="stall-claim-txt">ROI ${STALL_ROI[idx]}</div>
-                <button class="buy-mini-btn" onclick="buyStallAction(${lvl}, '${price}')">Buy</button>
-                <button class="claim-mini-btn" disabled onclick="claimSlotAction(${lvl})">Claim ROI</button>
+                <div class="stall-claim-txt">${claimableText}</div>
+                <button class="buy-mini-btn" ${bought || isBusy ? "disabled" : ""} onclick="buyStallAction(${lvl}, '${price}')">${buyBtnLabel}</button>
+                <button class="claim-mini-btn" ${!canClaim || isBusy ? "disabled" : ""} onclick="claimSlotAction(${lvl})">${claimBtnLabel}</button>
             </div>
         `;
     }).join("");
@@ -981,9 +1006,27 @@ function renderDefaultStalls() {
     $("plansTabGrid").innerHTML = html;
 }
 
+function renderDefaultStalls() {
+    renderStallCards(null);
+}
+
+async function initReadOnlyRoot() {
+    try {
+        readOnlyProvider = new ethers.JsonRpcProvider(BSC_RPC);
+        readOnlyContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readOnlyProvider);
+        const w1 = await readOnlyContract.WALLET_1_MAIN();
+        const validRoot = safeAddress(w1);
+        if (validRoot && validRoot !== ethers.ZeroAddress) {
+            rootWallet = validRoot;
+        }
+    } catch (e) {
+        // Ignore read-only fallback errors; wallet connection will handle live calls
+    }
+}
+
 async function getInjectedEthereum() {
     if (window.ethereum) return window.ethereum;
-    await new Promise(resolve => setTimeout(resolve, 350));
+    await new Promise(resolve => setTimeout(resolve, 400));
     return window.ethereum || null;
 }
 
@@ -1016,9 +1059,33 @@ async function ensureBsc() {
 }
 
 async function connectFirstAdminId() {
-    await connectWallet(false);
-    if (currentAccount && $("firstIdDisplay")) {
-        $("firstIdDisplay").textContent = currentAccount;
+    const msgEl = $("adminConnectMsg");
+    const firstEl = $("firstIdDisplay");
+    try {
+        if (msgEl) msgEl.textContent = "Checking wallet...";
+        const eth = await getInjectedEthereum();
+        if (!eth) {
+            if (msgEl) msgEl.textContent = "Wallet provider not found. Open inside MetaMask / Trust Wallet browser.";
+            alert("Web3 wallet not detected. Please open inside your wallet browser.");
+            return;
+        }
+
+        const accounts = await eth.request({ method: "eth_requestAccounts" });
+        if (!accounts || !accounts.length) {
+            if (msgEl) msgEl.textContent = "No account returned by wallet.";
+            return;
+        }
+
+        const validAddr = safeAddress(accounts[0]) || accounts[0];
+        if (firstEl) firstEl.textContent = validAddr;
+        if (msgEl) msgEl.textContent = "First ID connected: " + shortAddr(validAddr);
+
+        await connectWallet(false);
+    } catch (err) {
+        console.error(err);
+        const errText = err.reason || err.shortMessage || err.message || "Unknown error";
+        if (msgEl) msgEl.textContent = "Error: " + errText;
+        alert("Connect First ID failed: " + errText);
     }
 }
 
@@ -1040,14 +1107,18 @@ async function connectWallet(silent = false) {
         }
 
         signer = await provider.getSigner();
-        currentAccount = ethers.getAddress((await signer.getAddress()).toLowerCase());
+        const rawSignerAddr = await signer.getAddress();
+        currentAccount = safeAddress(rawSignerAddr) || ethers.getAddress(rawSignerAddr.toLowerCase());
         contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
 
         try {
             const w1 = await contract.WALLET_1_MAIN();
-            rootWallet = safeAddress(w1) || ethers.ZeroAddress;
+            const validRoot = safeAddress(w1);
+            if (validRoot && validRoot !== ethers.ZeroAddress) {
+                rootWallet = validRoot;
+            }
         } catch (e) {
-            rootWallet = ethers.ZeroAddress;
+            // Keep existing rootWallet if view call fails
         }
 
         $("sidebarWallet").textContent = shortAddr(currentAccount);
@@ -1093,19 +1164,51 @@ function disconnectWallet() {
     $("directVolVal").textContent = "0 BNB";
     $("level3Val").textContent = "Inactive";
     $("claimTimerVal").textContent = "Ready";
+    $("activeSponsorVal").textContent = "-";
     $("wdWalletVal").textContent = "-";
     $("wdInvestedVal").textContent = "0 BNB";
     renderDefaultStalls();
     logLine("Wallet disconnected.");
 }
 
+async function fetchStallStates() {
+    if (!contract || !currentAccount) return null;
+    const states = [];
+    for (let i = 0; i < STALL_PRICES.length; i++) {
+        const slotId = i + 1;
+        try {
+            const [bought, cd, pendingWei] = await Promise.all([
+                contract.hasBoughtSlot(currentAccount, slotId),
+                contract.getSlotRemainingCooldown(currentAccount, slotId),
+                contract.calculatePendingSlotRoi(currentAccount, slotId).catch(() => 0n)
+            ]);
+            const pendingNum = Number(ethers.formatEther(pendingWei || 0n));
+            states.push({
+                bought: Boolean(bought),
+                cooldownSec: Number(cd || 0),
+                pendingText: bought
+                    ? `Pending: ${pendingNum.toFixed(4)} (${STALL_ROI[i]})`
+                    : `ROI ${STALL_ROI[i]}`
+            });
+        } catch (e) {
+            states.push({
+                bought: false,
+                cooldownSec: 0,
+                pendingText: `ROI ${STALL_ROI[i]}`
+            });
+        }
+    }
+    return states;
+}
+
 async function refreshAllData() {
     if (!contract || !currentAccount || !provider) return;
     try {
-        const [bal, u, globalCd] = await Promise.all([
+        const [bal, u, globalCd, stallStates] = await Promise.all([
             provider.getBalance(currentAccount),
             contract.users(currentAccount),
-            contract.getRemainingCooldown(currentAccount)
+            contract.getRemainingCooldown(currentAccount),
+            fetchStallStates()
         ]);
 
         const registered = Boolean(u.registered);
@@ -1129,6 +1232,8 @@ async function refreshAllData() {
         $("activeSponsorVal").textContent = shortAddr(u.sponsor);
         $("wdWalletVal").textContent = shortAddr(currentAccount);
         $("wdInvestedVal").textContent = fmtBnb(u.investedBnb);
+
+        renderStallCards(stallStates);
     } catch (err) {
         console.error(err);
         logLine("Refresh error: " + (err.shortMessage || err.message));
@@ -1137,11 +1242,15 @@ async function refreshAllData() {
 
 async function registerUserAction() {
     if (!contract) return alert("पहले Wallet Connect करें।");
+    if (isBusy) return;
     try {
+        isBusy = true;
         const sponsor = resolveSponsorOrThrow();
+        $("regStatusText").textContent = "Submitting registration transaction...";
         const tx = await contract.registerUser(sponsor);
         logLine(`Register tx sent: ${tx.hash}`);
         await tx.wait();
+        $("regStatusText").textContent = "Registration confirmed!";
         logLine("Registration confirmed!");
         await refreshAllData();
     } catch (err) {
@@ -1149,43 +1258,61 @@ async function registerUserAction() {
         const msg = err.reason || err.shortMessage || err.message;
         $("regStatusText").textContent = "Registration failed: " + msg;
         alert("Registration failed: " + msg);
+    } finally {
+        isBusy = false;
     }
 }
 
 async function buyStallAction(slotId, priceStr) {
     if (!contract) return alert("पहले Wallet Connect करें।");
+    if (isBusy) return;
     try {
+        isBusy = true;
+        renderStallCards();
         const sponsor = resolveSponsorOrThrow();
         const tx = await contract.buyStall(slotId, sponsor, { value: ethers.parseEther(priceStr) });
         logLine(`Buy Stall ${slotId} tx: ${tx.hash}`);
         await tx.wait();
-        await refreshAllData();
+        logLine(`Stall ${slotId} purchased!`);
     } catch (err) {
         alert("Buy Stall failed: " + (err.reason || err.shortMessage || err.message));
+    } finally {
+        isBusy = false;
+        await refreshAllData();
     }
 }
 
 async function claimSlotAction(slotId) {
     if (!contract) return alert("पहले Wallet Connect करें।");
+    if (isBusy) return;
     try {
+        isBusy = true;
         const tx = await contract.claimSlotReward(slotId);
         logLine(`Claim ROI ${slotId} tx: ${tx.hash}`);
         await tx.wait();
-        await refreshAllData();
+        logLine(`Stall ${slotId} ROI claimed!`);
     } catch (err) {
         alert("Claim ROI failed: " + (err.reason || err.shortMessage || err.message));
+    } finally {
+        isBusy = false;
+        await refreshAllData();
     }
 }
 
 async function claimReferralReward() {
     if (!contract) return alert("पहले Wallet Connect करें।");
+    if (isBusy) return;
     try {
+        isBusy = true;
         const tx = await contract.claimReferralReward();
         logLine(`Referral claim tx: ${tx.hash}`);
         await tx.wait();
-        await refreshAllData();
+        logLine("Referral reward claimed!");
     } catch (err) {
         alert("Referral claim failed: " + (err.reason || err.shortMessage || err.message));
+    } finally {
+        isBusy = false;
+        await refreshAllData();
     }
 }
 
@@ -1197,11 +1324,13 @@ function updateWithdrawPreview() {
 
 async function withdrawBnb() {
     if (!contract) return alert("पहले Wallet Connect करें।");
+    if (isBusy) return;
     const amtStr = $("wdAmount").value.trim();
     if (!amtStr || Number(amtStr) < 0.0001) {
         return alert("कम से कम 0.0001 BNB या सही अमाउंट डालें।");
     }
     try {
+        isBusy = true;
         logLine(`Withdrawing ${amtStr} BNB...`);
         const tx = await contract.withdraw(ethers.parseEther(amtStr));
         logLine(`Withdraw tx sent: ${tx.hash}`);
@@ -1209,10 +1338,12 @@ async function withdrawBnb() {
         $("wdAmount").value = "";
         updateWithdrawPreview();
         logLine("Withdrawal confirmed!");
-        await refreshAllData();
     } catch (err) {
         console.error(err);
         alert("Withdrawal failed: " + (err.reason || err.shortMessage || err.message));
+    } finally {
+        isBusy = false;
+        await refreshAllData();
     }
 }
 
@@ -1229,6 +1360,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     initAdminLinkBox();
     renderLevelsGrid();
     renderDefaultStalls();
+    await initReadOnlyRoot();
     await connectWallet(true);
 });
 
