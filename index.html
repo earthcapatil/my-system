@@ -1,697 +1,1210 @@
-<!DOCTYPE html>
-<html lang="en">
+# Build a complete, well-structured HTML dashboard file for EARTH CAPITAL BSC Dashboard
+# encompassing all contract functions from the provided ABI, UI sections, pools/solvency,
+# sponsor lock & single registration indicator, admin controls, and transaction/event history.
 
+abi_json = """[
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "allocateRoiPool",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "assignSlotClaimable",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "address",
+				"name": "sponsor",
+				"type": "address"
+			}
+		],
+		"name": "buyStall",
+		"outputs": [],
+		"stateMutability": "payable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "claimReferralReward",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			}
+		],
+		"name": "claimSlotReward",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"stateMutability": "nonpayable",
+		"type": "constructor"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "DevelopmentFundPaid",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "to",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "remainingBalanceWei",
+				"type": "uint256"
+			}
+		],
+		"name": "EmergencyFundsRecovered",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "bool",
+				"name": "isPaused",
+				"type": "bool"
+			}
+		],
+		"name": "EmergencyPausedStateChanged",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "to",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "emergencyRecoverFunds",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "fundPool",
+		"outputs": [],
+		"stateMutability": "payable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			}
+		],
+		"name": "giftStallLevel",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "milestoneIndex",
+				"type": "uint256"
+			}
+		],
+		"name": "recordDirectTurnover",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "fromUser",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "receiver",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "level",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "ReferralCredited",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "nextAllowedTimestamp",
+				"type": "uint256"
+			}
+		],
+		"name": "ReferralRewardClaimed",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "sponsor",
+				"type": "address"
+			}
+		],
+		"name": "registerUser",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "RoiPoolFunded",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "RoyaltyPaid",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "RoyaltyPoolCredited",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "bool",
+				"name": "_paused",
+				"type": "bool"
+			}
+		],
+		"name": "setPaused",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "bool",
+				"name": "blocked",
+				"type": "bool"
+			}
+		],
+		"name": "setUserBlocked",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "roiAmountWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "manualBonusWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "totalPaidWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "nextAllowedTimestamp",
+				"type": "uint256"
+			}
+		],
+		"name": "SlotRewardClaimed",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "admin",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "giftedAt",
+				"type": "uint256"
+			}
+		],
+		"name": "StallGifted",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "sponsor",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "purchasedAt",
+				"type": "uint256"
+			}
+		],
+		"name": "StallPurchased",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "bool",
+				"name": "blocked",
+				"type": "bool"
+			}
+		],
+		"name": "UserBlockStatusChanged",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "userId",
+				"type": "uint256"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "sponsor",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "bool",
+				"name": "sponsorLocked",
+				"type": "bool"
+			}
+		],
+		"name": "UserRegistered",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "withdraw",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "totalWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "netWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "devWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "royaltyDirectWei",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "royaltyPoolWeiAdded",
+				"type": "uint256"
+			}
+		],
+		"name": "Withdrawn",
+		"type": "event"
+	},
+	{
+		"stateMutability": "payable",
+		"type": "receive"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "account",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			}
+		],
+		"name": "calculatePendingSlotRoi",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "CLAIM_COOLDOWN",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "dailyRoiBps",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "DEV_BPS",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			}
+		],
+		"name": "getDailyRoiBps",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getPoolBalances",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "mainPool",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "roiPool",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "royaltyPool",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "referralLiability",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "slotLiability",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "account",
+				"type": "address"
+			}
+		],
+		"name": "getRemainingCooldown",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "account",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "slotId",
+				"type": "uint256"
+			}
+		],
+		"name": "getSlotRemainingCooldown",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "giftedSlot",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "hasBoughtSlot",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "idToAddress",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "isSolvent",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "lastSlotClaimAt",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "LEADERSHIP_BPS",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "mainPoolWei",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "nextUserId",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "paused",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "referralRatesBps",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "roiPoolWei",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "ROYALTY_BPS",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "royaltyPoolWei",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "slotClaimableWei",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "slotPricesWei",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "slotPurchasedAt",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "totalAccountedFunds",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "totalReferralLiability",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "totalSlotClaimable",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "USER_BPS",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"name": "users",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "userId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "bool",
+				"name": "registered",
+				"type": "bool"
+			},
+			{
+				"internalType": "bool",
+				"name": "sponsorLocked",
+				"type": "bool"
+			},
+			{
+				"internalType": "bool",
+				"name": "blocked",
+				"type": "bool"
+			},
+			{
+				"internalType": "address",
+				"name": "sponsor",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "directCount",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "directVolume",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "investedBnb",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "claimableBnb",
+				"type": "uint256"
+			},
+			{
+				"internalType": "bool",
+				"name": "level3Active",
+				"type": "bool"
+			},
+			{
+				"internalType": "uint256",
+				"name": "lastClaimedMilestoneIndex",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "lastActionTimestamp",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "WALLET_1_MAIN",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "WALLET_2_ROYALTY",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "WALLET_3_DEV",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+]"""
+
+html_content = f"""<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>EARTH CAPITAL | BSC Dashboard</title>
-
+<title>EARTH CAPITAL — Three Wallet Plan Router - BSC Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
-
 <style>
-
-:root {
-    --bg:#07111f;
-    --panel:#10243b;
-    --panel2:#0b1b2d;
-    --line:#24415e;
-    --text:#eaf2fb;
-    --muted:#9bb0c7;
-    --green:#39d98a;
-    --gold:#e8bd65;
-    --red:#ff7373;
-}
-
-* {
-    box-sizing:border-box;
-}
-
-body {
-    margin:0;
-    background:linear-gradient(135deg,#06101c,#0b1c30);
-    color:var(--text);
-    font-family:Arial,sans-serif;
-}
-
-header {
-    padding:22px 5%;
-    border-bottom:1px solid var(--line);
-    display:flex;
-    justify-content:space-between;
-    gap:16px;
-    align-items:center;
-    flex-wrap:wrap;
-}
-
-h1 {
-    font-size:22px;
-    margin:0;
-}
-
-header p {
-    color:var(--muted);
-    margin:4px 0 0;
-}
-
-.wrap {
-    max-width:1200px;
-    margin:auto;
-    padding:24px 5%;
-}
-
-.grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:15px;
-}
-
-.card {
-    background:linear-gradient(160deg,var(--panel),var(--panel2));
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:18px;
-    margin-bottom:16px;
-}
-
-.label {
-    color:var(--muted);
-    font-size:13px;
-}
-
-.value {
-    font-size:19px;
-    font-weight:bold;
-    margin-top:9px;
-    overflow-wrap:anywhere;
-}
-
-button {
-    border:0;
-    border-radius:9px;
-    padding:10px 15px;
-    font-weight:bold;
-    cursor:pointer;
-    background:var(--green);
-    color:#062016;
-}
-
-button.secondary {
-    background:#203b57;
-    color:var(--text);
-    border:1px solid #3b5b7a;
-}
-
-button.warnBtn {
-    background:var(--gold);
-    color:#1c1404;
-}
-
-input {
-    background:#091726;
-    color:var(--text);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:10px 12px;
-    font-size:14px;
-}
-
-.status {
-    padding:10px 12px;
-    border-radius:9px;
-    background:#132b42;
-    color:var(--muted);
-    margin-top:12px;
-}
-
-.good {
-    color:var(--green);
-}
-
-.warn {
-    color:var(--gold);
-}
-
-.bad {
-    color:var(--red);
-}
-
-.plans {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-    gap:12px;
-}
-
-.plan {
-    padding:15px;
-    border:1px solid var(--line);
-    border-radius:12px;
-    background:#0a1929;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-    gap:10px;
-}
-
-.plan strong {
-    display:block;
-    font-size:18px;
-    margin-top:6px;
-}
-
-.small {
-    font-size:12px;
-    color:var(--muted);
-    overflow-wrap:anywhere;
-    line-height:1.6;
-}
-
-h2 {
-    font-size:18px;
-    margin:0 0 15px;
-}
-
-a {
-    color:#8dc8ff;
-}
-
-.row {
-    display:flex;
-    gap:12px;
-    flex-wrap:wrap;
-    align-items:center;
-}
-
-table {
-    width:100%;
-    border-collapse:collapse;
-}
-
-td,th {
-    text-align:left;
-    padding:10px;
-    border-bottom:1px solid var(--line);
-    overflow-wrap:anywhere;
-}
-
-th {
-    color:var(--muted);
-    font-size:13px;
-}
-
-footer {
-    padding:20px 5%;
-    color:var(--muted);
-    font-size:12px;
-    text-align:center;
-}
-
-.hidden {
-    display:none;
-}
-
-@media(max-width:600px) {
-    header {
-        align-items:flex-start;
-    }
-
-    .value {
-        font-size:16px;
-    }
-
-    td,th {
-        font-size:12px;
-        padding:8px;
-    }
-}
-
-</style>
-</head>
-
-<body>
-
-<header>
-
-    <div>
-        <h1>EARTH CAPITAL</h1>
-        <p>BNB Smart Chain Interactive Dashboard</p>
-    </div>
-
-    <div class="row">
-        <button id="connectBtn">Connect Wallet</button>
-        <button class="secondary" id="refreshBtn">Refresh</button>
-    </div>
-
-</header>
-
-<main class="wrap">
-
-    <div class="card">
-
-        <div class="row" style="justify-content:space-between">
-
-            <div>
-                <div class="label">Dashboard Status</div>
-                <div class="value" id="statusText">Wallet Not Connected</div>
-            </div>
-
-            <div>
-                <div class="label">Network</div>
-                <div class="value" id="networkText">Checking...</div>
-            </div>
-
-        </div>
-
-        <div class="status" id="message">
-            Contract ABI configure karne par live BNB transactions aur contract calls enable ho jayenge.
-        </div>
-
-    </div>
-
-    <section class="grid">
-
-        <div class="card">
-            <div class="label">Connected Wallet</div>
-            <div class="value" id="walletText">—</div>
-        </div>
-
-        <div class="card">
-            <div class="label">Wallet BNB Balance</div>
-            <div class="value" id="balanceText">—</div>
-        </div>
-
-        <div class="card">
-            <div class="label">Contract Bytecode</div>
-            <div class="value" id="codeText">Checking...</div>
-        </div>
-
-        <div class="card">
-            <div class="label">Latest BSC Block</div>
-            <div class="value" id="blockText">—</div>
-        </div>
-
-    </section>
-
-    <section class="card">
-
-        <h2>Contract Information</h2>
-
-        <div class="label">BSC Contract Address</div>
-        <div class="value" id="contractText">0x71bf61E8DA02FB80Aad8ddb3AF8EdC91E40D7e67</div>
-
-        <p class="small">
-            Note: Live transaction execution ke liye neeche script me <code>CONTRACT_ABI</code> aur exact smart contract function names match hona zaroori hai.
-        </p>
-
-        <p>
-            <a id="explorerLink" target="_blank" rel="noopener">View Contract on BscScan</a>
-        </p>
-
-    </section>
-
-    <section class="card">
-
-        <h2>Stall Purchase (BNB Deposit)</h2>
-
-        <div class="row" style="margin-bottom:14px;">
-            <label class="small" for="referrerInput">Referrer Address (Optional):</label>
-            <input type="text" id="referrerInput" placeholder="0x..." size="44">
-        </div>
-
-        <div class="plans" id="plans"></div>
-
-    </section>
-
-    <section class="card">
-
-        <h2>Rewards, Referrals & Withdrawal</h2>
-
-        <div class="grid">
-            <div>
-                <div class="label">Daily Reward Timer</div>
-                <div class="value" id="timerText">24h Cycle (Contract Sync)</div>
-            </div>
-            <div>
-                <div class="label">Claimable / Balance</div>
-                <div class="value" id="claimableText">ABI Required</div>
-            </div>
-            <div>
-                <div class="label">Distribution Rule</div>
-                <div class="value small">90% User / 5% Dev / 2% Royalty / 3% Leadership</div>
-            </div>
-        </div>
-
-        <div class="row" style="margin-top:16px;">
-            <button id="claimDailyBtn">Claim Daily Reward</button>
-            <button id="claimRefBtn" class="secondary">Claim Referral Reward</button>
-            <button id="withdrawBtn" class="warnBtn">Withdraw (90% Share)</button>
-        </div>
-
-    </section>
-
-    <section class="card">
-
-        <h2>Wallet Addresses</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Wallet</th>
-                    <th>Address</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Main / Admin</td>
-                    <td>0xB441C95B5d256C058A47505998199C8177f0e3f1</td>
-                </tr>
-                <tr>
-                    <td>Royalty (2%)</td>
-                    <td>0xc2AC068429D54314A90e31E667aDc8a99970A14d</td>
-                </tr>
-                <tr>
-                    <td>Development (5%)</td>
-                    <td>0x7A13D303b88Fcb0623783A6Ac7410a678388cFeB</td>
-                </tr>
-            </tbody>
-        </table>
-
-    </section>
-
-    <section class="card hidden" id="adminCard">
-
-        <h2>Admin Dashboard & Contract Controls</h2>
-
-        <p class="good">Configured admin wallet connected.</p>
-
-        <div class="row" style="margin-top:12px;">
-            <input type="text" id="adminToInput" placeholder="Recipient Address (0x...)" size="36">
-            <input type="text" id="adminAmountInput" placeholder="Amount in BNB (e.g. 0.1)" size="20">
-            <button id="adminTransferBtn" class="warnBtn">Admin Fund Transfer</button>
-            <button id="togglePauseBtn" class="secondary">Toggle Pause / Control</button>
-        </div>
-
-    </section>
-
-    <section class="card">
-
-        <h2>Transaction History</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Action</th>
-                    <th>Details</th>
-                    <th>Tx Hash</th>
-                </tr>
-            </thead>
-            <tbody id="txHistoryBody">
-                <tr>
-                    <td colspan="3" class="small">Abhi koi transaction history load nahi hui hai.</td>
-                </tr>
-            </tbody>
-        </table>
-
-    </section>
-
-</main>
-
-<footer>
-    EARTH CAPITAL | BSC Dashboard
-</footer>
-
-<script>
-
-(() => {
-
-const CONTRACT = "0x71bf61E8DA02FB80Aad8ddb3AF8EdC91E40D7e67";
-const ADMIN = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
-const BSC_CHAIN_ID = 56;
-
-const PRICES = [
-    "0.02",
-    "0.04",
-    "0.08",
-    "0.16",
-    "0.32",
-    "0.64",
-    "1.28",
-    "2.56"
-];
-
-// Apne verified smart contract ka ABI yahan paste karein.
-// Neeche diye gaye function signatures example ke taur par hain;
-// apne contract ke actual function names ke hisab se update karein.
-const CONTRACT_ABI = [
-    "function buyStall(uint256 stallIndex, address referrer) payable",
-    "function claimDailyReward()",
-    "function claimReferralReward()",
-    "function withdraw()",
-    "function adminTransfer(address payable to, uint256 amount)",
-    "function setPaused(bool paused)"
-];
-
-let provider;
-let signer;
-let writeContract;
-
-const $ = id => document.getElementById(id);
-
-const short = address =>
-    address ? address.slice(0, 6) + "..." + address.slice(-4) : "—";
-
-function say(message, type = "") {
-    $("message").textContent = message;
-    $("message").className = "status " + type;
-}
-
-function addHistory(action, details, txHash = "—") {
-    const tbody = $("txHistoryBody");
-    if (tbody.querySelector("td[colspan]")) {
-        tbody.innerHTML = "";
-    }
-    const row = document.createElement("tr");
-    const txCell = txHash && txHash.startsWith("0x")
-        ? `<a href="https://bscscan.com/tx/${txHash}" target="_blank" rel="noopener">${short(txHash)}</a>`
-        : txHash;
-
-    row.innerHTML = `
-        <td>${action}</td>
-        <td>${details}</td>
-        <td>${txCell}</td>
-    `;
-    tbody.prepend(row);
-}
-
-$("plans").innerHTML = PRICES.map((price, index) => `
-    <div class="plan">
-        <div>
-            <span class="label">Stall ${index + 1}</span>
-            <strong>${price} BNB</strong>
-        </div>
-        <button type="button" data-stall="${index}" data-price="${price}" class="buyStallBtn">
-            Buy Stall ${index + 1}
-        </button>
-    </div>
-`).join("");
-
-$("explorerLink").href = `https://bscscan.com/address/${CONTRACT}`;
-
-async function ensureWriteReady() {
-    if (!window.ethereum) {
-        say("MetaMask ya compatible wallet install karein.", "bad");
-        return false;
-    }
-    if (!signer) {
-        await connect();
-    }
-    if (!signer) return false;
-
-    const network = await provider.getNetwork();
-    if (Number(network.chainId) !== BSC_CHAIN_ID) {
-        say("Pehle BNB Smart Chain Mainnet (Chain ID 56) select karein.", "warn");
-        return false;
-    }
-
-    writeContract = new ethers.Contract(CONTRACT, CONTRACT_ABI, signer);
-    return true;
-}
-
-async function runTx(actionLabel, details, fnBuilder) {
-    try {
-        const ready = await ensureWriteReady();
-        if (!ready) return;
-
-        say(`${actionLabel} ke liye wallet me transaction confirm karein...`, "warn");
-        const tx = await fnBuilder(writeContract);
-        say(`Transaction bheja gaya (${short(tx.hash)}). Confirmation ka intezar hai...`, "warn");
-        addHistory(actionLabel, details + " (Pending)", tx.hash);
-
-        await tx.wait();
-        say(`${actionLabel} safaltapoorvak poora hua!`, "good");
-        addHistory(actionLabel, details + " (Confirmed)", tx.hash);
-        await refresh();
-    } catch (error) {
-        say(
-            `${actionLabel} fail hua: ` + (error.shortMessage || error.message || "Error"),
-            "bad"
-        );
-    }
-}
-
-async function inspect(readProvider, account = null) {
-    try {
-        const network = await readProvider.getNetwork();
-
-        $("networkText").textContent =
-            Number(network.chainId) === BSC_CHAIN_ID
-                ? "BNB Smart Chain (56)"
-                : `Wrong Network (${network.chainId})`;
-
-        if (Number(network.chainId) !== BSC_CHAIN_ID) {
-            say("Please select BNB Smart Chain Mainnet (Chain ID 56).", "warn");
-        }
-
-        const [code, block] = await Promise.all([
-            readProvider.getCode(CONTRACT),
-            readProvider.getBlockNumber()
-        ]);
-
-        if (code && code !== "0x") {
-            $("codeText").textContent = "Contract Code Found";
-            $("codeText").className = "value good";
-        } else {
-            $("codeText").textContent = "No Contract Code Found";
-            $("codeText").className = "value bad";
-        }
-
-        $("blockText").textContent = block.toLocaleString("en-IN");
-
-        if (account) {
-            const balance = await readProvider.getBalance(account);
-            $("walletText").textContent = short(account);
-            $("balanceText").textContent =
-                Number(ethers.formatEther(balance)).toFixed(6) + " BNB";
-            $("statusText").textContent = "Wallet Connected";
-            $("adminCard").classList.toggle(
-                "hidden",
-                account.toLowerCase() !== ADMIN.toLowerCase()
-            );
-        } else {
-            $("walletText").textContent = "—";
-            $("balanceText").textContent = "—";
-            $("statusText").textContent = "Public Check Mode";
-            $("adminCard").classList.add("hidden");
-        }
-    } catch (error) {
-        say(
-            "Error: " + (error.shortMessage || error.message || "Unknown Error"),
-            "bad"
-        );
-    }
-}
-
-async function connect() {
-    if (!window.ethereum) {
-        say("MetaMask or compatible wallet not found.", "bad");
-        return;
-    }
-
-    try {
-        await window.ethereum.request({ method: "eth_requestAccounts" });
-        provider = new ethers.BrowserProvider(window.ethereum);
-        signer = await provider.getSigner();
-        const account = await signer.getAddress();
-
-        await inspect(provider, account);
-
-        const network = await provider.getNetwork();
-        if (network.chainId !== BigInt(BSC_CHAIN_ID)) {
-            say("Wallet connected, but selected network is not BSC Mainnet.", "warn");
-        } else {
-            say("Wallet connected. Actions ready (verify contract ABI).", "good");
-        }
-    } catch (error) {
-        say(
-            "Wallet connection failed: " + (error.shortMessage || error.message),
-            "bad"
-        );
-    }
-}
-
-async function refresh() {
-    if (provider && signer) {
-        await inspect(provider, await signer.getAddress());
-    } else {
-        const readOnlyProvider = new ethers.JsonRpcProvider(
-            "https://bsc-dataseed.binance.org/"
-        );
-        await inspect(readOnlyProvider);
-    }
-}
-
-document.querySelectorAll(".buyStallBtn").forEach(btn => {
-    btn.addEventListener("click", async () => {
-        const stallIndex = Number(btn.dataset.stall);
-        const priceBnb = btn.dataset.price;
-        const rawRef = $("referrerInput").value.trim();
-        const referrer = rawRef && ethers.isAddress(rawRef)
-            ? rawRef
-            : ethers.ZeroAddress;
-
-        await runTx(
-            `Buy Stall ${stallIndex + 1}`,
-            `${priceBnb} BNB | Ref: ${short(referrer)}`,
-            contract => contract.buyStall(stallIndex, referrer, {
-                value: ethers.parseEther(priceBnb)
-            })
-        );
-    });
-});
-
-$("claimDailyBtn").addEventListener("click", () =>
-    runTx("Daily Reward Claim", "Claiming daily reward", c => c.claimDailyReward())
-);
-
-$("claimRefBtn").addEventListener("click", () =>
-    runTx("Referral Reward Claim", "Claiming referral reward", c => c.claimReferralReward())
-);
-
-$("withdrawBtn").addEventListener("click", () =>
-    runTx("Withdrawal", "Requesting withdrawal", c => c.withdraw())
-);
-
-$("adminTransferBtn").addEventListener("click", async () => {
-    const to = $("adminToInput").value.trim();
-    const amt = $("adminAmountInput").value.trim();
-    if (!ethers.isAddress(to) || !amt || Number(amt) <= 0) {
-        say("Valid recipient address aur BNB amount daalein.", "bad");
-        return;
-    }
-    await runTx(
-        "Admin Fund Transfer",
-        `${amt} BNB -> ${short(to)}`,
-        c => c.adminTransfer(to, ethers.parseEther(amt))
-    );
-});
-
-$("togglePauseBtn").addEventListener("click", () =>
-    runTx("Smart Contract Admin Control", "Toggling contract state", c => c.setPaused(true))
-);
-
-$("connectBtn").addEventListener("click", connect);
-$("refreshBtn").addEventListener("click", refresh);
-
-if (window.ethereum) {
-    window.ethereum.on?.("accountsChanged", () => location.reload());
-    window.ethereum.on?.("chainChanged", () => location.reload());
-}
-
-refresh();
-
-})();
-
-</script>
-
-</body>
-</html>
+:root {{
+    --bg: #050f1d;
+    --shell: #08182c;
+    --sidebar: #091d36;
+    --card: #0c223e;
+    --card-border: #1d4e78;
+    --green: #22e584;
+    --blue: #38bdf8;
+    --gold: #f5b942;
+    --white: #ffffff;
+    --muted: #9bb4ce;
+    --red: #ff5c77;
+}}
+
+* {{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}}
+
+body {{
+    background: radial-gradient(circle at top left, #0e2c52 0%, var(--bg) 55%);
+    color: var(--white);
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+}}
+
+.ap
