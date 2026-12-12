@@ -97,14 +97,25 @@ body{
   background:linear-gradient(180deg,#25b85d,#178f46);
   color:#fff;
   font-weight:700;
-  font-size:14px;
+  font-size:13px;
   box-shadow:0 0 16px var(--greenGlow);
+}
+.chain-pill.idle{
+  background:#11324c;
+  color:#cbe6fc;
+  border:1px solid #265d87;
+  box-shadow:none;
 }
 .chain-pill.warn{
   background:linear-gradient(180deg,#d98a1c,#9e5d09);
+  color:#fff;
   box-shadow:none;
 }
-button{
+button, a.btn-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
   border:0;
   border-radius:8px;
   padding:9px 14px;
@@ -127,7 +138,7 @@ button.btn-gold-lg{
   background:linear-gradient(180deg,#f5cf67,#d89d1c);
   color:#0b1722;
 }
-button.btn-dark{
+button.btn-dark, a.btn-link.btn-dark{
   background:#133550;
   color:#e4f3ff;
   border:1px solid #265d87;
@@ -251,6 +262,7 @@ label{
   font-size:14px;
   font-weight:600;
   text-align:left;
+  justify-content:flex-start;
 }
 .nav-btn:hover{background:rgba(41,211,255,.1)}
 .nav-btn.active{
@@ -469,25 +481,26 @@ th{color:var(--muted)}
     </div>
 
     <div class="right-controls">
-      <div class="chain-pill warn" id="chainBadge">
-        <span>✓</span>
-        <span id="chainBadgeText">Connect Wallet</span>
+      <div class="chain-pill idle" id="chainBadge">
+        <span id="chainBadgeIcon">●</span>
+        <span id="chainBadgeText">BSC Mainnet (56)</span>
       </div>
       <button class="btn-green" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+      <a class="btn-link btn-dark hidden" id="mmDeepLink" rel="noopener">Open in MetaMask App</a>
       <button class="btn-dark" id="refreshBtn" onclick="refreshAll()" disabled>Refresh</button>
       <button class="btn-dark" id="disconnectBtn" onclick="disconnectWallet()" disabled>Disconnect</button>
     </div>
   </header>
 
   <div style="padding-top:12px;">
-    <div class="tx-bar" id="txBar">Pehle wallet connect karein aur registration poora karein (blank sponsor = ID #1).</div>
+    <div class="tx-bar" id="txBar">Ready. Connect your BSC wallet to register (leaving sponsor blank links to ID #1).</div>
   </div>
 
-  <!-- STEP 1: REGISTRATION GATE (SHURUAAT MEIN REGISTER, FIR ANDAR DASHBOARD) -->
+  <!-- STEP 1: REGISTRATION GATE -->
   <div class="reg-gate" id="registrationGate">
     <div class="reg-box">
       <h2 class="reg-title">REGISTER ACCOUNT</h2>
-      <p class="reg-desc">Confirm your wallet and optional sponsor address before entering the dashboard.</p>
+      <p class="reg-desc">Connect your wallet and confirm your optional sponsor before entering the dashboard.</p>
 
       <div class="steps">
         <div class="step-item active" id="st1">
@@ -505,8 +518,8 @@ th{color:var(--muted)}
       </div>
 
       <div class="kv" style="margin-bottom:12px;">
-        <span>Connected Wallet</span>
-        <strong id="gateWallet">Not Connected</strong>
+        <span>Wallet Status</span>
+        <strong id="gateWallet">Awaiting Connection</strong>
       </div>
 
       <div class="field">
@@ -514,7 +527,7 @@ th{color:var(--muted)}
         <input id="gateSponsorInput" placeholder="0x... (Leave empty for ID #1)">
       </div>
       <p class="muted" style="margin-top:-4px;margin-bottom:14px;">
-        Empty chhodne par seedha <strong>ID #1</strong> (<code>0xB441...e3f1</code>) sponsor set hoga; ek baar register hone ke baad sponsor permanently lock ho jaata hai.
+        If left empty, your account automatically links to <strong>ID #1</strong> (<code>0xB441...e3f1</code>). Once registered, the sponsor is permanently locked.
       </p>
 
       <button class="btn-gold-lg" id="gateRegBtn" onclick="doRegisterUser('gateSponsorInput')" disabled>
@@ -522,7 +535,7 @@ th{color:var(--muted)}
       </button>
 
       <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="muted" id="gateHint">Wallet connect karne ke baad Register button active hoga.</span>
+        <span class="muted" id="gateHint">Click Connect Wallet above to enable Register Account.</span>
         <button class="btn-dark" style="padding:6px 10px;font-size:12px;" onclick="enterDashboardPreview()">
           Open Dashboard
         </button>
@@ -530,7 +543,7 @@ th{color:var(--muted)}
     </div>
   </div>
 
-  <!-- STEP 2: MAIN DASHBOARD (REGISTERED HONE KE BAAD KHULTA HAI) -->
+  <!-- STEP 2: MAIN DASHBOARD -->
   <div class="body-grid hidden" id="dashboardBody">
 
     <nav class="sidebar">
@@ -699,12 +712,4 @@ th{color:var(--muted)}
             <div class="kv"><span>Claimable Referral BNB</span><strong id="ref_claimable">—</strong></div>
             <div class="kv"><span>24h Referral Cooldown</span><strong id="ref_cd">—</strong></div>
             <div style="margin-top:12px;">
-              <button class="btn-green" id="claimRefActionBtn" onclick="doClaimReferral()" disabled>Claim Referral Reward</button>
-            </div>
-          </div>
-
-          <div class="panel">
-            <h3>7-Level Referral Commission Rates</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><t
+              <button class="
