@@ -895,7 +895,7 @@ input {
             <section id="sec-referrals">
                 <div class="panel-card">
                     <h2>Referral Link, Team Summary &amp; Reward Claim</h2>
-                    <label for="referralLink">Your Referral Link (4-Digit Wallet Code)</label>
+                    <label for="referralLink">Your Referral Link</label>
                     <input id="referralLink" type="text" readonly placeholder="Connect wallet to generate link">
 
                     <div class="ref-actions-row">
@@ -938,7 +938,7 @@ input {
                 <div class="panel-card">
                     <h2>7-Level Referral Commission Structure</h2>
                     <p style="font-size:12px;color:var(--muted);">
-                        रेफरल कमीशन दरें (कुल 17.6%) और पात्रता मार्गदर्शिका:
+                        रेफरल कमीशन दरें (कुल 17.6%) और जनरेशन संरचना:
                     </p>
                     <div class="levels-grid" id="levelsGrid"></div>
 
@@ -955,7 +955,7 @@ input {
                             </thead>
                             <tbody id="referralHistoryBody">
                                 <tr>
-                                    <td colspan="4" style="color:var(--muted);text-align:center;">Wallet connect करें या refresh करें ताकि रेफरल क्रेडिट इवेंट्स दिख सकें।</td>
+                                    <td colspan="4" style="color:var(--muted);text-align:center;">Wallet connect करें ताकि आपके रेफरल क्रेडिट इवेंट्स दिख सकें।</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1225,6 +1225,10 @@ let countdownTimerId = null;
 
 function $(id) { return document.getElementById(id); }
 
+function extractErrorMsg(err) {
+    return err?.reason || err?.info?.error?.message || err?.shortMessage || err?.message || "Unknown error";
+}
+
 function safeAddress(raw) {
     if (!raw || typeof raw !== "string") return null;
     let cleaned = raw.trim();
@@ -1320,8 +1324,9 @@ function lastFourCode(addr) {
 }
 
 function buildShortReferralUrl(addr) {
-    const code = lastFourCode(addr);
-    if (!code) return "";
+    const valid = safeAddress(addr);
+    if (!valid) return "";
+    const code = lastFourCode(valid);
     return `${window.location.origin}${window.location.pathname}?ref=${code}`;
 }
 
@@ -1447,9 +1452,7 @@ function showSection(name) {
     if (isAdminLoggedIn) sections.push("admin");
 
     sections.forEach(sec => {
-        const secEl = $("sec-" + sec);
         const navEl = $("nav-" + sec);
-        if (secEl) secEl.classList.remove("hidden");
         if (navEl) navEl.classList.toggle("active", sec === name);
     });
     const target = $("sec-" + name);
@@ -1602,7 +1605,4 @@ async function loadOnChainEvents() {
 
     try {
         const latestBlock = await activeProvider.getBlockNumber();
-        const fromBlock = Math.max(0, latestBlock - 4900);
-
-        const filters = [
-        
+        const fromBlock = Math.max(0, lates
