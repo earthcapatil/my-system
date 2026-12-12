@@ -451,7 +451,7 @@ th{color:var(--muted)}
   </header>
 
   <div style="padding-top:12px;">
-    <div class="tx-bar" id="txBar">Status: Wallet not connected. Sponsor input (optional) set karein ya wallet connect karein.</div>
+    <div class="tx-bar" id="txBar">Status: Wallet not connected. Registration ke baad sponsor permanently lock ho jaata hai (blank = ID #1).</div>
   </div>
 
   <!-- SIDEBAR + CONTENT -->
@@ -541,7 +541,7 @@ th{color:var(--muted)}
           <div class="stall-head">
             <h3>Stall Plans (1 to 8)</h3>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <input id="quickSponsorInput" placeholder="Sponsor address (optional, blank = Wallet 1)" style="width:270px;padding:7px 10px;font-size:12px;">
+              <input id="quickSponsorInput" placeholder="Sponsor address (blank = ID #1 Wallet 1)" style="width:270px;padding:7px 10px;font-size:12px;">
               <button class="btn-dark" id="quickRegBtn" onclick="doRegisterUser('quickSponsorInput')" disabled>Register</button>
             </div>
           </div>
@@ -552,7 +552,7 @@ th{color:var(--muted)}
           <div class="panel">
             <h3>Account & Pool Details</h3>
             <div class="kv"><span>User ID</span><strong id="ov_userId">—</strong></div>
-            <div class="kv"><span>Sponsor</span><strong id="ov_sponsor">—</strong></div>
+            <div class="kv"><span>Sponsor (Locked)</span><strong id="ov_sponsor">—</strong></div>
             <div class="kv"><span>Blocked / Paused</span><strong id="ov_flags">—</strong></div>
             <div class="kv"><span>Main / ROI / Royalty Pool</span><strong id="ov_pools">—</strong></div>
             <div class="kv"><span>Solvency (isSolvent)</span><strong id="ov_solvent">—</strong></div>
@@ -560,7 +560,7 @@ th{color:var(--muted)}
           <div class="panel">
             <h3>Three Wallets & Contract</h3>
             <div class="kv"><span>Contract</span><strong id="ov_contract"></strong></div>
-            <div class="kv"><span>Wallet 1 (Main)</span><strong id="ov_w1"></strong></div>
+            <div class="kv"><span>Wallet 1 (ID #1 / Main)</span><strong id="ov_w1"></strong></div>
             <div class="kv"><span>Wallet 2 (Royalty)</span><strong id="ov_w2"></strong></div>
             <div class="kv"><span>Wallet 3 (Dev)</span><strong id="ov_w3"></strong></div>
             <div class="kv"><span>BscScan</span><strong><a id="ov_bsc" target="_blank" rel="noopener" style="color:var(--cyan);">Open Explorer</a></strong></div>
@@ -578,7 +578,7 @@ th{color:var(--muted)}
               <select id="tabBuySlot" onchange="syncSlotPriceHint()"></select>
             </div>
             <div class="field">
-              <label for="tabBuySponsor">Sponsor Address (optional)</label>
+              <label for="tabBuySponsor">Sponsor Address (first signup only; blank = ID #1)</label>
               <input id="tabBuySponsor" placeholder="0x...">
             </div>
             <p class="muted" id="tabBuyHint">Required: 0.02 BNB</p>
@@ -699,7 +699,4 @@ th{color:var(--muted)}
             <button class="btn-dark" id="fpBtn" onclick="doFundPool()" disabled>Fund Pool</button>
           </div>
         </div>
-      </section>
-
-      <!-- TAB 6: OWNER PANEL -->
-      <sect
+      </sect
