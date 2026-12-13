@@ -11,12 +11,18 @@
     --bg-frame: #07192f;
     --bg-sidebar: #07172b;
     --bg-card: linear-gradient(180deg, rgba(16, 45, 82, 0.92) 0%, rgba(8, 25, 48, 0.96) 100%);
+    --bg-card-alt: linear-gradient(180deg, rgba(13, 37, 68, 0.90) 0%, rgba(6, 19, 37, 0.96) 100%);
     --border-glow: #38bdf8;
     --border-card: #255b8a;
+    --border-soft: rgba(56, 189, 248, 0.24);
     --green: #22e584;
+    --green-bright: #34f595;
     --green-dark: #13a85e;
     --cyan: #38bdf8;
+    --cyan-soft: #7dd3fc;
     --gold: #facc15;
+    --amber: #f59e0b;
+    --purple: #c084fc;
     --red: #ff5c77;
     --text: #ffffff;
     --muted: #b6cde3;
@@ -28,12 +34,19 @@
     padding: 0;
 }
 
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+}
+
 body {
     min-height: 100vh;
     background: radial-gradient(circle at 20% 0%, #10355e 0%, var(--bg-outer) 65%);
     color: var(--text);
     font-family: "Segoe UI", Arial, sans-serif;
     padding: 18px;
+    line-height: 1.45;
 }
 
 .dashboard-shell {
@@ -43,7 +56,9 @@ body {
     border: 2px solid var(--border-glow);
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 0 28px rgba(56, 189, 248, 0.25), 0 22px 60px rgba(0, 0, 0, 0.7);
+    box-shadow:
+        0 0 28px rgba(56, 189, 248, 0.25),
+        0 22px 60px rgba(0, 0, 0, 0.7);
 }
 
 .dashboard-body {
@@ -51,12 +66,14 @@ body {
     min-height: 610px;
 }
 
-/* SIDEBAR */
+/* ============================================================================
+   SIDEBAR NAVIGATION & WALLET FOOTER
+   ============================================================================ */
 .sidebar {
     width: 230px;
     flex-shrink: 0;
     background: linear-gradient(180deg, #0a2240 0%, var(--bg-sidebar) 100%);
-    border-right: 1px solid rgba(56, 189, 248, 0.24);
+    border-right: 1px solid var(--border-soft);
     padding: 18px 14px;
     display: flex;
     flex-direction: column;
@@ -89,6 +106,7 @@ body {
 .nav-item:hover {
     background: rgba(25, 68, 118, 0.85);
     border-color: rgba(56, 189, 248, 0.5);
+    transform: translateX(2px);
 }
 
 .nav-item.active {
@@ -109,13 +127,14 @@ body {
     margin-top: 18px;
     padding: 12px;
     border-radius: 12px;
-    background: rgba(5, 16, 31, 0.8);
-    border: 1px solid rgba(56, 189, 248, 0.22);
+    background: rgba(5, 16, 31, 0.84);
+    border: 1px solid rgba(56, 189, 248, 0.24);
 }
 
 .wallet-addr-label {
     font-size: 11px;
     color: var(--muted);
+    letter-spacing: 0.3px;
 }
 
 .wallet-addr-text {
@@ -126,6 +145,15 @@ body {
     overflow-wrap: anywhere;
 }
 
+.wallet-net-sub {
+    font-size: 11px;
+    color: var(--cyan-soft);
+    margin-bottom: 10px;
+}
+
+/* ============================================================================
+   BUTTONS & ACTION CONTROLS
+   ============================================================================ */
 .btn {
     border: 0;
     border-radius: 9px;
@@ -133,11 +161,16 @@ body {
     font-weight: 700;
     font-size: 13px;
     cursor: pointer;
-    transition: filter 0.18s ease, transform 0.12s ease;
+    transition: filter 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
 }
 
 .btn:hover:not(:disabled) {
     filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .btn:disabled {
@@ -148,28 +181,34 @@ body {
 .btn-green {
     background: linear-gradient(180deg, #2ef28f 0%, var(--green-dark) 100%);
     color: #041622;
+    box-shadow: 0 4px 12px rgba(34, 229, 132, 0.22);
 }
 
 .btn-cyan {
     background: linear-gradient(180deg, #57ccff 0%, #1789d4 100%);
     color: #041622;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.22);
 }
 
 .btn-gold {
     background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
     color: #041622;
+    box-shadow: 0 4px 12px rgba(250, 204, 21, 0.22);
 }
 
 .btn-red {
     background: linear-gradient(180deg, #ff738a 0%, #cf2d4c 100%);
     color: #ffffff;
+    box-shadow: 0 4px 12px rgba(255, 92, 119, 0.22);
 }
 
 .btn-full {
     width: 100%;
 }
 
-/* MAIN AREA */
+/* ============================================================================
+   MAIN CONTENT AREA & BRAND HEADER
+   ============================================================================ */
 .main-area {
     flex: 1;
     padding: 20px 24px;
@@ -272,7 +311,9 @@ body {
     display: block;
 }
 
-/* 4x2 STATS GRID */
+/* ============================================================================
+   4x2 METRICS / STATS GRID
+   ============================================================================ */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(170px, 1fr));
@@ -290,6 +331,12 @@ body {
     gap: 12px;
     min-height: 82px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.stat-card:hover {
+    border-color: rgba(56, 189, 248, 0.65);
+    transform: translateY(-1px);
 }
 
 .stat-icon {
@@ -312,7 +359,15 @@ body {
     overflow-wrap: anywhere;
 }
 
-/* STALL PLANS BOX */
+.stat-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+/* ============================================================================
+   STALL PLANS PANEL (1 TO 8) & 24H CLAIM COUNTDOWN TIMER
+   ============================================================================ */
 .stall-panel {
     border: 2px solid var(--green);
     border-radius: 14px;
@@ -353,10 +408,17 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.stall-slot:hover {
+    border-color: rgba(56, 189, 248, 0.6);
+    transform: translateY(-1px);
 }
 
 .stall-slot.owned {
     border-color: var(--green);
+    box-shadow: inset 0 0 10px rgba(34, 229, 132, 0.12);
 }
 
 .stall-idx {
@@ -375,6 +437,11 @@ body {
 .stall-sub {
     font-size: 11px;
     color: var(--cyan);
+}
+
+.stall-roi-rate {
+    font-size: 10.5px;
+    color: var(--muted);
 }
 
 .claim-timer-badge {
@@ -430,7 +497,9 @@ body {
     cursor: not-allowed;
 }
 
-/* SUB-SECTIONS */
+/* ============================================================================
+   SUB-VIEWS, WITHDRAWAL 90% / 10% SPLIT & OWNER SUB-CARDS
+   ============================================================================ */
 .panel-box {
     background: var(--bg-card);
     border: 1.5px solid var(--border-card);
@@ -439,11 +508,39 @@ body {
     margin-bottom: 16px;
 }
 
+.owner-subcard {
+    background: rgba(6, 20, 38, 0.76);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 14px;
+}
+
+.owner-subcard-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cyan-soft);
+    margin-bottom: 8px;
+}
+
+.owner-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+
 .panel-heading {
     font-size: 18px;
     font-weight: 700;
     color: var(--green);
     margin-bottom: 12px;
+}
+
+.info-banner-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
 }
 
 .amount-row {
@@ -494,6 +591,33 @@ body {
     background: rgba(6, 20, 38, 0.9);
 }
 
+.plan-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.summary-tile {
+    background: var(--bg-card-alt);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.summary-tile-title {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.summary-tile-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cyan-soft);
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
 label {
     display: block;
     font-size: 12px;
@@ -501,7 +625,8 @@ label {
     margin-top: 8px;
 }
 
-input {
+input,
+select {
     width: 100%;
     padding: 10px 12px;
     margin-top: 6px;
@@ -510,6 +635,13 @@ input {
     background: #061426;
     color: #ffffff;
     font-size: 14px;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
 }
 
 .btn-group {
@@ -532,7 +664,8 @@ table {
     min-width: 560px;
 }
 
-th, td {
+th,
+td {
     padding: 11px 12px;
     text-align: left;
     border-bottom: 1px solid rgba(56, 189, 248, 0.15);
@@ -544,7 +677,13 @@ th {
     background: rgba(11, 35, 65, 0.85);
 }
 
-/* BOTTOM BAR */
+tr:last-child td {
+    border-bottom: 0;
+}
+
+/* ============================================================================
+   BOTTOM BAR & RESPONSIVE BREAKPOINTS
+   ============================================================================ */
 .bottom-bar {
     background: linear-gradient(90deg, #071b33 0%, #0d2e54 50%, #071b33 100%);
     border-top: 1px solid rgba(56, 189, 248, 0.25);
@@ -583,6 +722,9 @@ th {
     }
     .stall-grid-8 {
         grid-template-columns: repeat(4, minmax(85px, 1fr));
+    }
+    .owner-two-col {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -642,6 +784,7 @@ th {
 
 <div class="dashboard-shell">
     <div class="dashboard-body">
+        <!-- LEFT SIDEBAR -->
         <aside class="sidebar">
             <div class="nav-stack">
                 <button id="nav-overview" class="nav-item active" onclick="openSection('overview')">
@@ -673,11 +816,13 @@ th {
             <div class="wallet-footer">
                 <div class="wallet-addr-label">Connected Account</div>
                 <div class="wallet-addr-text" id="sidebarAccount">Not Connected</div>
+                <div class="wallet-net-sub" id="sidebarChainStatus">Network: BSC Mainnet (56)</div>
                 <button id="sidebarConnectBtn" class="btn btn-green btn-full" onclick="connectWallet()">Connect Wallet</button>
                 <button class="btn btn-red btn-full" style="margin-top:8px;" onclick="disconnectWallet()">Disconnect</button>
             </div>
         </aside>
 
+        <!-- MAIN WORKSPACE -->
         <main class="main-area">
             <header class="top-bar">
                 <div class="brand-header">
@@ -702,88 +847,6 @@ th {
                 <button class="btn btn-cyan" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboard()">Refresh Data</button>
             </div>
 
-            <!-- OVERVIEW -->
-            <section id="sec-overview" class="section-view active">
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon" style="color:#38bdf8;">👤</div>
-                        <div>
-                            <div class="stat-label">Your Wallet</div>
-                            <div class="stat-value" id="statWallet">-</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="color:#f59e0b;">👛</div>
-                        <div>
-                            <div class="stat-label">BNB Balance</div>
-                            <div class="stat-value" id="statBalance">0.521 BNB</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="color:#22e584;">📈</div>
-                        <div>
-                            <div class="stat-label">Invested (Locked)</div>
-                            <div class="stat-value" id="statInvested">1.28 BNB</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="color:#f59e0b;">🎁</div>
-                        <div>
-                            <div class="stat-label">Claimable Balance</div>
-                            <div class="stat-value" id="statClaimableRef">0.16 BNB</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="color:#c084fc;">👥</div>
-                        <div>
-                            <div class="stat-label">Direct Referrals</div>
-                            <div class="stat-value" id="statDirects">12</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="color:#38bdf8;">📊</div>
-                        <div>
-                            <div class="stat-label">Direct Volume</div>
-                            <div class="stat-value" id="statDirectVol">5.24 BNB</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="color:#22e584;">★</div>
-                        <div>
-                            <div class="stat-label">Level 3 Status</div>
-                            <div class="stat-value" id="statLevel3">Active</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="color:#facc15;">🪙</div>
-                        <div>
-                            <div class="stat-label">Contract Pool</div>
-                            <div class="stat-value" id="statContractPool">12.48 BNB</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="stall-panel">
-                    <div class="stall-panel-header">
-                        <div class="stall-panel-title">Stall Plans (1 to 8)</div>
-                        <div id="stallHint" style="font-size:12px;color:var(--muted);">24h claim timer per stall • Principal is non-withdrawable</div>
-                    </div>
-                    <div id="overviewStallsGrid" class="stall-grid-8"></div>
-                </div>
-
-                <div id="registerCard" class="panel-box" style="margin-top:16px;">
-                    <div class="panel-heading">Account Registration</div>
-                    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">
-                        Enter a sponsor wallet address (optional — defaults to referral link or main upline wallet) and register your account on BSC.
-                    </p>
-                    <label for="sponsorInput">Sponsor Wallet Address (Optional)</label>
-                    <input id="sponsorInput" type="text" placeholder="0x... (leave blank for default upline)">
-                    <div class="btn-group">
-                        <bu
+            <!-- ================================================================
+                 SECTION 1: OVERVIEW
+                 ==========
