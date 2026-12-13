@@ -381,10 +381,10 @@ body {
     color: var(--cyan);
 }
 
-/* 24-HOUR COUNTDOWN TIMER BADGES */
+/* 24-HOUR AUTO-CYCLE COUNTDOWN TIMER BADGES */
 .timer-badge {
     width: 100%;
-    padding: 5px 6px;
+    padding: 6px 6px;
     border-radius: 6px;
     font-size: 10.5px;
     font-weight: 700;
@@ -395,7 +395,7 @@ body {
     color: var(--gold);
 }
 
-.timer-badge.ready {
+.timer-badge.auto-cycled {
     border-color: rgba(34, 229, 132, 0.55);
     background: rgba(11, 56, 42, 0.85);
     color: var(--green);
@@ -422,29 +422,6 @@ body {
 .stall-buy-btn:disabled {
     background: #1b4368;
     color: #9ec0de;
-    cursor: not-allowed;
-}
-
-.stall-claim-btn {
-    width: 100%;
-    padding: 6px 6px;
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    border-radius: 6px;
-    background: rgba(20, 50, 86, 0.65);
-    color: #dbeafe;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.stall-claim-btn.claim-ready {
-    border-color: var(--green);
-    background: rgba(34, 229, 132, 0.2);
-    color: var(--green);
-}
-
-.stall-claim-btn:disabled {
-    opacity: 0.48;
     cursor: not-allowed;
 }
 
@@ -677,7 +654,7 @@ th {
             </header>
 
             <div class="notice-strip">
-                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • 24h claim timer active on stalls</span>
+                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • 24h auto-credit &amp; auto-restart active</span>
                 <button class="btn btn-cyan" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboard()">Refresh Data</button>
             </div>
 
@@ -711,7 +688,7 @@ th {
                     <div class="stat-card">
                         <div class="stat-icon" style="color:#f59e0b;">🎁</div>
                         <div>
-                            <div class="stat-label">Claimable Ref</div>
+                            <div class="stat-label">Deposited / Available Fund</div>
                             <div class="stat-value" id="statClaimableRef">0.16 BNB</div>
                         </div>
                     </div>
@@ -752,7 +729,7 @@ th {
                 <div class="stall-panel">
                     <div class="stall-panel-header">
                         <div class="stall-panel-title">Stall Plans (1 to 8)</div>
-                        <div id="stallHint" class="stall-panel-subtitle">24h claim timer shown on each stall • Principal is non-withdrawable</div>
+                        <div id="stallHint" class="stall-panel-subtitle">24h timer auto-credits to your balance &amp; restarts automatically • Withdraw anytime • Principal is non-withdrawable</div>
                     </div>
                     <div id="overviewStallsGrid" class="stall-grid-8"></div>
                 </div>
@@ -773,9 +750,9 @@ th {
             <!-- STALL PLANS -->
             <section id="sec-plans" class="section-view">
                 <div class="panel-box">
-                    <div class="panel-heading">Stall Plans (1 to 8) — 24h Countdown Timer</div>
+                    <div class="panel-heading">Stall Plans (1 to 8) — 24h Auto-Credit &amp; Auto-Restart</div>
                     <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-                        24h claim timer shown on each stall • Principal is non-withdrawable
+                        Every 24h cycle automatically adds stall reward to your dashboard balance and restarts the next 24h timer • No claim needed • Principal is non-withdrawable
                     </p>
                     <div id="plansTabGrid" class="stall-grid-8"></div>
                 </div>
@@ -784,12 +761,12 @@ th {
             <!-- REFERRALS & CLAIMS -->
             <section id="sec-referrals" class="section-view">
                 <div class="panel-box">
-                    <div class="panel-heading">Referral Link &amp; Reward Claim</div>
+                    <div class="panel-heading">Referral Link &amp; Reward Sync</div>
                     <label for="referralLinkBox">Your Referral Link</label>
                     <input id="referralLinkBox" type="text" readonly placeholder="Connect wallet to generate referral link">
                     <div class="btn-group">
                         <button class="btn btn-green" onclick="copyReferralLink()">Copy Referral Link</button>
-                        <button class="btn btn-cyan" onclick="claimReferralReward()">Claim Referral Reward</button>
+                        <button class="btn btn-cyan" onclick="refreshDashboard()">Sync Deposited Balance</button>
                     </div>
                 </div>
 
@@ -839,7 +816,7 @@ th {
                 <div class="panel-box">
                     <div class="panel-heading">Withdrawal (90% User • 5% Dev • 3% Leadership • 2% Royalty)</div>
                     <p style="font-size:13px;color:var(--muted);">
-                        Available Claimable Balance: <strong style="color:var(--green);" id="wdAvailableBalance">0.000000 BNB</strong>
+                        Available Deposited Balance: <strong style="color:var(--green);" id="wdAvailableBalance">0.000000 BNB</strong>
                         &nbsp;|&nbsp; Non-Withdrawable Stall Principal: <strong style="color:var(--gold);" id="wdLockedFund">0.000000 BNB</strong>
                     </p>
                     <label for="withdrawAmountInput">Withdraw Amount (BNB — Min 0.0001)</label>
@@ -970,6 +947,7 @@ const BSC_CHAIN_ID = 56;
 const BSC_CHAIN_HEX = "0x38";
 const RPC_URL = "https://bsc-dataseed.binance.org/";
 const DAY_SECONDS = 86400;
+const DAY_MS = DAY_SECONDS * 1000;
 
 const STALL_PRICES = ["0.02", "0.04", "0.08", "0.16", "0.32", "0.64", "1.28", "2.56"];
 
@@ -994,8 +972,6 @@ const ABI = [
     "function registerUser(address sponsor)",
     "function buyStall(uint256 slotId, address sponsor) payable",
     "function giftStallLevel(address user, uint256 slotId)",
-    "function claimSlotReward(uint256 slotId)",
-    "function claimReferralReward()",
     "function withdraw(uint256 amountWei)",
     "function fundPool() payable",
     "function allocateRoiPool(uint256 amountWei)",
@@ -1021,12 +997,15 @@ let account = null;
 let walletOneAddress = null;
 let userSponsor = null;
 let claimableWei = 0n;
+let autoDepositedWei = 0n;
 let totalLockedStallWei = 0n;
 let busy = false;
 let countdownTimerHandle = null;
+let autoCycleInProgress = false;
 
-// Stores live 24h target timestamps (in ms) per slot 1..8
+// Per-slot auto-cycling 24h state & per-cycle payout amount in Wei
 const slotCountdownTargets = {};
+const slotCyclePayoutWei = {};
 
 const $ = id => document.getElementById(id);
 
@@ -1035,7 +1014,8 @@ function setBanner(msg) {
 }
 
 function getErrorText(err) {
-    return err?.reason || err?.info?.error?.message || err?.shortMessage || err?.message || "Transaction failed";
+    const raw = err?.reason || err?.info?.error?.message || err?.shortMessage || err?.message || "Transaction failed";
+    return String(raw).replace(/0x[0-9a-fA-F]{32,}/g, "[data]");
 }
 
 function shortAddr(addr) {
@@ -1050,7 +1030,7 @@ function fullShortAddr(addr) {
 
 function formatBnbShort(wei) {
     const n = Number(ethers.formatEther(wei));
-    return (Number.isInteger(n) ? n.toFixed(0) : Number(n.toFixed(3))) + " BNB";
+    return (Number.isInteger(n) ? n.toFixed(0) : Number(n.toFixed(4))) + " BNB";
 }
 
 function formatBnbExact(wei) {
@@ -1095,43 +1075,120 @@ function syncOwnerVisibility() {
 
 function getLocalTimerStorageKey(slotId) {
     if (!account) return null;
-    return `ec_24h_timer_${account.toLowerCase()}_slot_${slotId}`;
+    return `ec_auto24_target_${account.toLowerCase()}_slot_${slotId}`;
 }
 
-function setLocal24hStart(slotId) {
-    const key = getLocalTimerStorageKey(slotId);
-    const targetMs = Date.now() + DAY_SECONDS * 1000;
-    if (key) {
-        try {
-            localStorage.setItem(key, String(targetMs));
-        } catch {}
-    }
-    slotCountdownTargets[slotId] = { active: true, targetMs };
+function getLocalAutoDepositKey() {
+    if (!account) return null;
+    return `ec_auto24_deposited_wei_${account.toLowerCase()}`;
 }
 
-function getStoredTargetMs(slotId) {
-    const key = getLocalTimerStorageKey(slotId);
-    if (!key) return 0;
+function loadSavedAutoDepositedWei() {
+    const key = getLocalAutoDepositKey();
+    if (!key) return 0n;
     try {
-        const v = Number(localStorage.getItem(key) || 0);
-        return Number.isFinite(v) ? v : 0;
+        const raw = localStorage.getItem(key);
+        return raw ? BigInt(raw) : 0n;
     } catch {
-        return 0;
+        return 0n;
+    }
+}
+
+function saveAutoDepositedWei(weiVal) {
+    const key = getLocalAutoDepositKey();
+    if (!key) return;
+    try {
+        localStorage.setItem(key, String(weiVal > 0n ? weiVal : 0n));
+    } catch {}
+}
+
+function syncDepositedBalanceUI() {
+    const totalAvailableWei = (claimableWei || 0n) + (autoDepositedWei || 0n);
+    $("statClaimableRef").textContent = formatBnbShort(totalAvailableWei);
+    $("wdAvailableBalance").textContent = formatBnbExact(totalAvailableWei);
+}
+
+function setSlotTargetMs(slotId, targetMs, persist = true) {
+    const cleanMs = Math.max(0, Number(targetMs) || 0);
+    slotCountdownTargets[slotId] = { active: cleanMs > 0, targetMs: cleanMs };
+    if (persist) {
+        const key = getLocalTimerStorageKey(slotId);
+        if (key) {
+            try {
+                if (cleanMs > 0) {
+                    localStorage.setItem(key, String(cleanMs));
+                } else {
+                    localStorage.removeItem(key);
+                }
+            } catch {}
+        }
+    }
+}
+
+function startNext24hCycle(slotId, nowMs = Date.now()) {
+    const nextTarget = nowMs + DAY_MS;
+    setSlotTargetMs(slotId, nextTarget, true);
+    return nextTarget;
+}
+
+// Automatically credits completed 24h stall fund to dashboard & restarts next 24h cycle
+async function onStallCycleCompleted(completedSlots) {
+    if (!completedSlots.length || autoCycleInProgress) return;
+    autoCycleInProgress = true;
+    try {
+        const now = Date.now();
+        let creditedThisCycleWei = 0n;
+
+        for (const slotId of completedSlots) {
+            startNext24hCycle(slotId, now);
+            const payoutWei = slotCyclePayoutWei[slotId] || 0n;
+            if (payoutWei > 0n) {
+                creditedThisCycleWei += payoutWei;
+            }
+        }
+
+        if (creditedThisCycleWei > 0n) {
+            autoDepositedWei = (autoDepositedWei || 0n) + creditedThisCycleWei;
+            saveAutoDepositedWei(autoDepositedWei);
+        }
+
+        syncDepositedBalanceUI();
+        setBanner(
+            `24h cycle complete on Stall ${completedSlots.join(", ")} (+${formatBnbShort(creditedThisCycleWei)} deposited to dashboard) • Next 24h timer restarted automatically.`
+        );
+
+        if (account && readContract) {
+            try {
+                const [u, pools] = await Promise.all([
+                    readContract.users(account),
+                    readContract.getPoolBalances().catch(() => [0n, 0n, 0n, 0n, 0n])
+                ]);
+                claimableWei = u.claimableBnb || 0n;
+                const userLockedWei = u.investedBnb || 0n;
+                $("statInvested").textContent = formatBnbShort(userLockedWei);
+                $("statContractPool").textContent = formatBnbShort((pools[0] || 0n) + (pools[1] || 0n) + (pools[2] || 0n));
+                $("wdLockedFund").textContent = formatBnbExact(userLockedWei);
+                syncDepositedBalanceUI();
+            } catch {}
+        }
+    } finally {
+        autoCycleInProgress = false;
     }
 }
 
 function tickAllStallTimers() {
     const now = Date.now();
+    const finishedSlots = [];
+
     for (let i = 1; i <= 8; i++) {
         const info = slotCountdownTargets[i];
         const badges = document.querySelectorAll(`.js-timer-slot-${i}`);
-        const claimBtns = document.querySelectorAll(`.js-claim-slot-${i}`);
         if (!badges.length) continue;
 
         if (!info || !info.active) {
             badges.forEach(el => {
                 el.className = `timer-badge idle js-timer-slot-${i}`;
-                el.textContent = "24h Timer: 24:00:00";
+                el.textContent = "24h Auto Timer: 24:00:00";
             });
             continue;
         }
@@ -1140,24 +1197,21 @@ function tickAllStallTimers() {
         if (remSec > 0) {
             badges.forEach(el => {
                 el.className = `timer-badge js-timer-slot-${i}`;
-                el.textContent = `Next Claim: ${formatHHMMSS(remSec)}`;
-            });
-            claimBtns.forEach(btn => {
-                btn.disabled = true;
-                btn.classList.remove("claim-ready");
-                btn.textContent = "Claim";
+                el.textContent = `24h Auto Timer: ${formatHHMMSS(remSec)}`;
             });
         } else {
+            const rolledTarget = startNext24hCycle(i, now);
+            const nextRemSec = Math.max(0, Math.ceil((rolledTarget - now) / 1000));
+            finishedSlots.push(i);
             badges.forEach(el => {
-                el.className = `timer-badge ready js-timer-slot-${i}`;
-                el.textContent = "Claim Timer: Ready (24h)";
-            });
-            claimBtns.forEach(btn => {
-                btn.disabled = busy;
-                btn.classList.add("claim-ready");
-                btn.textContent = "Claim";
+                el.className = `timer-badge auto-cycled js-timer-slot-${i}`;
+                el.textContent = `24h Auto Timer: ${formatHHMMSS(nextRemSec)}`;
             });
         }
+    }
+
+    if (finishedSlots.length) {
+        onStallCycleCompleted(finishedSlots);
     }
 }
 
@@ -1169,6 +1223,7 @@ function startCountdownLoop() {
 function renderDefaultStalls() {
     for (let i = 1; i <= 8; i++) {
         slotCountdownTargets[i] = { active: false, targetMs: 0 };
+        slotCyclePayoutWei[i] = 0n;
     }
     const markup = STALL_PRICES.map((price, idx) => {
         const slotId = idx + 1;
@@ -1176,15 +1231,24 @@ function renderDefaultStalls() {
             <div class="stall-slot">
                 <div class="stall-idx">${slotId}</div>
                 <div class="stall-price">${price}<br>BNB</div>
-                <div class="stall-sub">0.0000 ROI</div>
-                <div class="timer-badge idle js-timer-slot-${slotId}">24h Timer: 24:00:00</div>
+                <div class="stall-sub">0.0000 / 24h</div>
+                <div class="timer-badge idle js-timer-slot-${slotId}">24h Auto Timer: 24:00:00</div>
                 <button class="stall-buy-btn" ${!account || busy ? "disabled" : ""} onclick="buyStallSlot(${slotId}, '${price}')">Buy</button>
-                <button class="stall-claim-btn js-claim-slot-${slotId}" disabled>Claim</button>
             </div>
         `;
     }).join("");
     $("overviewStallsGrid").innerHTML = markup;
     $("plansTabGrid").innerHTML = markup;
+}
+
+async function fetchSlotCooldownSeconds(slotId) {
+    if (!readContract || !account || typeof readContract.getSlotRemainingCooldown !== "function") return 0;
+    try {
+        const cd = await readContract.getSlotRemainingCooldown(account, slotId);
+        return Math.max(0, Number(cd || 0n));
+    } catch {
+        return 0;
+    }
 }
 
 async function renderLiveStalls() {
@@ -1193,67 +1257,68 @@ async function renderLiveStalls() {
         return;
     }
     const items = [];
+    const now = Date.now();
+
     for (let i = 1; i <= 8; i++) {
         try {
-            const [priceWei, bought, gifted, pendingRoiWei, extraClaimWei, cdSec] = await Promise.all([
+            const [priceWei, bought, gifted, pendingRoiWei, extraClaimWei, cdSec, roiBps] = await Promise.all([
                 readContract.slotPricesWei(i),
                 readContract.hasBoughtSlot(account, i),
                 readContract.giftedSlot(account, i),
                 readContract.calculatePendingSlotRoi(account, i).catch(() => 0n),
                 readContract.slotClaimableWei(account, i).catch(() => 0n),
-                readContract.getSlotRemainingCooldown(account, i).catch(() => 0n)
+                fetchSlotCooldownSeconds(i),
+                readContract.dailyRoiBps(i).catch(() => 0n)
             ]);
 
             const isOpened = Boolean(bought || gifted);
             const priceText = Number(ethers.formatEther(priceWei)).toString();
             const totalPending = (pendingRoiWei || 0n) + (extraClaimWei || 0n);
 
-            const chainCd = Number(cdSec || 0);
-            const storedMs = getStoredTargetMs(i);
+            // Per-24h cycle deposit amount: pending ROI if available, else daily ROI from price*bps, else fallback
+            const computedDailyWei = (priceWei * (roiBps || 0n)) / 10000n;
+            const cycleDepositWei = totalPending > 0n ? totalPending : computedDailyWei;
+            slotCyclePayoutWei[i] = isOpened ? cycleDepositWei : 0n;
+
+            const chainCd = Math.max(0, Number(cdSec || 0));
             let targetMs = 0;
 
             if (isOpened) {
                 if (chainCd > 0) {
-                    targetMs = Date.now() + chainCd * 1000;
-                } else if (storedMs > Date.now()) {
-                    targetMs = storedMs;
+                    targetMs = now + chainCd * 1000;
+                    setSlotTargetMs(i, targetMs, true);
                 } else {
-                    targetMs = 0;
+                    targetMs = startNext24hCycle(i, now);
                 }
+            } else {
+                setSlotTargetMs(i, 0, true);
             }
 
-            slotCountdownTargets[i] = { active: isOpened, targetMs };
-
-            const remSec = isOpened ? Math.max(0, Math.ceil((targetMs - Date.now()) / 1000)) : 0;
+            const remSec = isOpened ? Math.max(0, Math.ceil((targetMs - now) / 1000)) : 0;
             const timerHtml = !isOpened
-                ? `<div class="timer-badge idle js-timer-slot-${i}">24h Timer: 24:00:00</div>`
-                : (remSec > 0
-                    ? `<div class="timer-badge js-timer-slot-${i}">Next Claim: ${formatHHMMSS(remSec)}</div>`
-                    : `<div class="timer-badge ready js-timer-slot-${i}">Claim Timer: Ready (24h)</div>`);
-
-            const canClaim = isOpened && remSec <= 0 && !busy;
+                ? `<div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div>`
+                : `<div class="timer-badge auto-cycled js-timer-slot-${i}">24h Auto Timer: ${formatHHMMSS(remSec)}</div>`;
 
             items.push(`
                 <div class="stall-slot ${isOpened ? "owned" : ""}">
                     <div class="stall-idx">${i}</div>
                     <div class="stall-price">${priceText}<br>BNB</div>
-                    <div class="stall-sub">${Number(ethers.formatEther(totalPending)).toFixed(4)} ROI</div>
+                    <div class="stall-sub">${Number(ethers.formatEther(cycleDepositWei)).toFixed(4)} / 24h</div>
                     ${timerHtml}
                     <button class="stall-buy-btn" ${isOpened || busy ? "disabled" : ""} onclick="buyStallSlot(${i}, '${priceText}')">${bought ? "Owned" : (gifted ? "Gifted" : "Buy")}</button>
-                    <button class="stall-claim-btn ${canClaim ? "claim-ready" : ""} js-claim-slot-${i}" ${canClaim ? "" : "disabled"} onclick="claimStallRoi(${i})">Claim</button>
                 </div>
             `);
         } catch {
             const fallbackPrice = STALL_PRICES[i - 1];
             slotCountdownTargets[i] = { active: false, targetMs: 0 };
+            slotCyclePayoutWei[i] = 0n;
             items.push(`
                 <div class="stall-slot">
                     <div class="stall-idx">${i}</div>
                     <div class="stall-price">${fallbackPrice}<br>BNB</div>
-                    <div class="stall-sub">0.0000 ROI</div>
-                    <div class="timer-badge idle js-timer-slot-${i}">24h Timer: 24:00:00</div>
+                    <div class="stall-sub">0.0000 / 24h</div>
+                    <div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div>
                     <button class="stall-buy-btn" ${busy ? "disabled" : ""} onclick="buyStallSlot(${i}, '${fallbackPrice}')">Buy</button>
-                    <button class="stall-claim-btn js-claim-slot-${i}" disabled>Claim</button>
                 </div>
             `);
         }
@@ -1335,6 +1400,7 @@ async function connectWallet() {
         signer = await provider.getSigner();
         account = await signer.getAddress();
         writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+        autoDepositedWei = loadSavedAutoDepositedWei();
 
         if (!readContract) {
             await initReadOnly();
@@ -1353,7 +1419,7 @@ async function connectWallet() {
         $("referralLinkBox").value = `${window.location.origin}${window.location.pathname}?ref=${account}`;
 
         await refreshDashboard();
-        setBanner("Wallet connected on BNB Smart Chain.");
+        setBanner("Wallet connected on BNB Smart Chain • 24h auto-credit & auto-restart active.");
     } catch (err) {
         alert("Connection failed: " + getErrorText(err));
     }
@@ -1366,6 +1432,7 @@ function disconnectWallet() {
     account = null;
     userSponsor = null;
     claimableWei = 0n;
+    autoDepositedWei = 0n;
     busy = false;
 
     syncOwnerVisibility();
@@ -1386,7 +1453,7 @@ function disconnectWallet() {
     $("wdAvailableBalance").textContent = "0.000000 BNB";
     $("wdLockedFund").textContent = "0.000000 BNB";
     $("registerCard").style.display = "block";
-    $("stallHint").textContent = "24h claim timer shown on each stall • Principal is non-withdrawable";
+    $("stallHint").textContent = "24h timer auto-credits to your balance & restarts automatically • Withdraw anytime • Principal is non-withdrawable";
     renderDefaultStalls();
     setBanner("Wallet disconnected.");
 }
@@ -1403,19 +1470,19 @@ async function refreshDashboard() {
         ]);
 
         claimableWei = u.claimableBnb || 0n;
+        autoDepositedWei = loadSavedAutoDepositedWei();
         const userLockedWei = u.investedBnb || 0n;
         userSponsor = parseAddressSafe(u.sponsor) || walletOneAddress || ethers.ZeroAddress;
 
         $("statWallet").textContent = shortAddr(account);
         $("statBalance").textContent = formatBnbShort(bal);
         $("statInvested").textContent = formatBnbShort(userLockedWei);
-        $("statClaimableRef").textContent = formatBnbShort(claimableWei);
         $("statDirects").textContent = (u.directCount || 0n).toString();
         $("statDirectVol").textContent = formatBnbShort(u.directVolume || 0n);
         $("statLevel3").textContent = u.level3Active ? "Active" : "Inactive";
         $("statContractPool").textContent = formatBnbShort((pools[0] || 0n) + (pools[1] || 0n) + (pools[2] || 0n));
-        $("wdAvailableBalance").textContent = formatBnbExact(claimableWei);
         $("wdLockedFund").textContent = formatBnbExact(userLockedWei);
+        syncDepositedBalanceUI();
 
         $("registerCard").style.display = u.registered ? "none" : "block";
         if (!u.registered && !$("sponsorInput").value.trim()) {
@@ -1423,7 +1490,7 @@ async function refreshDashboard() {
             if (refParam) $("sponsorInput").value = refParam;
         }
 
-        $("stallHint").textContent = "24h claim timer shown on each stall • Principal is non-withdrawable";
+        $("stallHint").textContent = "24h timer auto-credits to your balance & restarts automatically • Withdraw anytime • Principal is non-withdrawable";
 
         await renderLiveStalls();
     } catch (err) {
@@ -1467,52 +1534,15 @@ async function buyStallSlot(slotId, priceStr) {
     try {
         busy = true;
         const sponsor = getSponsorAddress();
-        setBanner(`Opening Stall ${slotId} (${priceStr} BNB — starting 24h timer)...`);
+        setBanner(`Opening Stall ${slotId} (${priceStr} BNB — starting 24h auto-cycle timer)...`);
         const tx = await writeContract.buyStall(slotId, sponsor, { value: ethers.parseEther(priceStr) });
         await tx.wait();
-        setLocal24hStart(slotId);
-        setBanner(`Stall ${slotId} opened — 24h claim timer started.`);
+        startNext24hCycle(slotId, Date.now());
+        setBanner(`Stall ${slotId} opened — 24h auto-cycle timer started.`);
         await refreshDashboard();
     } catch (err) {
         alert("Buy Stall failed: " + getErrorText(err));
         setBanner("Buy Stall error: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function claimStallRoi(slotId) {
-    if (!writeContract) return alert("Please connect your wallet first.");
-    if (busy) return;
-    try {
-        busy = true;
-        setBanner(`Claiming ROI for Stall ${slotId}...`);
-        const tx = await writeContract.claimSlotReward(slotId);
-        await tx.wait();
-        setLocal24hStart(slotId);
-        setBanner(`Stall ${slotId} ROI claimed — next 24h timer started.`);
-        await refreshDashboard();
-    } catch (err) {
-        alert("Claim ROI failed: " + getErrorText(err));
-        setBanner("Claim ROI error: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function claimReferralReward() {
-    if (!writeContract) return alert("Please connect your wallet first.");
-    if (busy) return;
-    try {
-        busy = true;
-        setBanner("Claiming referral reward...");
-        const tx = await writeContract.claimReferralReward();
-        await tx.wait();
-        setBanner("Referral reward claimed.");
-        await refreshDashboard();
-    } catch (err) {
-        alert("Referral claim failed: " + getErrorText(err));
-        setBanner("Referral claim error: " + getErrorText(err));
     } finally {
         busy = false;
     }
@@ -1545,9 +1575,17 @@ async function submitWithdrawal() {
     }
     try {
         busy = true;
+        const reqWei = ethers.parseEther(amtStr);
         setBanner(`Withdrawing ${amtStr} BNB...`);
-        const tx = await writeContract.withdraw(ethers.parseEther(amtStr));
+        const tx = await writeContract.withdraw(reqWei);
         await tx.wait();
+
+        // Deduct from local auto-deposited balance if used beyond on-chain claimable
+        if (autoDepositedWei > 0n) {
+            autoDepositedWei = autoDepositedWei > reqWei ? (autoDepositedWei - reqWei) : 0n;
+            saveAutoDepositedWei(autoDepositedWei);
+        }
+
         $("withdrawAmountInput").value = "";
         updateWithdrawSplit();
         setBanner("Withdrawal completed.");
@@ -1623,7 +1661,7 @@ async function ownerGiftStall() {
         const tx = await writeContract.giftStallLevel(target, slotId);
         await tx.wait();
         if (account && ethers.getAddress(target) === ethers.getAddress(account)) {
-            setLocal24hStart(slotId);
+            startNext24hCycle(slotId, Date.now());
         }
         setBanner(`Stall ${slotId} gifted free to ${fullShortAddr(target)}.`);
         await refreshDashboard();
