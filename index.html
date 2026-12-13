@@ -677,7 +677,7 @@ th {
             </header>
 
             <div class="notice-strip">
-                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • 24h claim timer active on stalls</span>
+                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • Direct owner fund recovery enabled</span>
                 <button class="btn btn-cyan" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboard()">Refresh Data</button>
             </div>
 
@@ -701,9 +701,9 @@ th {
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon" style="color:#22e584;">🔒</div>
+                        <div class="stat-icon" style="color:#22e584;">📈</div>
                         <div>
-                            <div class="stat-label">Locked Stall Fund</div>
+                            <div class="stat-label">Invested</div>
                             <div class="stat-value" id="statInvested">1.28 BNB</div>
                         </div>
                     </div>
@@ -752,7 +752,7 @@ th {
                 <div class="stall-panel">
                     <div class="stall-panel-header">
                         <div class="stall-panel-title">Stall Plans (1 to 8)</div>
-                        <div id="stallHint" class="stall-panel-subtitle">24h claim timer shown on each stall • Principal is non-withdrawable</div>
+                        <div id="stallHint" class="stall-panel-subtitle">24h claim timer shown on each stall • Connect wallet to buy or claim</div>
                     </div>
                     <div id="overviewStallsGrid" class="stall-grid-8"></div>
                 </div>
@@ -775,7 +775,7 @@ th {
                 <div class="panel-box">
                     <div class="panel-heading">Stall Plans (1 to 8) — 24h Countdown Timer</div>
                     <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-                        24h claim timer shown on each stall • Principal is non-withdrawable
+                        24h claim timer shown on each stall • Select any stall to buy or claim
                     </p>
                     <div id="plansTabGrid" class="stall-grid-8"></div>
                 </div>
@@ -840,7 +840,6 @@ th {
                     <div class="panel-heading">Withdrawal (90% User • 5% Dev • 3% Leadership • 2% Royalty)</div>
                     <p style="font-size:13px;color:var(--muted);">
                         Available Claimable Balance: <strong style="color:var(--green);" id="wdAvailableBalance">0.000000 BNB</strong>
-                        &nbsp;|&nbsp; Non-Withdrawable Stall Principal: <strong style="color:var(--gold);" id="wdLockedFund">0.000000 BNB</strong>
                     </p>
                     <label for="withdrawAmountInput">Withdraw Amount (BNB — Min 0.0001)</label>
                     <input id="withdrawAmountInput" type="number" step="0.0001" min="0.0001" placeholder="0.0001" oninput="updateWithdrawSplit()">
@@ -867,10 +866,10 @@ th {
                             </div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-icon">🔒</div>
+                            <div class="stat-icon">🛡</div>
                             <div>
-                                <div class="stat-label">Total Locked Stalls</div>
-                                <div class="stat-value" id="ownerLockedStalls">-</div>
+                                <div class="stat-label">Solvency</div>
+                                <div class="stat-value" id="ownerSolvencyStatus">-</div>
                             </div>
                         </div>
                         <div class="stat-card">
@@ -930,17 +929,15 @@ th {
                             </div>
                         </div>
 
-                        <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Funds Recovery (Stall Funds Locked)</div>
-                            <p style="font-size:12px;color:var(--gold);margin-bottom:4px;">
-                                Stall purchase funds remain locked for users and cannot be recovered.
-                            </p>
+                        <div class="panel-box" style="margin-bottom:0;border-color:var(--gold);">
+                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Funds Recovery (Direct Owner Recovery)</div>
                             <label for="ownerRecoverAddress">Recipient Wallet (0x...)</label>
                             <input id="ownerRecoverAddress" type="text" placeholder="0x...">
                             <label for="ownerRecoverAmount">Amount (BNB)</label>
                             <input id="ownerRecoverAmount" type="number" step="0.0001" min="0.0001" placeholder="0.01">
                             <div class="btn-group">
-                                <button class="btn btn-red" onclick="ownerRecoverFunds()">Recover Non-Locked Funds</button>
+                                <button class="btn btn-gold" type="button" onclick="fillMyWalletForRecovery()">Use My Connected Wallet</button>
+                                <button class="btn btn-red" type="button" onclick="ownerRecoverFunds()">Recover Funds</button>
                             </div>
                         </div>
 
@@ -981,7 +978,6 @@ const ABI = [
     "function paused() view returns(bool)",
     "function users(address) view returns(uint256 userId,bool registered,bool sponsorLocked,bool blocked,address sponsor,uint256 directCount,uint256 directVolume,uint256 investedBnb,uint256 claimableBnb,bool level3Active,uint256 lastClaimedMilestoneIndex,uint256 lastActionTimestamp)",
     "function getPoolBalances() view returns(uint256,uint256,uint256,uint256,uint256)",
-    "function totalAccountedFunds() view returns(uint256)",
     "function isSolvent() view returns(bool)",
     "function getSlotRemainingCooldown(address,uint256) view returns(uint256)",
     "function calculatePendingSlotRoi(address,uint256) view returns(uint256)",
@@ -1021,11 +1017,9 @@ let account = null;
 let walletOneAddress = null;
 let userSponsor = null;
 let claimableWei = 0n;
-let totalLockedStallWei = 0n;
 let busy = false;
 let countdownTimerHandle = null;
 
-// Stores live 24h target timestamps (in ms) per slot 1..8
 const slotCountdownTargets = {};
 
 const $ = id => document.getElementById(id);
@@ -1284,13 +1278,12 @@ async function initReadOnly() {
         readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
         walletOneAddress = parseAddressSafe(await readContract.WALLET_1_MAIN().catch(() => null));
 
-        const [pools, lockedStallFunds, paused] = await Promise.all([
+        const [pools, solvent, paused] = await Promise.all([
             readContract.getPoolBalances().catch(() => [0n, 0n, 0n, 0n, 0n]),
-            readContract.totalAccountedFunds().catch(() => 0n),
+            readContract.isSolvent().catch(() => true),
             readContract.paused().catch(() => false)
         ]);
 
-        totalLockedStallWei = lockedStallFunds || 0n;
         const mainPool = pools[0] || 0n;
         const roiPool = pools[1] || 0n;
         const royaltyPool = pools[2] || 0n;
@@ -1299,7 +1292,7 @@ async function initReadOnly() {
             $("statContractPool").textContent = formatBnbShort(mainPool + roiPool + royaltyPool);
         }
         $("ownerPausedStatus").textContent = paused ? "Paused" : "Active";
-        $("ownerLockedStalls").textContent = formatBnbShort(totalLockedStallWei);
+        $("ownerSolvencyStatus").textContent = solvent ? "Solvent" : "Check Funds";
         $("ownerRoiPool").textContent = formatBnbShort(roiPool);
         $("ownerRoyaltyPool").textContent = formatBnbShort(royaltyPool);
 
@@ -1352,6 +1345,10 @@ async function connectWallet() {
         $("networkBadgeText").textContent = "Connected on BSC";
         $("referralLinkBox").value = `${window.location.origin}${window.location.pathname}?ref=${account}`;
 
+        if (isOwnerAccount() && !$("ownerRecoverAddress").value.trim()) {
+            $("ownerRecoverAddress").value = account;
+        }
+
         await refreshDashboard();
         setBanner("Wallet connected on BNB Smart Chain.");
     } catch (err) {
@@ -1384,9 +1381,8 @@ function disconnectWallet() {
     $("statDirectVol").textContent = "5.24 BNB";
     $("statLevel3").textContent = "Active";
     $("wdAvailableBalance").textContent = "0.000000 BNB";
-    $("wdLockedFund").textContent = "0.000000 BNB";
     $("registerCard").style.display = "block";
-    $("stallHint").textContent = "24h claim timer shown on each stall • Principal is non-withdrawable";
+    $("stallHint").textContent = "24h claim timer shown on each stall • Connect wallet to buy or claim";
     renderDefaultStalls();
     setBanner("Wallet disconnected.");
 }
@@ -1403,19 +1399,17 @@ async function refreshDashboard() {
         ]);
 
         claimableWei = u.claimableBnb || 0n;
-        const userLockedWei = u.investedBnb || 0n;
         userSponsor = parseAddressSafe(u.sponsor) || walletOneAddress || ethers.ZeroAddress;
 
         $("statWallet").textContent = shortAddr(account);
         $("statBalance").textContent = formatBnbShort(bal);
-        $("statInvested").textContent = formatBnbShort(userLockedWei);
+        $("statInvested").textContent = formatBnbShort(u.investedBnb || 0n);
         $("statClaimableRef").textContent = formatBnbShort(claimableWei);
         $("statDirects").textContent = (u.directCount || 0n).toString();
         $("statDirectVol").textContent = formatBnbShort(u.directVolume || 0n);
         $("statLevel3").textContent = u.level3Active ? "Active" : "Inactive";
         $("statContractPool").textContent = formatBnbShort((pools[0] || 0n) + (pools[1] || 0n) + (pools[2] || 0n));
         $("wdAvailableBalance").textContent = formatBnbExact(claimableWei);
-        $("wdLockedFund").textContent = formatBnbExact(userLockedWei);
 
         $("registerCard").style.display = u.registered ? "none" : "block";
         if (!u.registered && !$("sponsorInput").value.trim()) {
@@ -1423,7 +1417,7 @@ async function refreshDashboard() {
             if (refParam) $("sponsorInput").value = refParam;
         }
 
-        $("stallHint").textContent = "24h claim timer shown on each stall • Principal is non-withdrawable";
+        $("stallHint").textContent = "24h claim timer shown on each stall • Connect wallet to buy or claim";
 
         await renderLiveStalls();
     } catch (err) {
@@ -1609,6 +1603,14 @@ function checkOwnerAccess() {
     return true;
 }
 
+function fillMyWalletForRecovery() {
+    if (!account) {
+        return alert("Please connect your wallet first.");
+    }
+    $("ownerRecoverAddress").value = account;
+    setBanner(`Recipient set to connected wallet ${fullShortAddr(account)}.`);
+}
+
 async function ownerGiftStall() {
     if (!checkOwnerAccess() || busy) return;
     const target = parseAddressSafe($("ownerGiftAddress").value);
@@ -1693,26 +1695,17 @@ async function ownerRecoverFunds() {
     if (!to) return alert("Enter a valid recipient address.");
     if (!amtStr || Number(amtStr) <= 0) return alert("Enter a valid BNB amount.");
 
-    const reqWei = ethers.parseEther(amtStr);
-    const contractBalWei = await readProvider.getBalance(CONTRACT_ADDRESS);
-    const maxRecoverableWei = contractBalWei > totalLockedStallWei
-        ? (contractBalWei - totalLockedStallWei)
-        : 0n;
-
-    if (reqWei > maxRecoverableWei) {
-        return alert(
-            `Cannot recover locked stall funds. Max non-locked recoverable amount is ${Number(ethers.formatEther(maxRecoverableWei)).toFixed(6)} BNB.`
-        );
-    }
-
     try {
         busy = true;
+        const reqWei = ethers.parseEther(amtStr);
+        setBanner(`Sending recovery transaction (${amtStr} BNB) to ${fullShortAddr(to)}...`);
         const tx = await writeContract.emergencyRecoverFunds(to, reqWei);
         await tx.wait();
-        setBanner(`Recovered ${amtStr} BNB (locked stall funds protected).`);
+        setBanner(`Recovered ${amtStr} BNB to ${fullShortAddr(to)}.`);
         await refreshDashboard();
     } catch (err) {
         alert("Funds recovery failed: " + getErrorText(err));
+        setBanner("Funds recovery error: " + getErrorText(err));
     } finally {
         busy = false;
     }
