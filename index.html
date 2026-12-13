@@ -352,7 +352,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    gap: 7px;
+    gap: 6px;
 }
 
 .stall-slot.owned {
@@ -375,6 +375,24 @@ body {
 .stall-sub {
     font-size: 11px;
     color: var(--cyan);
+}
+
+.claim-timer-badge {
+    width: 100%;
+    padding: 3px 5px;
+    border-radius: 5px;
+    background: rgba(250, 204, 21, 0.12);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    color: var(--gold);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.claim-timer-badge.ready {
+    background: rgba(34, 229, 132, 0.14);
+    border-color: rgba(34, 229, 132, 0.45);
+    color: var(--green);
 }
 
 .stall-buy-btn {
@@ -428,10 +446,52 @@ body {
     margin-bottom: 12px;
 }
 
-.form-grid-2 {
+.amount-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.amount-row input {
+    margin-top: 0;
+    flex: 1;
+}
+
+.split-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(240px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin: 14px 0 12px 0;
+}
+
+.split-box {
+    background: rgba(6, 20, 38, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.split-label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.split-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--green);
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.split-bar {
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    margin-top: 10px;
+    background: rgba(6, 20, 38, 0.9);
 }
 
 label {
@@ -523,9 +583,6 @@ th {
     }
     .stall-grid-8 {
         grid-template-columns: repeat(4, minmax(85px, 1fr));
-    }
-    .form-grid-2 {
-        grid-template-columns: 1fr;
     }
 }
 
@@ -641,7 +698,7 @@ th {
             </header>
 
             <div class="notice-strip">
-                <span id="statusBanner">Ready on BNB Smart Chain Mainnet</span>
+                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • Principal stays in plan • Withdrawal split: 90% Wallet / 10% Allocation</span>
                 <button class="btn btn-cyan" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboard()">Refresh Data</button>
             </div>
 
@@ -667,7 +724,7 @@ th {
                     <div class="stat-card">
                         <div class="stat-icon" style="color:#22e584;">📈</div>
                         <div>
-                            <div class="stat-label">Invested</div>
+                            <div class="stat-label">Invested (Locked)</div>
                             <div class="stat-value" id="statInvested">1.28 BNB</div>
                         </div>
                     </div>
@@ -675,7 +732,7 @@ th {
                     <div class="stat-card">
                         <div class="stat-icon" style="color:#f59e0b;">🎁</div>
                         <div>
-                            <div class="stat-label">Claimable Ref</div>
+                            <div class="stat-label">Claimable Balance</div>
                             <div class="stat-value" id="statClaimableRef">0.16 BNB</div>
                         </div>
                     </div>
@@ -716,7 +773,7 @@ th {
                 <div class="stall-panel">
                     <div class="stall-panel-header">
                         <div class="stall-panel-title">Stall Plans (1 to 8)</div>
-                        <div id="stallHint" style="font-size:12px;color:var(--muted);">Connect wallet to buy stalls or claim ROI</div>
+                        <div id="stallHint" style="font-size:12px;color:var(--muted);">24h claim timer per stall • Principal is non-withdrawable</div>
                     </div>
                     <div id="overviewStallsGrid" class="stall-grid-8"></div>
                 </div>
@@ -729,798 +786,4 @@ th {
                     <label for="sponsorInput">Sponsor Wallet Address (Optional)</label>
                     <input id="sponsorInput" type="text" placeholder="0x... (leave blank for default upline)">
                     <div class="btn-group">
-                        <button id="registerActionBtn" class="btn btn-green" onclick="registerUserAccount()">Register Account</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- STALL PLANS -->
-            <section id="sec-plans" class="section-view">
-                <div class="panel-box">
-                    <div class="panel-heading">Stall Plans (1 to 8) — Purchase &amp; Claim ROI</div>
-                    <div id="plansTabGrid" class="stall-grid-8"></div>
-                </div>
-            </section>
-
-            <!-- REFERRALS & CLAIMS -->
-            <section id="sec-referrals" class="section-view">
-                <div class="panel-box">
-                    <div class="panel-heading">Referral Link &amp; Reward Claim</div>
-                    <label for="referralLinkBox">Your Referral Link</label>
-                    <input id="referralLinkBox" type="text" readonly placeholder="Connect wallet to generate referral link">
-                    <div class="btn-group">
-                        <button class="btn btn-green" onclick="copyReferralLink()">Copy Referral Link</button>
-                        <button class="btn btn-cyan" onclick="claimReferralReward()">Claim Referral Reward</button>
-                    </div>
-                </div>
-
-                <div class="panel-box">
-                    <div class="panel-heading">Referral Commission Rates</div>
-                    <div class="table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Level</th>
-                                    <th>Rate</th>
-                                </tr>
-                            </thead>
-                            <tbody id="referralRatesBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TRANSACTIONS -->
-            <section id="sec-transactions" class="section-view">
-                <div class="panel-box">
-                    <div class="panel-heading">Recent Contract Events</div>
-                    <div class="btn-group" style="margin-top:0;margin-bottom:14px;">
-                        <button class="btn btn-cyan" onclick="loadRecentEvents()">Load Recent Events</button>
-                        <button class="btn btn-green" onclick="refreshDashboard()">Refresh All</button>
-                    </div>
-                    <div class="table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Event</th>
-                                    <th>Block</th>
-                                    <th>Transaction Hash</th>
-                                </tr>
-                            </thead>
-                            <tbody id="eventsBody">
-                                <tr><td colspan="3">Click "Load Recent Events" to fetch contract logs.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- WITHDRAWAL -->
-            <section id="sec-withdrawal" class="section-view">
-                <div class="panel-box">
-                    <div class="panel-heading">Withdrawal (90% User • 5% Dev • 3% Leadership • 2% Royalty)</div>
-                    <p style="font-size:13px;color:var(--muted);">
-                        Available Claimable Balance: <strong style="color:var(--green);" id="wdAvailableBalance">0.000000 BNB</strong>
-                    </p>
-                    <label for="withdrawAmountInput">Withdraw Amount (BNB — Min 0.0001)</label>
-                    <input id="withdrawAmountInput" type="number" step="0.0001" min="0.0001" placeholder="0.0001" oninput="updateWithdrawSplit()">
-                    <p id="withdrawSplitText" style="font-size:13px;color:var(--cyan);margin-top:6px;">
-                        Net User (90%): 0.000000 BNB • Dev (5%): 0.000000 BNB • Leadership (3%): 0.000000 BNB • Royalty (2%): 0.000000 BNB
-                    </p>
-                    <div class="btn-group">
-                        <button class="btn btn-green" onclick="submitWithdrawal()">Withdraw BNB</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- OWNER PANEL (ONLY VISIBLE WHEN WALLET 1 IS CONNECTED) -->
-            <section id="sec-owner" class="section-view">
-                <div class="panel-box" style="border-color:var(--gold);">
-                    <div class="panel-heading" style="color:var(--gold);">Owner Controls (Wallet 1)</div>
-
-                    <div class="stats-grid" style="margin-bottom:14px;">
-                        <div class="stat-card">
-                            <div class="stat-icon">⏸</div>
-                            <div>
-                                <div class="stat-label">Paused Status</div>
-                                <div class="stat-value" id="ownerPausedStatus">-</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">🛡</div>
-                            <div>
-                                <div class="stat-label">Solvency</div>
-                                <div class="stat-value" id="ownerSolvencyStatus">-</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">💧</div>
-                            <div>
-                                <div class="stat-label">ROI Pool</div>
-                                <div class="stat-value" id="ownerRoiPool">-</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">👑</div>
-                            <div>
-                                <div class="stat-label">Royalty Pool</div>
-                                <div class="stat-value" id="ownerRoyaltyPool">-</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-grid-2">
-                        <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Fund Transfer &amp; ROI Allocation</div>
-                            <label for="ownerFundAmount">Amount (BNB)</label>
-                            <input id="ownerFundAmount" type="number" step="0.0001" min="0.0001" placeholder="0.1">
-                            <div class="btn-group">
-                                <button class="btn btn-gold" onclick="ownerFundPool()">Fund Pool (BNB)</button>
-                                <button class="btn btn-cyan" onclick="ownerAllocateRoiPool()">Allocate ROI Pool</button>
-                            </div>
-                        </div>
-
-                        <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">User Block / Unblock</div>
-                            <label for="ownerBlockAddress">Target User Wallet (0x...)</label>
-                            <input id="ownerBlockAddress" type="text" placeholder="0x...">
-                            <div class="btn-group">
-                                <button class="btn btn-red" onclick="ownerSetBlocked(true)">Block User</button>
-                                <button class="btn btn-green" onclick="ownerSetBlocked(false)">Unblock User</button>
-                            </div>
-                        </div>
-
-                        <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Funds Recovery</div>
-                            <label for="ownerRecoverAddress">Recipient Wallet (0x...)</label>
-                            <input id="ownerRecoverAddress" type="text" placeholder="0x...">
-                            <label for="ownerRecoverAmount">Amount (BNB)</label>
-                            <input id="ownerRecoverAmount" type="number" step="0.0001" min="0.0001" placeholder="0.01">
-                            <div class="btn-group">
-                                <button class="btn btn-red" onclick="ownerRecoverFunds()">Recover Funds</button>
-                            </div>
-                        </div>
-
-                        <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Contract Pause Control</div>
-                            <p style="font-size:12px;color:var(--muted);">Pause or resume contract execution.</p>
-                            <div class="btn-group">
-                                <button class="btn btn-red" onclick="ownerSetPaused(true)">Pause Contract</button>
-                                <button class="btn btn-green" onclick="ownerSetPaused(false)">Unpause Contract</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <footer class="bottom-bar">
-        <span class="check-badge">✓</span>
-        <span>Secure • Transparent • On BNB Smart Chain</span>
-    </footer>
-</div>
-
-<script>
-const CONTRACT_ADDRESS = "0x71bf61E8DA02FB80Aad8ddb3AF8EdC91E40D7e67";
-const BSC_CHAIN_ID = 56;
-const BSC_CHAIN_HEX = "0x38";
-const RPC_URL = "https://bsc-dataseed.binance.org/";
-
-const STALL_PRICES = ["0.02", "0.04", "0.08", "0.16", "0.32", "0.64", "1.28", "2.56"];
-
-const ABI = [
-    "function WALLET_1_MAIN() view returns(address)",
-    "function WALLET_2_ROYALTY() view returns(address)",
-    "function WALLET_3_DEV() view returns(address)",
-    "function nextUserId() view returns(uint256)",
-    "function paused() view returns(bool)",
-    "function users(address) view returns(uint256 userId,bool registered,bool sponsorLocked,bool blocked,address sponsor,uint256 directCount,uint256 directVolume,uint256 investedBnb,uint256 claimableBnb,bool level3Active,uint256 lastClaimedMilestoneIndex,uint256 lastActionTimestamp)",
-    "function getPoolBalances() view returns(uint256,uint256,uint256,uint256,uint256)",
-    "function isSolvent() view returns(bool)",
-    "function getSlotRemainingCooldown(address,uint256) view returns(uint256)",
-    "function calculatePendingSlotRoi(address,uint256) view returns(uint256)",
-    "function slotPricesWei(uint256) view returns(uint256)",
-    "function dailyRoiBps(uint256) view returns(uint256)",
-    "function referralRatesBps(uint256) view returns(uint256)",
-    "function hasBoughtSlot(address,uint256) view returns(bool)",
-    "function giftedSlot(address,uint256) view returns(bool)",
-    "function slotClaimableWei(address,uint256) view returns(uint256)",
-    "function registerUser(address sponsor)",
-    "function buyStall(uint256 slotId, address sponsor) payable",
-    "function claimSlotReward(uint256 slotId)",
-    "function claimReferralReward()",
-    "function withdraw(uint256 amountWei)",
-    "function fundPool() payable",
-    "function allocateRoiPool(uint256 amountWei)",
-    "function setUserBlocked(address user, bool blocked)",
-    "function emergencyRecoverFunds(address to, uint256 amountWei)",
-    "function setPaused(bool _paused)",
-    "event UserRegistered(address indexed user,uint256 indexed userId,address indexed sponsor,bool sponsorLocked)",
-    "event UserBlockStatusChanged(address indexed user,bool blocked)",
-    "event StallPurchased(address indexed user,address indexed sponsor,uint256 indexed slotId,uint256 amountWei,uint256 purchasedAt)",
-    "event ReferralCredited(address indexed fromUser,address indexed receiver,uint256 level,uint256 amountWei)",
-    "event ReferralRewardClaimed(address indexed user,uint256 amountWei,uint256 nextAllowedTimestamp)",
-    "event SlotRewardClaimed(address indexed user,uint256 indexed slotId,uint256 roiAmountWei,uint256 manualBonusWei,uint256 totalPaidWei,uint256 nextAllowedTimestamp)",
-    "event Withdrawn(address indexed user,uint256 totalWei,uint256 netWei,uint256 devWei,uint256 royaltyDirectWei,uint256 royaltyPoolWeiAdded)"
-];
-
-let provider = null;
-let signer = null;
-let writeContract = null;
-let readProvider = null;
-let readContract = null;
-let account = null;
-let walletOneAddress = null;
-let userSponsor = null;
-let claimableWei = 0n;
-let busy = false;
-
-const $ = id => document.getElementById(id);
-
-function setBanner(msg) {
-    $("statusBanner").textContent = msg;
-}
-
-function getErrorText(err) {
-    return err?.reason || err?.info?.error?.message || err?.shortMessage || err?.message || "Transaction failed";
-}
-
-function shortAddr(addr) {
-    if (!addr || addr === ethers.ZeroAddress) return "-";
-    return addr.slice(0, 4) + "..." + addr.slice(-3);
-}
-
-function fullShortAddr(addr) {
-    if (!addr || addr === ethers.ZeroAddress) return "-";
-    return addr.slice(0, 6) + "..." + addr.slice(-4);
-}
-
-function formatBnbShort(wei) {
-    const n = Number(ethers.formatEther(wei));
-    return (Number.isInteger(n) ? n.toFixed(0) : Number(n.toFixed(3))) + " BNB";
-}
-
-function formatBnbExact(wei) {
-    return Number(ethers.formatEther(wei)).toFixed(6) + " BNB";
-}
-
-function parseAddressSafe(val) {
-    if (!val || typeof val !== "string") return null;
-    const trimmed = val.trim();
-    if (!trimmed) return null;
-    try {
-        return ethers.getAddress(trimmed);
-    } catch {
-        return null;
-    }
-}
-
-function isOwnerAccount() {
-    if (!account || !walletOneAddress) return false;
-    try {
-        return ethers.getAddress(account) === ethers.getAddress(walletOneAddress);
-    } catch {
-        return false;
-    }
-}
-
-function syncOwnerVisibility() {
-    const isOwner = isOwnerAccount();
-    $("ownerNav").style.display = isOwner ? "flex" : "none";
-    if (!isOwner && $("sec-owner").classList.contains("active")) {
-        openSection("overview");
-    }
-}
-
-function openSection(sectionName) {
-    if (sectionName === "owner" && !isOwnerAccount()) {
-        sectionName = "overview";
-    }
-    const allNavs = ["overview", "plans", "referrals", "transactions", "withdrawal", "owner"];
-    allNavs.forEach(name => {
-        const navBtn = name === "owner" ? $("ownerNav") : $("nav-" + name);
-        const secEl = $("sec-" + name);
-        if (navBtn) navBtn.classList.toggle("active", name === sectionName);
-        if (secEl) secEl.classList.toggle("active", name === sectionName);
-    });
-}
-
-function renderDefaultStalls() {
-    const markup = STALL_PRICES.map((price, idx) => {
-        const slotId = idx + 1;
-        return `
-            <div class="stall-slot">
-                <div class="stall-idx">${slotId}</div>
-                <div class="stall-price">${price}<br>BNB</div>
-                <button class="stall-buy-btn" ${!account || busy ? "disabled" : ""} onclick="buyStallSlot(${slotId}, '${price}')">Buy</button>
-            </div>
-        `;
-    }).join("");
-    $("overviewStallsGrid").innerHTML = markup;
-    $("plansTabGrid").innerHTML = markup;
-}
-
-async function renderLiveStalls() {
-    if (!readContract || !account) {
-        renderDefaultStalls();
-        return;
-    }
-    const items = [];
-    for (let i = 1; i <= 8; i++) {
-        try {
-            const [priceWei, bought, gifted, pendingRoiWei, extraClaimWei, cdSec] = await Promise.all([
-                readContract.slotPricesWei(i),
-                readContract.hasBoughtSlot(account, i),
-                readContract.giftedSlot(account, i),
-                readContract.calculatePendingSlotRoi(account, i).catch(() => 0n),
-                readContract.slotClaimableWei(account, i).catch(() => 0n),
-                readContract.getSlotRemainingCooldown(account, i).catch(() => 0n)
-            ]);
-            const priceText = Number(ethers.formatEther(priceWei)).toString();
-            const totalPending = (pendingRoiWei || 0n) + (extraClaimWei || 0n);
-            const canClaim = (bought || gifted) && Number(cdSec || 0) <= 0 && !busy;
-
-            items.push(`
-                <div class="stall-slot ${bought ? "owned" : ""}">
-                    <div class="stall-idx">${i}</div>
-                    <div class="stall-price">${priceText}<br>BNB</div>
-                    <div class="stall-sub">${Number(ethers.formatEther(totalPending)).toFixed(4)} ROI</div>
-                    <button class="stall-buy-btn" ${bought || busy ? "disabled" : ""} onclick="buyStallSlot(${i}, '${priceText}')">${bought ? "Owned" : "Buy"}</button>
-                    <button class="stall-claim-btn" ${canClaim ? "" : "disabled"} onclick="claimStallRoi(${i})">${Number(cdSec || 0) > 0 ? "Wait" : "Claim"}</button>
-                </div>
-            `);
-        } catch {
-            const fallbackPrice = STALL_PRICES[i - 1];
-            items.push(`
-                <div class="stall-slot">
-                    <div class="stall-idx">${i}</div>
-                    <div class="stall-price">${fallbackPrice}<br>BNB</div>
-                    <button class="stall-buy-btn" ${busy ? "disabled" : ""} onclick="buyStallSlot(${i}, '${fallbackPrice}')">Buy</button>
-                </div>
-            `);
-        }
-    }
-    const html = items.join("");
-    $("overviewStallsGrid").innerHTML = html;
-    $("plansTabGrid").innerHTML = html;
-}
-
-async function renderReferralRates() {
-    const tbody = $("referralRatesBody");
-    if (!readContract) return;
-    const rows = [];
-    for (let lvl = 0; lvl < 7; lvl++) {
-        try {
-            const bps = await readContract.referralRatesBps(lvl);
-            rows.push(`<tr><td>Level ${lvl + 1}</td><td>${(Number(bps) / 100).toFixed(2)}%</td></tr>`);
-        } catch {}
-    }
-    if (rows.length) {
-        tbody.innerHTML = rows.join("");
-    }
-}
-
-async function initReadOnly() {
-    try {
-        readProvider = new ethers.JsonRpcProvider(RPC_URL);
-        readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
-        walletOneAddress = parseAddressSafe(await readContract.WALLET_1_MAIN().catch(() => null));
-
-        const [pools, solvent, paused] = await Promise.all([
-            readContract.getPoolBalances().catch(() => [0n, 0n, 0n, 0n, 0n]),
-            readContract.isSolvent().catch(() => true),
-            readContract.paused().catch(() => false)
-        ]);
-
-        const mainPool = pools[0] || 0n;
-        const roiPool = pools[1] || 0n;
-        const royaltyPool = pools[2] || 0n;
-
-        if (!account) {
-            $("statContractPool").textContent = formatBnbShort(mainPool + roiPool + royaltyPool);
-        }
-        $("ownerPausedStatus").textContent = paused ? "Paused" : "Active";
-        $("ownerSolvencyStatus").textContent = solvent ? "Solvent" : "Check Funds";
-        $("ownerRoiPool").textContent = formatBnbShort(roiPool);
-        $("ownerRoyaltyPool").textContent = formatBnbShort(royaltyPool);
-
-        await renderReferralRates();
-    } catch (e) {
-        console.error(e);
-    }
-}
-
-async function connectWallet() {
-    try {
-        if (!window.ethereum) {
-            alert("Web3 wallet not found.");
-            return;
-        }
-        provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-
-        let network = await provider.getNetwork();
-        if (Number(network.chainId) !== BSC_CHAIN_ID) {
-            try {
-                await window.ethereum.request({
-                    method: "wallet_switchEthereumChain",
-                    params: [{ chainId: BSC_CHAIN_HEX }]
-                });
-                provider = new ethers.BrowserProvider(window.ethereum);
-            } catch (err) {
-                alert("Please switch to BNB Smart Chain Mainnet: " + getErrorText(err));
-                return;
-            }
-        }
-
-        signer = await provider.getSigner();
-        account = await signer.getAddress();
-        writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-
-        if (!readContract) {
-            await initReadOnly();
-        }
-        if (!walletOneAddress && readContract) {
-            walletOneAddress = parseAddressSafe(await readContract.WALLET_1_MAIN().catch(() => null));
-        }
-
-        syncOwnerVisibility();
-
-        $("sidebarAccount").textContent = fullShortAddr(account);
-        $("sidebarConnectBtn").textContent = "Connected";
-        $("topConnectBtn").textContent = fullShortAddr(account);
-        $("networkBadge").classList.remove("offline");
-        $("networkBadgeText").textContent = "Connected on BSC";
-        $("referralLinkBox").value = `${window.location.origin}${window.location.pathname}?ref=${account}`;
-
-        await refreshDashboard();
-        setBanner("Wallet connected on BNB Smart Chain.");
-    } catch (err) {
-        alert("Connection failed: " + getErrorText(err));
-    }
-}
-
-function disconnectWallet() {
-    provider = null;
-    signer = null;
-    writeContract = null;
-    account = null;
-    userSponsor = null;
-    claimableWei = 0n;
-    busy = false;
-
-    syncOwnerVisibility();
-    $("sidebarAccount").textContent = "Not Connected";
-    $("sidebarConnectBtn").textContent = "Connect Wallet";
-    $("topConnectBtn").textContent = "Connect Wallet";
-    $("networkBadge").classList.add("offline");
-    $("networkBadgeText").textContent = "Connect on BSC";
-    $("referralLinkBox").value = "";
-
-    $("statWallet").textContent = "-";
-    $("statBalance").textContent = "0.521 BNB";
-    $("statInvested").textContent = "1.28 BNB";
-    $("statClaimableRef").textContent = "0.16 BNB";
-    $("statDirects").textContent = "12";
-    $("statDirectVol").textContent = "5.24 BNB";
-    $("statLevel3").textContent = "Active";
-    $("wdAvailableBalance").textContent = "0.000000 BNB";
-    $("registerCard").style.display = "block";
-    $("stallHint").textContent = "Connect wallet to buy stalls or claim ROI";
-    renderDefaultStalls();
-    setBanner("Wallet disconnected.");
-}
-
-async function refreshDashboard() {
-    await initReadOnly();
-    if (!account || !provider || !readContract) return;
-
-    try {
-        const [bal, u, pools] = await Promise.all([
-            provider.getBalance(account),
-            readContract.users(account),
-            readContract.getPoolBalances().catch(() => [0n, 0n, 0n, 0n, 0n])
-        ]);
-
-        claimableWei = u.claimableBnb || 0n;
-        userSponsor = parseAddressSafe(u.sponsor) || walletOneAddress || ethers.ZeroAddress;
-
-        $("statWallet").textContent = shortAddr(account);
-        $("statBalance").textContent = formatBnbShort(bal);
-        $("statInvested").textContent = formatBnbShort(u.investedBnb || 0n);
-        $("statClaimableRef").textContent = formatBnbShort(claimableWei);
-        $("statDirects").textContent = (u.directCount || 0n).toString();
-        $("statDirectVol").textContent = formatBnbShort(u.directVolume || 0n);
-        $("statLevel3").textContent = u.level3Active ? "Active" : "Inactive";
-        $("statContractPool").textContent = formatBnbShort((pools[0] || 0n) + (pools[1] || 0n) + (pools[2] || 0n));
-        $("wdAvailableBalance").textContent = formatBnbExact(claimableWei);
-
-        $("registerCard").style.display = u.registered ? "none" : "block";
-        if (!u.registered && !$("sponsorInput").value.trim()) {
-            const refParam = parseAddressSafe(new URLSearchParams(window.location.search).get("ref"));
-            if (refParam) $("sponsorInput").value = refParam;
-        }
-
-        $("stallHint").textContent = u.registered
-            ? "Account active — select a stall to buy or claim"
-            : "Register your account first, then purchase stalls";
-
-        await renderLiveStalls();
-    } catch (err) {
-        setBanner("Sync error: " + getErrorText(err));
-    }
-}
-
-function getSponsorAddress() {
-    if (userSponsor && userSponsor !== ethers.ZeroAddress) return userSponsor;
-    const raw = $("sponsorInput").value.trim();
-    if (raw) {
-        const parsed = parseAddressSafe(raw);
-        if (!parsed) throw new Error("Invalid sponsor wallet address.");
-        return parsed;
-    }
-    return walletOneAddress || ethers.ZeroAddress;
-}
-
-async function registerUserAccount() {
-    if (!writeContract) return alert("Please connect your wallet first.");
-    if (busy) return;
-    try {
-        busy = true;
-        const sponsor = getSponsorAddress();
-        setBanner("Sending registration transaction...");
-        const tx = await writeContract.registerUser(sponsor);
-        await tx.wait();
-        setBanner("Account registered successfully.");
-        await refreshDashboard();
-    } catch (err) {
-        alert("Registration failed: " + getErrorText(err));
-        setBanner("Registration error: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function buyStallSlot(slotId, priceStr) {
-    if (!writeContract) return alert("Please connect your wallet first.");
-    if (busy) return;
-    try {
-        busy = true;
-        const sponsor = getSponsorAddress();
-        setBanner(`Buying Stall ${slotId} (${priceStr} BNB)...`);
-        const tx = await writeContract.buyStall(slotId, sponsor, { value: ethers.parseEther(priceStr) });
-        await tx.wait();
-        setBanner(`Stall ${slotId} purchased.`);
-        await refreshDashboard();
-    } catch (err) {
-        alert("Buy Stall failed: " + getErrorText(err));
-        setBanner("Buy Stall error: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function claimStallRoi(slotId) {
-    if (!writeContract) return alert("Please connect your wallet first.");
-    if (busy) return;
-    try {
-        busy = true;
-        setBanner(`Claiming ROI for Stall ${slotId}...`);
-        const tx = await writeContract.claimSlotReward(slotId);
-        await tx.wait();
-        setBanner(`Stall ${slotId} ROI claimed.`);
-        await refreshDashboard();
-    } catch (err) {
-        alert("Claim ROI failed: " + getErrorText(err));
-        setBanner("Claim ROI error: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function claimReferralReward() {
-    if (!writeContract) return alert("Please connect your wallet first.");
-    if (busy) return;
-    try {
-        busy = true;
-        setBanner("Claiming referral reward...");
-        const tx = await writeContract.claimReferralReward();
-        await tx.wait();
-        setBanner("Referral reward claimed.");
-        await refreshDashboard();
-    } catch (err) {
-        alert("Referral claim failed: " + getErrorText(err));
-        setBanner("Referral claim error: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-function copyReferralLink() {
-    const val = $("referralLinkBox").value;
-    if (!val) return alert("Connect your wallet first.");
-    navigator.clipboard?.writeText(val);
-    setBanner("Referral link copied to clipboard.");
-}
-
-function updateWithdrawSplit() {
-    const v = Number($("withdrawAmountInput").value);
-    if (!Number.isFinite(v) || v <= 0) {
-        $("withdrawSplitText").textContent =
-            "Net User (90%): 0.000000 BNB • Dev (5%): 0.000000 BNB • Leadership (3%): 0.000000 BNB • Royalty (2%): 0.000000 BNB";
-        return;
-    }
-    $("withdrawSplitText").textContent =
-        `Net User (90%): ${(v * 0.9).toFixed(6)} BNB • Dev (5%): ${(v * 0.05).toFixed(6)} BNB • Leadership (3%): ${(v * 0.03).toFixed(6)} BNB • Royalty (2%): ${(v * 0.02).toFixed(6)} BNB`;
-}
-
-async function submitWithdrawal() {
-    if (!writeContract) return alert("Please connect your wallet first.");
-    if (busy) return;
-    const amtStr = $("withdrawAmountInput").value.trim();
-    if (!amtStr || Number(amtStr) < 0.0001) {
-        return alert("Minimum withdrawal amount is 0.0001 BNB.");
-    }
-    try {
-        busy = true;
-        setBanner(`Withdrawing ${amtStr} BNB...`);
-        const tx = await writeContract.withdraw(ethers.parseEther(amtStr));
-        await tx.wait();
-        $("withdrawAmountInput").value = "";
-        updateWithdrawSplit();
-        setBanner("Withdrawal completed.");
-        await refreshDashboard();
-    } catch (err) {
-        alert("Withdrawal failed: " + getErrorText(err));
-        setBanner("Withdrawal error: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function loadRecentEvents() {
-    if (!readContract || !readProvider) return;
-    const tbody = $("eventsBody");
-    tbody.innerHTML = "<tr><td colspan='3'>Loading recent events...</td></tr>";
-    try {
-        const latest = await readProvider.getBlockNumber();
-        const fromBlock = Math.max(0, latest - 4500);
-        const eventNames = [
-            "UserRegistered",
-            "UserBlockStatusChanged",
-            "StallPurchased",
-            "ReferralCredited",
-            "ReferralRewardClaimed",
-            "SlotRewardClaimed",
-            "Withdrawn"
-        ];
-        const logs = [];
-        for (const name of eventNames) {
-            const list = await readContract.queryFilter(name, fromBlock, latest).catch(() => []);
-            for (const ev of list) {
-                logs.push({ name, blockNumber: ev.blockNumber, txHash: ev.transactionHash });
-            }
-        }
-        logs.sort((a, b) => b.blockNumber - a.blockNumber);
-        if (!logs.length) {
-            tbody.innerHTML = "<tr><td colspan='3'>No recent events found in scanned blocks.</td></tr>";
-            return;
-        }
-        tbody.innerHTML = logs.slice(0, 30).map(item => `
-            <tr>
-                <td style="color:var(--cyan);font-weight:700;">${item.name}</td>
-                <td>${item.blockNumber}</td>
-                <td>${fullShortAddr(item.txHash)}</td>
-            </tr>
-        `).join("");
-    } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--red);">${getErrorText(err)}</td></tr>`;
-    }
-}
-
-function checkOwnerAccess() {
-    if (!writeContract || !isOwnerAccount()) {
-        alert("Owner access is restricted to Wallet 1.");
-        return false;
-    }
-    return true;
-}
-
-async function ownerFundPool() {
-    if (!checkOwnerAccess() || busy) return;
-    const amt = $("ownerFundAmount").value.trim();
-    if (!amt || Number(amt) <= 0) return alert("Enter a valid BNB amount.");
-    try {
-        busy = true;
-        const tx = await writeContract.fundPool({ value: ethers.parseEther(amt) });
-        await tx.wait();
-        setBanner(`Pool funded with ${amt} BNB.`);
-        await refreshDashboard();
-    } catch (err) {
-        alert("Fund Pool failed: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function ownerAllocateRoiPool() {
-    if (!checkOwnerAccess() || busy) return;
-    const amt = $("ownerFundAmount").value.trim();
-    if (!amt || Number(amt) <= 0) return alert("Enter a valid BNB amount.");
-    try {
-        busy = true;
-        const tx = await writeContract.allocateRoiPool(ethers.parseEther(amt));
-        await tx.wait();
-        setBanner(`ROI Pool allocated: ${amt} BNB.`);
-        await refreshDashboard();
-    } catch (err) {
-        alert("Allocate ROI Pool failed: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function ownerSetBlocked(blocked) {
-    if (!checkOwnerAccess() || busy) return;
-    const target = parseAddressSafe($("ownerBlockAddress").value);
-    if (!target) return alert("Enter a valid 0x... wallet address.");
-    try {
-        busy = true;
-        const tx = await writeContract.setUserBlocked(target, blocked);
-        await tx.wait();
-        setBanner(`User ${fullShortAddr(target)} ${blocked ? "blocked" : "unblocked"}.`);
-        await refreshDashboard();
-    } catch (err) {
-        alert("Block action failed: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function ownerRecoverFunds() {
-    if (!checkOwnerAccess() || busy) return;
-    const to = parseAddressSafe($("ownerRecoverAddress").value);
-    const amt = $("ownerRecoverAmount").value.trim();
-    if (!to) return alert("Enter a valid recipient address.");
-    if (!amt || Number(amt) <= 0) return alert("Enter a valid BNB amount.");
-    try {
-        busy = true;
-        const tx = await writeContract.emergencyRecoverFunds(to, ethers.parseEther(amt));
-        await tx.wait();
-        setBanner(`Recovered ${amt} BNB to ${fullShortAddr(to)}.`);
-        await refreshDashboard();
-    } catch (err) {
-        alert("Funds recovery failed: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-async function ownerSetPaused(paused) {
-    if (!checkOwnerAccess() || busy) return;
-    try {
-        busy = true;
-        const tx = await writeContract.setPaused(paused);
-        await tx.wait();
-        setBanner(`Contract ${paused ? "paused" : "unpaused"}.`);
-        await refreshDashboard();
-    } catch (err) {
-        alert("Pause action failed: " + getErrorText(err));
-    } finally {
-        busy = false;
-    }
-}
-
-window.addEventListener("DOMContentLoaded", async () => {
-    syncOwnerVisibility();
-    renderDefaultStalls();
-    await initReadOnly();
-    if (window.ethereum) {
-        window.ethereum.on("accountsChanged", () => window.location.reload());
-        window.ethereum.on("chainChanged", () => window.location.reload());
-    }
-});
-</script>
-</body>
-</html>
+                        <bu
