@@ -304,7 +304,7 @@ body {
 
 .stall-buy-btn {
     width: 100%;
-    padding: 7px 8px;
+    padding: 8px 8px;
     border: 0;
     border-radius: 7px;
     background: linear-gradient(180deg, #2ef28f 0%, #15b365 100%);
@@ -312,22 +312,36 @@ body {
     font-size: 13px;
     font-weight: 800;
     cursor: pointer;
+    transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: 0 3px 10px rgba(34, 229, 132, 0.25);
+}
+
+.stall-buy-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(34, 229, 132, 0.38);
+}
+
+.stall-buy-btn:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .stall-buy-btn.active-owned {
     background: rgba(15, 72, 52, 0.95);
     color: #6ee7b7;
     border: 1px solid var(--green);
+    box-shadow: none;
 }
 
 .stall-buy-btn:disabled {
-    opacity: 0.95;
+    opacity: 0.92;
     cursor: not-allowed;
 }
 
-.stall-buy-btn:disabled:not(.active-owned) {
+.stall-buy-btn.busy-btn:disabled {
     background: #1b4368;
     color: #9ec0de;
+    box-shadow: none;
 }
 
 .panel-box {
@@ -975,7 +989,7 @@ function renderDefaultStalls() {
     for (let i = 1; i <= 8; i++) slotCountdownTargets[i] = { active: false, targetMs: 0 };
     const html = STALL_PRICES.map((p, idx) => {
         const id = idx + 1;
-        return `<div class="stall-slot"><div class="stall-idx">${id}</div><div class="stall-price">${p}<br>BNB</div><div class="timer-badge idle js-timer-slot-${id}">24h Auto Timer: 24:00:00</div><button class="stall-buy-btn" ${!account || busy ? "disabled" : ""} onclick="buyStallSlot(${id},'${p}')">Buy</button></div>`;
+        return `<div class="stall-slot"><div class="stall-idx">${id}</div><div class="stall-price">${p}<br>BNB</div><div class="timer-badge idle js-timer-slot-${id}">24h Auto Timer: 24:00:00</div><button class="stall-buy-btn ${busy ? "busy-btn" : ""}" ${busy ? "disabled" : ""} onclick="buyStallSlot(${id},'${p}')">Buy</button></div>`;
     }).join("");
     $("overviewStallsGrid").innerHTML = html;
     $("plansTabGrid").innerHTML = html;
@@ -989,28 +1003,21 @@ async function checkSlotStateMultiSource(userAddr, slotId, purchasedSlotSet, gif
     let cdSec = 0;
 
     if (cleanUser) {
+        const [bHex, gHex, pHex, cHex] = await Promise.all([
+            rawCallWithFallback(iface.encodeFunctionData("hasBoughtSlot", [cleanUser, slotId])).catch(() => null),
+            rawCallWithFallback(iface.encodeFunctionData("giftedSlot", [cleanUser, slotId])).catch(() => null),
+            rawCallWithFallback(iface.encodeFunctionData("slotPurchasedAt", [cleanUser, slotId])).catch(() => null),
+            rawCallWithFallback(iface.encodeFunctionData("getSlotRemainingCooldown", [cleanUser, slotId])).catch(() => null)
+        ]);
+        try { if (bHex) bought = bought || Boolean(iface.decodeFunctionResult("hasBoughtSlot", bHex)[0]); } catch {}
+        try { if (gHex) gifted = gifted || Boolean(iface.decodeFunctionResult("giftedSlot", gHex)[0]); } catch {}
         try {
-            const bHex = await rawCallWithFallback(iface.encodeFunctionData("hasBoughtSlot", [cleanUser, slotId]));
-            if (bHex) bought = bought || Boolean(iface.decodeFunctionResult("hasBoughtSlot", bHex)[0]);
-        } catch {}
-
-        try {
-            const gHex = await rawCallWithFallback(iface.encodeFunctionData("giftedSlot", [cleanUser, slotId]));
-            if (gHex) gifted = gifted || Boolean(iface.decodeFunctionResult("giftedSlot", gHex)[0]);
-        } catch {}
-
-        try {
-            const pHex = await rawCallWithFallback(iface.encodeFunctionData("slotPurchasedAt", [cleanUser, slotId]));
             if (pHex) {
                 purchasedAt = Number(iface.decodeFunctionResult("slotPurchasedAt", pHex)[0] || 0);
                 if (purchasedAt > 0 && !bought && !gifted) bought = true;
             }
         } catch {}
-
-        try {
-            const cHex = await rawCallWithFallback(iface.encodeFunctionData("getSlotRemainingCooldown", [cleanUser, slotId]));
-            if (cHex) cdSec = Math.max(0, Number(iface.decodeFunctionResult("getSlotRemainingCooldown", cHex)[0] || 0));
-        } catch {}
+        try { if (cHex) cdSec = Math.max(0, Number(iface.decodeFunctionResult("getSlotRemainingCooldown", cHex)[0] || 0)); } catch {}
     }
 
     const localOwned = getLocalSlotOwnership(slotId);
@@ -1070,66 +1077,74 @@ async function fetchUserSlotLogs(userAddr) {
 async function renderLiveStalls(preloadedSlotLogs = null) {
     if (!account) { renderDefaultStalls(); return; }
     const slotLogs = preloadedSlotLogs || await fetchUserSlotLogs(account);
-    const items = [], now = Date.now();
+    const now = Date.now();
 
-    for (let i = 1; i <= 8; i++) {
-        try {
-            const state = await checkSlotStateMultiSource(account, i, slotLogs.purchasedSet, slotLogs.giftedSet);
-            const isOpened = Boolean(state.bought || state.gifted);
-            const priceText = STALL_PRICES[i - 1];
-            const k = getLocalTimerStorageKey(i);
-            let savedTarget = 0;
-            if (k) { try { savedTarget = Number(localStorage.getItem(k) || 0); } catch {} }
+    const slotStates = await Promise.all(
+        Array.from({ length: 8 }, (_, idx) =>
+            checkSlotStateMultiSource(account, idx + 1, slotLogs.purchasedSet, slotLogs.giftedSet)
+                .catch(() => {
+                    const localOwned = getLocalSlotOwnership(idx + 1);
+                    return {
+                        bought: localOwned === "bought",
+                        gifted: localOwned === "gifted",
+                        purchasedAt: 0,
+                        cdSec: 0
+                    };
+                })
+        )
+    );
 
-            let targetMs = 0;
-            if (isOpened) {
-                if (savedTarget > now && savedTarget <= now + DAY_MS + 5000) {
-                    targetMs = savedTarget;
-                    setSlotTargetMs(i, targetMs, false);
-                } else if (state.cdSec > 0) {
-                    targetMs = now + Math.min(state.cdSec * 1000, DAY_MS);
-                    setSlotTargetMs(i, targetMs, true);
-                } else {
-                    targetMs = startNext24hCycle(i, now);
-                }
+    const items = slotStates.map((state, idx) => {
+        const i = idx + 1;
+        const isOpened = Boolean(state.bought || state.gifted);
+        const priceText = STALL_PRICES[idx];
+        const k = getLocalTimerStorageKey(i);
+        let savedTarget = 0;
+        if (k) { try { savedTarget = Number(localStorage.getItem(k) || 0); } catch {} }
+
+        let targetMs = 0;
+        if (isOpened) {
+            if (savedTarget > now && savedTarget <= now + DAY_MS + 5000) {
+                targetMs = savedTarget;
+                setSlotTargetMs(i, targetMs, false);
+            } else if (state.cdSec > 0) {
+                targetMs = now + Math.min(state.cdSec * 1000, DAY_MS);
+                setSlotTargetMs(i, targetMs, true);
             } else {
-                setSlotTargetMs(i, 0, true);
+                targetMs = startNext24hCycle(i, now);
             }
-
-            const rem = isOpened ? Math.max(0, Math.ceil((targetMs - now) / 1000)) : 0;
-            const badge = !isOpened
-                ? `<div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div>`
-                : `<div class="timer-badge auto-cycled js-timer-slot-${i}">Active • ${formatHHMMSS(rem)}</div>`;
-            const btnLabel = state.bought ? "Active ✓" : (state.gifted ? "Gifted ✓" : "Buy");
-            items.push(`<div class="stall-slot ${isOpened ? "owned" : ""}"><div class="stall-idx">${i}</div><div class="stall-price">${priceText}<br>BNB</div>${badge}<button class="stall-buy-btn ${isOpened ? "active-owned" : ""}" ${isOpened || busy ? "disabled" : ""} onclick="buyStallSlot(${i},'${priceText}')">${btnLabel}</button></div>`);
-        } catch {
-            const p = STALL_PRICES[i - 1];
-            const localOwned = getLocalSlotOwnership(i);
-            const isOpened = Boolean(localOwned);
-            const badge = isOpened
-                ? `<div class="timer-badge auto-cycled js-timer-slot-${i}">Active • 24:00:00</div>`
-                : `<div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div>`;
-            items.push(`<div class="stall-slot ${isOpened ? "owned" : ""}"><div class="stall-idx">${i}</div><div class="stall-price">${p}<br>BNB</div>${badge}<button class="stall-buy-btn ${isOpened ? "active-owned" : ""}" ${isOpened || busy ? "disabled" : ""} onclick="buyStallSlot(${i},'${p}')">${isOpened ? "Active ✓" : "Buy"}</button></div>`);
+        } else {
+            setSlotTargetMs(i, 0, true);
         }
-    }
+
+        const rem = isOpened ? Math.max(0, Math.ceil((targetMs - now) / 1000)) : 0;
+        const badge = !isOpened
+            ? `<div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div>`
+            : `<div class="timer-badge auto-cycled js-timer-slot-${i}">Active • ${formatHHMMSS(rem)}</div>`;
+        const btnLabel = state.bought ? "Active ✓" : (state.gifted ? "Gifted ✓" : "Buy");
+        const busyCls = (!isOpened && busy) ? "busy-btn" : "";
+        return `<div class="stall-slot ${isOpened ? "owned" : ""}"><div class="stall-idx">${i}</div><div class="stall-price">${priceText}<br>BNB</div>${badge}<button class="stall-buy-btn ${isOpened ? "active-owned" : ""} ${busyCls}" ${isOpened || busy ? "disabled" : ""} onclick="buyStallSlot(${i},'${priceText}')">${btnLabel}</button></div>`;
+    });
+
     const html = items.join("");
     $("overviewStallsGrid").innerHTML = html;
     $("plansTabGrid").innerHTML = html;
 }
 
 async function renderReferralRates() {
-    const rows = [];
-    for (let lvl = 0; lvl < 7; lvl++) {
-        let bps = DEFAULT_REFERRAL_BPS[lvl];
-        try {
-            const hex = await rawCallWithFallback(iface.encodeFunctionData("referralRatesBps", [lvl]));
-            if (hex) {
-                const numBps = Number(iface.decodeFunctionResult("referralRatesBps", hex)[0] || 0);
-                if (Number.isFinite(numBps) && numBps > 0) bps = numBps;
-            }
-        } catch {}
-        rows.push(`<tr><td>Level ${lvl + 1}</td><td>${(bps / 100).toFixed(2)}%</td></tr>`);
-    }
+    const rows = await Promise.all(
+        DEFAULT_REFERRAL_BPS.map(async (defBps, lvl) => {
+            let bps = defBps;
+            try {
+                const hex = await rawCallWithFallback(iface.encodeFunctionData("referralRatesBps", [lvl]));
+                if (hex) {
+                    const numBps = Number(iface.decodeFunctionResult("referralRatesBps", hex)[0] || 0);
+                    if (Number.isFinite(numBps) && numBps > 0) bps = numBps;
+                }
+            } catch {}
+            return `<tr><td>Level ${lvl + 1}</td><td>${(bps / 100).toFixed(2)}%</td></tr>`;
+        })
+    );
     $("referralRatesBody").innerHTML = rows.join("");
 }
 
@@ -1512,6 +1527,13 @@ async function buyStallSlot(slotId, priceStr) {
         account = toChecksumSafe(rawAddr) || ethers.getAddress(rawAddr.trim().toLowerCase());
         const contractAddr = toChecksumSafe(CONTRACT_ADDRESS) || ethers.getAddress(CONTRACT_ADDRESS.trim().toLowerCase());
         writeContract = new ethers.Contract(contractAddr, ABI, signer);
+        syncOwnerVisibility();
+        $("sidebarAccount").textContent = fullShortAddr(account);
+        $("sidebarConnectBtn").textContent = "Connected";
+        $("topConnectBtn").textContent = fullShortAddr(account);
+        $("networkBadge").classList.remove("offline");
+        $("networkBadgeText").textContent = "Connected on BSC";
+        $("referralLinkBox").value = `${window.location.origin}${window.location.pathname}?ref=${account}`;
 
         const u = await safeReadUser(account);
         const onChainSponsor = u && u.sponsor && !sameAddress(u.sponsor, ethers.ZeroAddress)
@@ -1776,6 +1798,12 @@ window.addEventListener("DOMContentLoaded", async () => {
     startCountdownLoop();
     await initReadOnly();
     if (window.ethereum) {
+        try {
+            const existingAccounts = await window.ethereum.request({ method: "eth_accounts" });
+            if (Array.isArray(existingAccounts) && existingAccounts.length > 0) {
+                await connectWallet();
+            }
+        } catch {}
         window.ethereum.on("accountsChanged", () => window.location.reload());
         window.ethereum.on("chainChanged", () => window.location.reload());
     }
