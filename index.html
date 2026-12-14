@@ -599,7 +599,7 @@ const ABI = [
     {"inputs":[{"internalType":"uint256","name":"slotId","type":"uint256"},{"internalType":"address","name":"sponsor","type":"address"}],"name":"buyStall","outputs":[],"stateMutability":"payable","type":"function"},
     {"inputs":[],"name":"claimReferralReward","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"internalType":"uint256","name":"slotId","type":"uint256"}],"name":"claimSlotReward","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[],"name":"constructor","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
     {"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"DevelopmentFundPaid","type":"event"},
     {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"to","type":"address"},{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"remainingBalanceWei","type":"uint256"}],"name":"EmergencyFundsRecovered","type":"event"},
     {"anonymous":false,"inputs":[{"indexed":false,"internalType":"bool","name":"isPaused","type":"bool"}],"name":"EmergencyPausedStateChanged","type":"event"},
@@ -659,7 +659,19 @@ let autoDepositedWei = 0n, onChainClaimableWei = 0n;
 const slotCountdownTargets = {};
 const $ = id => document.getElementById(id);
 const setBanner = m => { $("statusBanner").textContent = m; };
-const getErrorText = e => String(e?.reason || e?.info?.error?.message || e?.shortMessage || e?.message || "Transaction failed").replace(/0x[0-9a-fA-F]{32,}/g, "[data]");
+function getErrorText(e) {
+    if (!e) return "Transaction failed";
+    const parts = [
+        e?.reason,
+        e?.info?.error?.message,
+        e?.error?.message,
+        e?.data?.message,
+        e?.shortMessage,
+        e?.message
+    ].filter(Boolean).map(String);
+    const combined = parts.join(" | ").replace(/0x[0-9a-fA-F]{32,}/g, "[data]");
+    return combined || "Transaction failed";
+}
 const shortAddr = a => (!a || a === ethers.ZeroAddress) ? "-" : a.slice(0, 4) + "..." + a.slice(-3);
 const fullShortAddr = a => (!a || a === ethers.ZeroAddress) ? "-" : a.slice(0, 6) + "..." + a.slice(-4);
 const formatBnbShort = w => {
@@ -679,27 +691,36 @@ function isHexAddress(v) {
 
 function toChecksumSafe(v) {
     if (!v || typeof v !== "string") return null;
-    const clean = v.trim();
-    if (!isHexAddress(clean)) return null;
+    const lower = cleanHexAddress(v);
+    if (!lower) return null;
     try {
-        return ethers.getAddress(clean);
-    } catch {
-        try {
-            return ethers.getAddress(clean.toLowerCase());
-        } catch {
-            return null;
+        if (typeof ethers !== "undefined" && typeof ethers.getAddress === "function") {
+            return ethers.getAddress(lower);
         }
+    } catch {}
+    return "0x" + lower.slice(2);
+}
+
+function cleanHexAddress(address) {
+    const raw = String(address || "").replace(/[^0-9a-fA-Fx]/g, "");
+    const lower = raw.toLowerCase();
+    if (!/^0x[0-9a-f]{40}$/.test(lower)) {
+        return null;
     }
+    return lower;
 }
 
 function fixAddressChecksum(address) {
-    const addr = String(address || "").trim();
-
-    if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
+    const lower = cleanHexAddress(address);
+    if (!lower) {
         throw new Error("Invalid wallet address format");
     }
-
-    return ethers.getAddress(addr.toLowerCase());
+    try {
+        if (typeof ethers !== "undefined" && typeof ethers.getAddress === "function") {
+            return ethers.getAddress(lower);
+        }
+    } catch {}
+    return "0x" + lower.slice(2);
 }
 
 function normalizeWalletAddress(address) {
@@ -1114,10 +1135,12 @@ function getSponsorAddress() {
 
 async function registerUserAccount() {
     if (busy) return;
+
     if (!window.ethereum && !signer) {
         alert("Please connect your wallet first.");
         return;
     }
+
     if (isOwnerAccount()) {
         $("registerCard").style.display = "none";
         return;
@@ -1129,52 +1152,116 @@ async function registerUserAccount() {
 
         provider = new ethers.BrowserProvider(window.ethereum);
         signer = await provider.getSigner();
-        const rawAddr = await signer.getAddress();
-        account = toChecksumSafe(rawAddr) || rawAddr;
-        writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
 
+        // Connected wallet address validation
+        const rawAddr = await signer.getAddress();
+
+        if (!ethers.isAddress(rawAddr)) {
+            throw new Error("Connected wallet address is invalid.");
+        }
+
+        account = ethers.getAddress(rawAddr);
+
+        // Contract address validation
+        const contractAddress = ethers.getAddress(
+            CONTRACT_ADDRESS.toLowerCase()
+        );
+
+        writeContract = new ethers.Contract(
+            contractAddress,
+            ABI,
+            signer
+        );
+
+        // Check existing registration
         const checkContract = readContract || writeContract;
         const userData = await checkContract.users(account).catch(() => null);
+
         if (userData && Boolean(userData.registered)) {
-            const uidText = userData.userId !== undefined ? userData.userId.toString() : "-";
-            try { localStorage.setItem(`ec_registered_${String(account).toLowerCase()}`, "1"); } catch {}
+            const uidText = userData.userId !== undefined
+                ? userData.userId.toString()
+                : "-";
+
+            try {
+                localStorage.setItem(
+                    `ec_registered_${account.toLowerCase()}`,
+                    "1"
+                );
+            } catch {}
+
             $("registerCard").style.display = "none";
+
             alert("Already Registered! Your User ID: " + uidText);
             setBanner("Already Registered! Your User ID: " + uidText);
+
             await refreshDashboard();
             return;
         }
 
-        setBanner("Sending registration transaction...");
-        const sponsorInputVal = document.getElementById("sponsorInput")?.value?.trim();
-        const sponsorAddr = fixAddressChecksum(
-            sponsorInputVal || getSponsorAddress() || MAIN_WALLET
-        );
-        if (sameAddress(sponsorAddr, account)) {
-            throw new Error("Sponsor wallet cannot be your own wallet address. Enter a valid upline/sponsor address.");
+        // Sponsor address validation
+        const sponsorInputVal =
+            document.getElementById("sponsorInput")?.value.trim();
+
+        const sponsorRaw =
+            sponsorInputVal || getSponsorAddress() || MAIN_WALLET;
+
+        if (!ethers.isAddress(sponsorRaw)) {
+            throw new Error("Invalid Sponsor Wallet Address.");
         }
+
+        const sponsorAddr = ethers.getAddress(
+            sponsorRaw.toLowerCase()
+        );
+
+        if (sameAddress(sponsorAddr, account)) {
+            throw new Error(
+                "Sponsor wallet cannot be your own wallet address."
+            );
+        }
+
+        setBanner("Sending registration transaction...");
+
+        // Register transaction
         const tx = await writeContract.registerUser(sponsorAddr);
+
         const txHash = tx.hash;
 
-        setBanner("Waiting for block confirmation... Tx: " + fullShortAddr(txHash));
+        setBanner(
+            "Waiting for block confirmation... Tx: " +
+            fullShortAddr(txHash)
+        );
+
         const receipt = await tx.wait(1);
 
-        if (receipt && receipt.status === 0) {
-            throw new Error("Transaction reverted on-chain.");
+        if (!receipt || receipt.status !== 1) {
+            throw new Error("Registration transaction reverted on-chain.");
         }
 
-        try { localStorage.setItem(`ec_registered_${String(account).toLowerCase()}`, "1"); } catch {}
-        $("registerCard").style.display = "none";
+        try {
+            localStorage.setItem(
+                `ec_registered_${account.toLowerCase()}`,
+                "1"
+            );
+        } catch {}
 
         await waitForRegistrationState(account, 8);
         await refreshDashboard();
 
         $("registerCard").style.display = "none";
-        setBanner("Registration confirmed on-chain! Tx: " + fullShortAddr(txHash));
+
+        setBanner(
+            "Registration confirmed on-chain! Tx: " +
+            fullShortAddr(txHash)
+        );
+
+        alert("Registration successful!");
+
     } catch (err) {
         const msg = getErrorText(err);
+
         alert("Registration failed: " + msg);
         setBanner("Registration error: " + msg);
+
     } finally {
         busy = false;
     }
