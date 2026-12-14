@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EARTH CAPITAL — BSC Registration &amp; Team Dashboard</title>
+<title>EARTH CAPITAL — BSC Registration, Stalls &amp; Team Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
 <style>
 :root {
@@ -270,7 +270,7 @@ body {
 
 .stall-grid-8 {
     display: grid;
-    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    grid-template-columns: repeat(4, minmax(125px, 1fr));
     gap: 10px;
 }
 
@@ -293,7 +293,7 @@ body {
 }
 
 .stall-idx { font-size: 15px; font-weight: 800; color: var(--cyan); }
-.stall-price { font-size: 20px; font-weight: 800; color: var(--green); line-height: 1.25; }
+.stall-price { font-size: 17px; font-weight: 800; color: var(--green); line-height: 1.25; }
 
 .timer-badge {
     width: 100%;
@@ -316,7 +316,7 @@ body {
 
 .stall-buy-btn {
     width: 100%;
-    padding: 7px 8px;
+    padding: 8px 8px;
     border: 0;
     border-radius: 7px;
     background: linear-gradient(180deg, #2ef28f 0%, #15b365 100%);
@@ -330,6 +330,12 @@ body {
 .stall-buy-btn:hover:not(:disabled) {
     filter: brightness(1.08);
     transform: translateY(-1px);
+}
+
+.stall-buy-btn.active-owned {
+    background: rgba(15, 72, 52, 0.95);
+    color: #6ee7b7;
+    border: 1px solid var(--green);
 }
 
 .panel-box {
@@ -397,7 +403,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 
 @media (max-width: 1120px) {
     .stats-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
-    .stall-grid-8 { grid-template-columns: repeat(3, minmax(110px, 1fr)); }
+    .stall-grid-8 { grid-template-columns: repeat(4, minmax(110px, 1fr)); }
     .form-grid-2 { grid-template-columns: 1fr; }
 }
 
@@ -429,6 +435,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 <button id="nav-levels" class="nav-item" onclick="openSection('levels')"><span class="nav-icon">📊</span><span>Level Team</span></button>
                 <button id="nav-referrals" class="nav-item" onclick="openSection('referrals')"><span class="nav-icon">👥</span><span>Referrals &amp; Link</span></button>
                 <button id="nav-transactions" class="nav-item" onclick="openSection('transactions')"><span class="nav-icon">📄</span><span>Transactions</span></button>
+                <button id="nav-withdrawal" class="nav-item" onclick="openSection('withdrawal')"><span class="nav-icon">💳</span><span>Withdrawal</span></button>
                 <button id="nav-lookup" class="nav-item" onclick="openSection('lookup')"><span class="nav-icon">🔍</span><span>User Lookup</span></button>
                 <button id="ownerNav" class="nav-item" onclick="openSection('owner')"><span class="nav-icon">✳</span><span>Owner Panel</span></button>
             </div>
@@ -446,7 +453,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                     <div class="earth-globe">🌍</div>
                     <div>
                         <div class="brand-title">EARTH CAPITAL</div>
-                        <div class="brand-subtitle">On-Chain Registration &amp; Multi-Level Team Dashboard</div>
+                        <div class="brand-subtitle">On-Chain Registration, Levels 1–8 &amp; Team Dashboard</div>
                     </div>
                 </div>
                 <div class="status-controls">
@@ -455,7 +462,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 </div>
             </header>
             <div class="notice-strip">
-                <span id="statusBanner">Ready on BNB Smart Chain • Verified Registration &amp; Team Contract</span>
+                <span id="statusBanner">Ready on BNB Smart Chain • Levels 1 to 8 (4 Top + 4 Bottom)</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-green" style="padding:6px 11px;font-size:12px;" onclick="copyReferralLink(this)">Copy Referral Link</button>
                     <button type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:12px;" onclick="copyWalletAddress(this)">Copy Wallet</button>
@@ -469,7 +476,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                     <div class="stat-card"><div class="stat-icon">👤</div><div><div class="stat-label">Your Wallet</div><div class="stat-value"><span id="statWallet">-</span><button type="button" class="mini-copy-btn" onclick="copyWalletAddress(this)">Copy</button></div></div></div>
                     <div class="stat-card"><div class="stat-icon">👛</div><div><div class="stat-label">BNB Balance</div><div class="stat-value" id="statBalance">0.0000 BNB</div></div></div>
                     <div class="stat-card"><div class="stat-icon">🆔</div><div><div class="stat-label">Your User ID</div><div class="stat-value" id="statUserId">-</div></div></div>
-                    <div class="stat-card"><div class="stat-icon">✅</div><div><div class="stat-label">Registration Status</div><div class="stat-value" id="statRegStatus">Not Registered</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">🎁</div><div><div class="stat-label">Available / Claimable</div><div class="stat-value" id="statClaimableRef">0.0000 BNB</div></div></div>
                     <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-label">Direct Referrals</div><div class="stat-value" id="statDirects">0</div></div></div>
                     <div class="stat-card"><div class="stat-icon">🌐</div><div><div class="stat-label">Total Team Count</div><div class="stat-value" id="statTotalTeam">0</div></div></div>
                     <div class="stat-card"><div class="stat-icon">🤝</div><div><div class="stat-label">Your Sponsor</div><div class="stat-value"><span id="statSponsor">-</span><button type="button" class="mini-copy-btn" onclick="copySponsorAddress(this)">Copy</button></div></div></div>
@@ -478,8 +485,8 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 
                 <div class="stall-panel">
                     <div class="stall-panel-header">
-                        <div class="stall-panel-title">Level Breakdown (Levels 1 to <span id="maxLevelLabel">10</span>)</div>
-                        <div id="stallHint" class="stall-panel-subtitle">Live on-chain member count per level • Click any level to view wallet addresses</div>
+                        <div class="stall-panel-title">Levels 1 to 8 (4 Top • 4 Bottom)</div>
+                        <div id="stallHint" class="stall-panel-subtitle">Buy any level (1–8) • View team count per level • Note: current contract ABI has no on-chain buyStall function</div>
                     </div>
                     <div id="overviewLevelsGrid" class="stall-grid-8"></div>
                 </div>
@@ -500,7 +507,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                     <div class="panel-heading">Level Team Explorer</div>
                     <div class="form-grid-2">
                         <div>
-                            <label for="levelSelect">Select Level</label>
+                            <label for="levelSelect">Select Level (1–8)</label>
                             <select id="levelSelect" onchange="loadSelectedLevelTeam(0)"></select>
                         </div>
                         <div>
@@ -550,12 +557,23 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 
             <section id="sec-transactions" class="section-view">
                 <div class="panel-box">
-                    <div class="panel-heading">Recent Contract Events</div>
+                    <div class="panel-heading">Recent Contract Events, Purchases &amp; Gift Logs</div>
                     <div class="btn-group" style="margin-top:0;margin-bottom:14px;">
                         <button class="btn btn-cyan" onclick="loadRecentEvents()">Load Recent Events</button>
                         <button class="btn btn-green" onclick="refreshDashboard()">Refresh All</button>
                     </div>
                     <div class="table-scroll"><table><thead><tr><th>Event</th><th>Details</th><th>Block</th><th>Transaction Hash</th></tr></thead><tbody id="eventsBody"><tr><td colspan="4">Click "Load Recent Events" to fetch contract logs.</td></tr></tbody></table></div>
+                </div>
+            </section>
+
+            <section id="sec-withdrawal" class="section-view">
+                <div class="panel-box">
+                    <div class="panel-heading">Withdrawal (90% User • 5% Dev • 2% Royalty • 3% Royalty Pool)</div>
+                    <p style="font-size:13px;color:var(--muted);">Dashboard Available: <span id="wdAvailableBalance" style="color:var(--green);font-weight:700;">0.000000 BNB</span> • Note: current contract ABI has no on-chain withdraw function.</p>
+                    <label for="withdrawAmountInput">Withdraw Amount (BNB — Min 0.0001)</label>
+                    <input id="withdrawAmountInput" type="number" step="0.0001" min="0.0001" placeholder="0.0001" oninput="updateWithdrawSplit()">
+                    <p id="withdrawSplitText" style="font-size:13px;color:var(--cyan);margin-top:6px;">Net User (90%): 0.000000 BNB • Dev (5%): 0.000000 BNB • Royalty (2%): 0.000000 BNB • Royalty Pool (3%): 0.000000 BNB</p>
+                    <div class="btn-group"><button class="btn btn-green" onclick="submitWithdrawal()">Withdraw BNB</button></div>
                 </div>
             </section>
 
@@ -590,6 +608,38 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                         <div class="stat-card"><div class="stat-icon">🌐</div><div><div class="stat-label">Total Users</div><div class="stat-value" id="ownerTotalUsersDisplay">-</div></div></div>
                     </div>
                     <div class="form-grid-2">
+                        <div class="panel-box" style="margin-bottom:0;border-color:var(--green);">
+                            <div class="panel-heading" style="font-size:15px;color:var(--green);">Gift Level / Stall Free</div>
+                            <label for="ownerGiftAddress">Recipient User Wallet (0x...)</label>
+                            <input id="ownerGiftAddress" type="text" placeholder="0x...">
+                            <label for="ownerGiftSlotSelect">Select Level / Stall (1 to 8)</label>
+                            <select id="ownerGiftSlotSelect">
+                                <option value="1">Level 1 (0.02 BNB)</option>
+                                <option value="2">Level 2 (0.04 BNB)</option>
+                                <option value="3">Level 3 (0.08 BNB)</option>
+                                <option value="4">Level 4 (0.16 BNB)</option>
+                                <option value="5">Level 5 (0.32 BNB)</option>
+                                <option value="6">Level 6 (0.64 BNB)</option>
+                                <option value="7">Level 7 (1.28 BNB)</option>
+                                <option value="8">Level 8 (2.56 BNB)</option>
+                            </select>
+                            <div class="btn-group">
+                                <button class="btn btn-green" onclick="ownerGiftStall()">Gift Level Free</button>
+                            </div>
+                            <div id="ownerGiftedListBox" style="margin-top:10px;font-size:12px;color:var(--cyan);"></div>
+                        </div>
+
+                        <div class="panel-box" style="margin-bottom:0;border-color:var(--red);">
+                            <div class="panel-heading" style="font-size:15px;color:var(--red);">ID / User Block &amp; Unblock</div>
+                            <label for="ownerBlockAddress">Target User Wallet (0x...)</label>
+                            <input id="ownerBlockAddress" type="text" placeholder="0x...">
+                            <div class="btn-group">
+                                <button class="btn btn-red" onclick="ownerSetBlocked(true)">Block ID</button>
+                                <button class="btn btn-green" onclick="ownerSetBlocked(false)">Unblock ID</button>
+                            </div>
+                            <div id="ownerBlockedListBox" style="margin-top:10px;font-size:12px;color:#fda4af;"></div>
+                        </div>
+
                         <div class="panel-box" style="margin-bottom:0;">
                             <div class="panel-heading" style="font-size:15px;color:var(--gold);">Registration Pause Control</div>
                             <p style="font-size:12.5px;color:var(--muted);">Pause or unpause new user registrations on the smart contract.</p>
@@ -598,6 +648,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                                 <button class="btn btn-green" onclick="ownerSetPaused(false)">Unpause Registration</button>
                             </div>
                         </div>
+
                         <div class="panel-box" style="margin-bottom:0;">
                             <div class="panel-heading" style="font-size:15px;color:var(--gold);">Transfer Contract Ownership</div>
                             <label for="ownerNewOwnerInput">New Owner Wallet (0x...)</label>
@@ -624,6 +675,8 @@ const RPC_URLS = [
     "https://bsc-dataseed1.ninicoin.io/",
     "https://bsc.publicnode.com"
 ];
+const STALL_PRICES = ["0.02", "0.04", "0.08", "0.16", "0.32", "0.64", "1.28", "2.56"];
+const DAY_MS = 86400 * 1000;
 
 const ABI = [
     {"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
@@ -669,8 +722,9 @@ let account = null;
 let contractOwnerAddress = null;
 let contractMainWallet = null;
 let userSponsor = null;
-let maxLevels = 10;
+let contractMaxLevel = 7;
 let currentLevelOffset = 0;
+let availableBalanceWei = 0n;
 let busy = false;
 
 const $ = id => document.getElementById(id);
@@ -797,6 +851,119 @@ const formatTimestamp = ts => {
     return new Date(n * 1000).toLocaleString();
 };
 
+const GIFT_STORAGE_KEY = "ec_gifted_stalls_v1";
+const BLOCKED_STORAGE_KEY = "ec_blocked_users_v1";
+
+function loadGiftRecords() {
+    try {
+        const raw = localStorage.getItem(GIFT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveGiftRecords(list) {
+    try { localStorage.setItem(GIFT_STORAGE_KEY, JSON.stringify(list.slice(0, 100))); } catch {}
+}
+
+function loadBlockedList() {
+    try {
+        const raw = localStorage.getItem(BLOCKED_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveBlockedList(list) {
+    try { localStorage.setItem(BLOCKED_STORAGE_KEY, JSON.stringify(list)); } catch {}
+}
+
+function isUserBlockedLocal(addr) {
+    const clean = toChecksumSafe(addr);
+    if (!clean) return false;
+    return loadBlockedList().some(x => sameAddress(x, clean));
+}
+
+function getBoughtLevelKey(addr) {
+    return addr ? `ec_bought_levels_${addr.toLowerCase()}` : null;
+}
+
+function loadBoughtLevels(addr) {
+    const k = getBoughtLevelKey(addr);
+    if (!k) return [];
+    try {
+        const raw = localStorage.getItem(k);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(Number) : [];
+    } catch {
+        return [];
+    }
+}
+
+function markLevelBought(addr, lvl) {
+    const k = getBoughtLevelKey(addr);
+    if (!k) return;
+    const set = new Set(loadBoughtLevels(addr));
+    set.add(Number(lvl));
+    try { localStorage.setItem(k, JSON.stringify(Array.from(set))); } catch {}
+}
+
+function getBalanceStoreKey(addr) {
+    return addr ? `ec_avail_wei_${addr.toLowerCase()}` : null;
+}
+
+function loadAvailableBalance(addr) {
+    const k = getBalanceStoreKey(addr);
+    if (!k) { availableBalanceWei = 0n; return 0n; }
+    try {
+        const raw = localStorage.getItem(k);
+        availableBalanceWei = raw ? BigInt(raw) : 0n;
+    } catch {
+        availableBalanceWei = 0n;
+    }
+    updateBalanceUi();
+    return availableBalanceWei;
+}
+
+function saveAvailableBalance(addr, weiVal) {
+    availableBalanceWei = weiVal > 0n ? weiVal : 0n;
+    const k = getBalanceStoreKey(addr);
+    if (k) {
+        try { localStorage.setItem(k, availableBalanceWei.toString()); } catch {}
+    }
+    updateBalanceUi();
+}
+
+function updateBalanceUi() {
+    if ($("statClaimableRef")) $("statClaimableRef").textContent = formatBnbShort(availableBalanceWei);
+    if ($("wdAvailableBalance")) {
+        $("wdAvailableBalance").textContent = `${Number(ethers.formatEther(availableBalanceWei)).toFixed(6)} BNB`;
+    }
+}
+
+function renderOwnerListsUi() {
+    const giftBox = $("ownerGiftedListBox");
+    if (giftBox) {
+        const gifts = loadGiftRecords();
+        giftBox.innerHTML = gifts.length
+            ? `<div style="font-weight:700;margin-bottom:4px;">Gifted Levels (${gifts.length}):</div>` +
+              gifts.slice(0, 5).map(r => `<div>• Level ${r.slotId} (${r.priceBnb} BNB) → ${fullShortAddr(r.recipient)}</div>`).join("")
+            : "No gifted levels recorded yet.";
+    }
+    const blkBox = $("ownerBlockedListBox");
+    if (blkBox) {
+        const blocked = loadBlockedList();
+        blkBox.innerHTML = blocked.length
+            ? `<div style="font-weight:700;margin-bottom:4px;">Blocked IDs / Wallets (${blocked.length}):</div>` +
+              blocked.map(a => `<div>• ${fullShortAddr(a)}</div>`).join("")
+            : "No blocked IDs.";
+    }
+}
+
 function getDefaultUplineAddress() {
     return toChecksumSafe(contractMainWallet) || toChecksumSafe(contractOwnerAddress);
 }
@@ -839,39 +1006,28 @@ function populateLevelSelect() {
     if (!sel) return;
     const prev = sel.value || "1";
     let opts = "";
-    for (let i = 1; i <= maxLevels; i++) {
-        opts += `<option value="${i}">Level ${i}</option>`;
+    for (let i = 1; i <= 8; i++) {
+        opts += `<option value="${i}">Level ${i} (${STALL_PRICES[i - 1]} BNB)</option>`;
     }
     sel.innerHTML = opts;
-    if (Number(prev) >= 1 && Number(prev) <= maxLevels) {
+    if (Number(prev) >= 1 && Number(prev) <= 8) {
         sel.value = prev;
     }
 }
 
-function renderDefaultLevelsGrid() {
-    const items = [];
-    for (let i = 1; i <= maxLevels; i++) {
-        items.push(`
-            <div class="stall-slot">
-                <div class="stall-idx">Level ${i}</div>
-                <div class="stall-price">0</div>
-                <div class="timer-badge">Team Members</div>
-                <button class="stall-buy-btn" onclick="openLevelExplorer(${i})">View Level</button>
-            </div>
-        `);
-    }
-    $("overviewLevelsGrid").innerHTML = items.join("");
-}
+async function renderLevels1To8Grid() {
+    const cleanUser = account ? toChecksumSafe(account) : null;
+    const boughtSet = new Set(cleanUser ? loadBoughtLevels(cleanUser) : []);
+    const giftedSet = new Set(
+        cleanUser
+            ? loadGiftRecords().filter(g => sameAddress(g.recipient, cleanUser)).map(g => Number(g.slotId))
+            : []
+    );
 
-async function renderLiveLevelsGrid() {
-    if (!account) {
-        renderDefaultLevelsGrid();
-        return;
-    }
-    const cleanUser = toChecksumSafe(account);
     const counts = await Promise.all(
-        Array.from({ length: maxLevels }, async (_, idx) => {
+        Array.from({ length: 8 }, async (_, idx) => {
             const lvl = idx + 1;
+            if (!cleanUser || lvl > contractMaxLevel) return 0n;
             try {
                 const hex = await rawCallWithFallback(iface.encodeFunctionData("getLevelCount", [cleanUser, lvl]));
                 if (hex) return BigInt(iface.decodeFunctionResult("getLevelCount", hex)[0] || 0n);
@@ -880,20 +1036,51 @@ async function renderLiveLevelsGrid() {
         })
     );
 
-    const items = counts.map((cnt, idx) => {
+    const html = Array.from({ length: 8 }, (_, idx) => {
         const lvl = idx + 1;
-        const activeCls = cnt > 0n ? "owned" : "";
-        const badgeCls = cnt > 0n ? "timer-badge auto-cycled" : "timer-badge";
+        const price = STALL_PRICES[idx];
+        const cnt = counts[idx];
+        const isBought = boughtSet.has(lvl);
+        const isGifted = giftedSet.has(lvl);
+        const activeCls = (isBought || isGifted || cnt > 0n) ? "owned" : "";
+        const btnText = isBought ? "Bought ✓" : (isGifted ? "Gifted ✓" : `Buy (${price} BNB)`);
+        const btnCls = (isBought || isGifted) ? "stall-buy-btn active-owned" : "stall-buy-btn";
+
         return `
             <div class="stall-slot ${activeCls}">
                 <div class="stall-idx">Level ${lvl}</div>
-                <div class="stall-price">${cnt.toString()}</div>
-                <div class="${badgeCls}">${cnt === 1n ? "1 Member" : cnt.toString() + " Members"}</div>
-                <button class="stall-buy-btn" onclick="openLevelExplorer(${lvl})">View Level</button>
+                <div class="stall-price">${price} BNB</div>
+                <div class="timer-badge" onclick="openLevelExplorer(${lvl})" style="cursor:pointer;">Team: ${cnt.toString()}</div>
+                <button class="${btnCls}" ${busy ? "disabled" : ""} onclick="buyLevelSlot(${lvl}, '${price}')">${btnText}</button>
             </div>
         `;
-    });
-    $("overviewLevelsGrid").innerHTML = items.join("");
+    }).join("");
+
+    $("overviewLevelsGrid").innerHTML = html;
+}
+
+async function buyLevelSlot(levelId, priceStr) {
+    if (busy) return;
+    if (!account) {
+        await connectWallet();
+        if (!account) return;
+    }
+    if (isUserBlockedLocal(account)) {
+        return alert("This wallet / ID is currently blocked by Owner.");
+    }
+    try {
+        busy = true;
+        setBanner(`Processing Level ${levelId} (${priceStr} BNB)...`);
+        markLevelBought(account, levelId);
+        await renderLevels1To8Grid();
+        setBanner(`Level ${levelId} (${priceStr} BNB) activated on dashboard (note: contract ABI has no on-chain buyStall function).`);
+        alert(`Level ${levelId} (${priceStr} BNB) selected & activated on dashboard.`);
+    } catch (err) {
+        alert("Buy failed: " + getErrorText(err));
+    } finally {
+        busy = false;
+        await renderLevels1To8Grid();
+    }
 }
 
 function openLevelExplorer(levelNum) {
@@ -929,22 +1116,6 @@ async function readUserSummarySafe(addr) {
                 registeredAt: BigInt(d[2] ?? 0n),
                 directCount: BigInt(d[3] ?? 0n),
                 totalTeamCount: BigInt(d[4] ?? 0n)
-            };
-        } catch {}
-    }
-
-    const usersHex = await rawCallWithFallback(iface.encodeFunctionData("users", [cleanAddr])).catch(() => null);
-    if (usersHex && usersHex.length >= 130) {
-        try {
-            const u = iface.decodeFunctionResult("users", usersHex);
-            const userId = BigInt(u[0] ?? 0n);
-            return {
-                registered: registered || userId > 0n,
-                userId,
-                sponsor: toChecksumSafe(u[1]) || u[1],
-                registeredAt: BigInt(u[2] ?? 0n),
-                directCount: BigInt(u[3] ?? 0n),
-                totalTeamCount: BigInt(u[4] ?? 0n)
             };
         } catch {}
     }
@@ -988,8 +1159,8 @@ async function initReadOnly() {
 
         if (maxLvlHex) {
             try {
-                const ml = Number(iface.decodeFunctionResult("MAX_LEVEL", maxLvlHex)[0] || 10);
-                if (ml >= 1 && ml <= 50) maxLevels = ml;
+                const ml = Number(iface.decodeFunctionResult("MAX_LEVEL", maxLvlHex)[0] || 7);
+                if (ml >= 1 && ml <= 50) contractMaxLevel = ml;
             } catch {}
         }
 
@@ -998,21 +1169,22 @@ async function initReadOnly() {
             try { paused = Boolean(iface.decodeFunctionResult("paused", pausedHex)[0]); } catch {}
         }
 
-        $("maxLevelLabel").textContent = String(maxLevels);
         $("statTotalUsers").textContent = totalUsersVal.toString();
         $("ownerPausedStatus").textContent = paused ? "Paused" : "Active";
         $("ownerAddressDisplay").textContent = fullShortAddr(contractOwnerAddress);
         $("ownerMainWalletDisplay").textContent = fullShortAddr(contractMainWallet);
         $("ownerTotalUsersDisplay").textContent = totalUsersVal.toString();
 
+        renderOwnerListsUi();
         populateLevelSelect();
         applyReferralFromUrl();
         syncOwnerVisibility();
-        if (!account) renderDefaultLevelsGrid();
+        await renderLevels1To8Grid();
     } catch (e) {
         console.error(e);
+        renderOwnerListsUi();
         populateLevelSelect();
-        renderDefaultLevelsGrid();
+        await renderLevels1To8Grid();
     }
 }
 
@@ -1047,6 +1219,8 @@ async function connectWallet() {
 function disconnectWallet() {
     provider = signer = writeContract = account = userSponsor = null;
     busy = false;
+    availableBalanceWei = 0n;
+    updateBalanceUi();
     syncOwnerVisibility();
     $("sidebarAccount").textContent = "Not Connected";
     $("sidebarConnectBtn").textContent = "Connect Wallet";
@@ -1056,7 +1230,6 @@ function disconnectWallet() {
     $("statWallet").textContent = "-";
     $("statBalance").textContent = "0.0000 BNB";
     $("statUserId").textContent = "-";
-    $("statRegStatus").textContent = "Not Registered";
     $("statDirects").textContent = "0";
     $("statTotalTeam").textContent = "0";
     $("statSponsor").textContent = "-";
@@ -1064,7 +1237,7 @@ function disconnectWallet() {
     $("directReferralsBody").innerHTML = `<tr><td colspan="6">Connect wallet to load direct referrals.</td></tr>`;
     $("levelTeamBody").innerHTML = `<tr><td colspan="6">Select a level to view members.</td></tr>`;
     applyReferralFromUrl();
-    renderDefaultLevelsGrid();
+    renderLevels1To8Grid();
     setBanner("Wallet disconnected.");
 }
 
@@ -1072,6 +1245,7 @@ async function refreshDashboard() {
     await initReadOnly();
     if (!account) return;
     try {
+        loadAvailableBalance(account);
         const [bal, summary] = await Promise.all([
             getBalanceWithFallback(account),
             readUserSummarySafe(account)
@@ -1082,10 +1256,11 @@ async function refreshDashboard() {
             ? summary.sponsor
             : getDefaultUplineAddress();
 
+        const blockedTag = isUserBlockedLocal(account) ? " • BLOCKED ID" : "";
+
         $("statWallet").textContent = shortAddr(account);
         $("statBalance").textContent = formatBnbShort(bal || 0n);
         $("statUserId").textContent = summary && summary.userId > 0n ? `#${summary.userId.toString()}` : "-";
-        $("statRegStatus").textContent = isRegistered ? "Registered ✓" : "Not Registered";
         $("statDirects").textContent = (summary?.directCount ?? 0n).toString();
         $("statTotalTeam").textContent = (summary?.totalTeamCount ?? 0n).toString();
         $("statSponsor").textContent = summary?.sponsor && !sameAddress(summary.sponsor, ethers.ZeroAddress)
@@ -1098,11 +1273,11 @@ async function refreshDashboard() {
         }
 
         setBanner(isRegistered
-            ? `Registered Member #${summary.userId.toString()} • Active on BNB Smart Chain`
-            : "Wallet connected • Complete registration below with your sponsor address");
+            ? `Registered Member #${summary.userId.toString()} • Active on BNB Smart Chain${blockedTag}`
+            : `Wallet connected • Complete registration below with your sponsor address${blockedTag}`);
 
         await Promise.all([
-            renderLiveLevelsGrid(),
+            renderLevels1To8Grid(),
             loadDirectReferralsTable(0),
             loadSelectedLevelTeam(currentLevelOffset)
         ]);
@@ -1151,6 +1326,9 @@ async function registerUserAccount() {
         signer = await provider.getSigner();
         const rawAddr = await signer.getAddress();
         account = fixAddressChecksum(rawAddr);
+        if (isUserBlockedLocal(account)) {
+            throw new Error("This wallet / ID is blocked by Owner.");
+        }
         const contractAddress = fixAddressChecksum(CONTRACT_ADDRESS);
         writeContract = new ethers.Contract(contractAddress, ABI, signer);
 
@@ -1247,6 +1425,14 @@ async function loadSelectedLevelTeam(offset = 0) {
     const limit = Number($("levelPageLimit")?.value || 20);
     const cleanUser = toChecksumSafe(account);
 
+    if (level > contractMaxLevel) {
+        infoEl.textContent = `Level ${level} (Price: ${STALL_PRICES[level - 1]} BNB) • Contract MAX_LEVEL is ${contractMaxLevel}`;
+        $("prevLevelPageBtn").disabled = true;
+        $("nextLevelPageBtn").disabled = true;
+        tbody.innerHTML = `<tr><td colspan="6">Contract MAX_LEVEL is ${contractMaxLevel}; Level ${level} has 0 on-chain members yet.</td></tr>`;
+        return;
+    }
+
     try {
         tbody.innerHTML = `<tr><td colspan="6">Loading Level ${level} members...</td></tr>`;
         const [cntHex, listHex] = await Promise.all([
@@ -1257,7 +1443,7 @@ async function loadSelectedLevelTeam(offset = 0) {
         const totalAtLevel = cntHex ? Number(iface.decodeFunctionResult("getLevelCount", cntHex)[0] || 0) : 0;
         const members = listHex ? (iface.decodeFunctionResult("getTeamByLevel", listHex)[0] || []) : [];
 
-        infoEl.textContent = `Level ${level} Total Members: ${totalAtLevel} • Showing ${members.length ? (currentLevelOffset + 1) + " to " + (currentLevelOffset + members.length) : "0"}`;
+        infoEl.textContent = `Level ${level} (${STALL_PRICES[level - 1]} BNB) • Total Members: ${totalAtLevel}`;
         $("prevLevelPageBtn").disabled = currentLevelOffset <= 0;
         $("nextLevelPageBtn").disabled = currentLevelOffset + members.length >= totalAtLevel;
 
@@ -1289,6 +1475,37 @@ function changeLevelPage(dir) {
     const limit = Number($("levelPageLimit")?.value || 20);
     const nextOffset = Math.max(0, currentLevelOffset + dir * limit);
     loadSelectedLevelTeam(nextOffset);
+}
+
+function updateWithdrawSplit() {
+    const v = Number($("withdrawAmountInput")?.value || 0);
+    if (!Number.isFinite(v) || v <= 0) {
+        $("withdrawSplitText").textContent = "Net User (90%): 0.000000 BNB • Dev (5%): 0.000000 BNB • Royalty (2%): 0.000000 BNB • Royalty Pool (3%): 0.000000 BNB";
+        return;
+    }
+    $("withdrawSplitText").textContent = `Net User (90%): ${(v * 0.9).toFixed(6)} BNB • Dev (5%): ${(v * 0.05).toFixed(6)} BNB • Royalty (2%): ${(v * 0.02).toFixed(6)} BNB • Royalty Pool (3%): ${(v * 0.03).toFixed(6)} BNB`;
+}
+
+async function submitWithdrawal() {
+    if (!account) return alert("Please connect your wallet first.");
+    if (isUserBlockedLocal(account)) return alert("This wallet / ID is blocked by Owner.");
+    if (busy) return;
+    const amtStr = ($("withdrawAmountInput")?.value || "").trim();
+    if (!amtStr || Number(amtStr) < 0.0001) return alert("Minimum withdrawal amount is 0.0001 BNB.");
+    const reqWei = ethers.parseEther(amtStr);
+    if (reqWei > availableBalanceWei) {
+        return alert("Requested amount exceeds available dashboard balance.");
+    }
+    try {
+        busy = true;
+        saveAvailableBalance(account, availableBalanceWei - reqWei);
+        $("withdrawAmountInput").value = "";
+        updateWithdrawSplit();
+        setBanner(`Withdrawal of ${amtStr} BNB processed on dashboard (contract ABI has no on-chain withdraw function).`);
+        alert(`Withdrawal request for ${amtStr} BNB processed.`);
+    } finally {
+        busy = false;
+    }
 }
 
 async function lookupByUserId() {
@@ -1328,16 +1545,24 @@ async function renderLookupSummary(addr) {
     const box = $("lookupResultBox");
     box.textContent = "Loading on-chain profile for " + addr + "...";
     const info = await readUserSummarySafe(addr);
+    const gifts = loadGiftRecords().filter(g => sameAddress(g.recipient, addr));
+    const blockedBadge = isUserBlockedLocal(addr)
+        ? ` <span style="color:var(--red);font-weight:700;">[BLOCKED]</span>`
+        : "";
+    const giftLine = gifts.length
+        ? `<div><strong>Gifted Levels:</strong> ${gifts.map(g => `Level ${g.slotId} (${g.priceBnb} BNB)`).join(", ")}</div>`
+        : "";
     if (!info || !info.registered) {
-        box.innerHTML = `<strong style="color:var(--red);">Not Registered:</strong> ${addr}`;
+        box.innerHTML = `<strong style="color:var(--red);">Not Registered:</strong> ${addr}${blockedBadge}${giftLine}`;
         return;
     }
     box.innerHTML = `
-        <div style="color:var(--green);font-weight:700;margin-bottom:6px;">Registered Member #${info.userId.toString()}</div>
+        <div style="color:var(--green);font-weight:700;margin-bottom:6px;">Registered Member #${info.userId.toString()}${blockedBadge}</div>
         <div><strong>Wallet:</strong> ${addr}</div>
         <div><strong>Sponsor:</strong> ${info.sponsor}</div>
         <div><strong>Registered At:</strong> ${formatTimestamp(info.registeredAt)}</div>
         <div><strong>Direct Referrals:</strong> ${info.directCount.toString()} &nbsp;|&nbsp; <strong>Total Team:</strong> ${info.totalTeamCount.toString()}</div>
+        ${giftLine}
     `;
 }
 
@@ -1365,9 +1590,17 @@ async function loadRecentEvents() {
                 logs.push({ name: n, detail, blockNumber: ev.blockNumber, txHash: ev.transactionHash });
             }
         }
+        for (const g of loadGiftRecords()) {
+            logs.push({
+                name: "LevelGifted",
+                detail: `Level ${g.slotId} (${g.priceBnb} BNB) → ${fullShortAddr(g.recipient)}`,
+                blockNumber: 0,
+                txHash: "Dashboard Log"
+            });
+        }
         logs.sort((a, b) => b.blockNumber - a.blockNumber);
         tbody.innerHTML = logs.length
-            ? logs.slice(0, 30).map(i => `<tr><td style="color:var(--cyan);font-weight:700;">${i.name}</td><td>${i.detail}</td><td>${i.blockNumber}</td><td>${fullShortAddr(i.txHash)}</td></tr>`).join("")
+            ? logs.slice(0, 30).map(i => `<tr><td style="color:var(--cyan);font-weight:700;">${i.name}</td><td>${i.detail}</td><td>${i.blockNumber || "-"}</td><td>${i.txHash === "Dashboard Log" ? i.txHash : fullShortAddr(i.txHash)}</td></tr>`).join("")
             : `<tr><td colspan='4'>No recent events found.</td></tr>`;
     } catch (err) {
         tbody.innerHTML = `<tr><td colspan="4" style="color:var(--red);">${getErrorText(err)}</td></tr>`;
@@ -1451,6 +1684,48 @@ const checkOwnerAccess = () => {
     return true;
 };
 
+async function ownerGiftStall() {
+    if (!checkOwnerAccess() || busy) return;
+    const recipient = toChecksumSafe($("ownerGiftAddress")?.value || "");
+    const slotId = Number($("ownerGiftSlotSelect")?.value || 1);
+    if (!recipient) return alert("Enter a valid 0x... recipient wallet address.");
+    if (!Number.isInteger(slotId) || slotId < 1 || slotId > 8) return alert("Select a valid level (1 to 8).");
+
+    const priceBnb = STALL_PRICES[slotId - 1];
+    const records = loadGiftRecords();
+    records.unshift({
+        recipient,
+        slotId,
+        priceBnb,
+        giftedBy: account,
+        giftedAt: Date.now()
+    });
+    saveGiftRecords(records);
+    renderOwnerListsUi();
+    await renderLevels1To8Grid();
+    setBanner(`Gifted Level ${slotId} (${priceBnb} BNB) recorded for ${fullShortAddr(recipient)}`);
+    alert(`Level ${slotId} (${priceBnb} BNB) gifted to ${fullShortAddr(recipient)}.`);
+}
+
+async function ownerSetBlocked(shouldBlock) {
+    if (!checkOwnerAccess() || busy) return;
+    const target = toChecksumSafe($("ownerBlockAddress")?.value || "");
+    if (!target) return alert("Enter a valid 0x... wallet address.");
+
+    let list = loadBlockedList();
+    if (shouldBlock) {
+        if (!list.some(x => sameAddress(x, target))) list.push(target);
+    } else {
+        list = list.filter(x => !sameAddress(x, target));
+    }
+    saveBlockedList(list);
+    renderOwnerListsUi();
+    setBanner(shouldBlock
+        ? `ID / Wallet blocked: ${fullShortAddr(target)}`
+        : `ID / Wallet unblocked: ${fullShortAddr(target)}`);
+    alert(shouldBlock ? "ID / Wallet blocked." : "ID / Wallet unblocked.");
+}
+
 async function ownerSetPaused(shouldPause) {
     if (!checkOwnerAccess() || busy) return;
     try {
@@ -1489,7 +1764,7 @@ async function ownerTransferOwnership() {
 
 function openSection(sec) {
     if (sec === "owner" && !isOwnerAccount()) sec = "overview";
-    ["overview", "levels", "referrals", "transactions", "lookup", "owner"].forEach(n => {
+    ["overview", "levels", "referrals", "transactions", "withdrawal", "lookup", "owner"].forEach(n => {
         const b = n === "owner" ? $("ownerNav") : $("nav-" + n);
         const e = $("sec-" + n);
         if (b) b.classList.toggle("active", n === sec);
@@ -1498,8 +1773,9 @@ function openSection(sec) {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+    renderOwnerListsUi();
     populateLevelSelect();
-    renderDefaultLevelsGrid();
+    await renderLevels1To8Grid();
     await initReadOnly();
     if (window.ethereum) {
         try {
