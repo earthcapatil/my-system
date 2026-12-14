@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EARTH CAPITAL — Three Wallet Plan Router - BSC Dashboard</title>
+<title>EARTH CAPITAL — BSC Registration &amp; Team Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
 <style>
 :root {
@@ -82,12 +82,19 @@ body {
     font-weight: 600;
     cursor: pointer;
     text-align: left;
+    transition: all 0.18s ease;
+}
+
+.nav-item:hover {
+    border-color: rgba(103, 197, 255, 0.55);
+    background: rgba(19, 54, 98, 0.88);
 }
 
 .nav-item.active {
     background: linear-gradient(90deg, #1d76c4 0%, #14548e 100%);
     border-color: #67c5ff;
     color: #ffffff;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
 }
 
 .nav-icon {
@@ -124,6 +131,16 @@ body {
     font-weight: 700;
     font-size: 13px;
     cursor: pointer;
+    transition: transform 0.14s ease, filter 0.18s ease;
+}
+
+.btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .btn:disabled {
@@ -170,9 +187,10 @@ body {
     justify-content: center;
     font-size: 32px;
     flex-shrink: 0;
+    box-shadow: 0 0 18px rgba(34, 229, 132, 0.28);
 }
 
-.brand-title { font-size: 34px; font-weight: 900; color: var(--green); line-height: 1.05; }
+.brand-title { font-size: 34px; font-weight: 900; color: var(--green); line-height: 1.05; letter-spacing: 0.4px; }
 .brand-subtitle { font-size: 19px; font-weight: 600; color: #eef6ff; margin-top: 4px; }
 
 .status-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -252,7 +270,7 @@ body {
 
 .stall-grid-8 {
     display: grid;
-    grid-template-columns: repeat(8, minmax(102px, 1fr));
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
     gap: 10px;
 }
 
@@ -260,7 +278,7 @@ body {
     background: linear-gradient(180deg, rgba(16, 44, 78, 0.92) 0%, rgba(8, 22, 42, 0.96) 100%);
     border: 1px solid rgba(56, 189, 248, 0.25);
     border-radius: 10px;
-    padding: 10px 7px;
+    padding: 12px 10px;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -273,21 +291,21 @@ body {
     border: 2px solid var(--green);
     box-shadow: 0 0 12px rgba(34, 229, 132, 0.22);
 }
-.stall-idx { font-size: 17px; font-weight: 800; }
-.stall-price { font-size: 14px; font-weight: 700; color: #e6f2ff; line-height: 1.25; }
+
+.stall-idx { font-size: 15px; font-weight: 800; color: var(--cyan); }
+.stall-price { font-size: 20px; font-weight: 800; color: var(--green); line-height: 1.25; }
 
 .timer-badge {
     width: 100%;
     padding: 5px 6px;
     border-radius: 6px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
-    font-variant-numeric: tabular-nums;
-    border: 1px solid rgba(250, 204, 21, 0.45);
-    background: rgba(30, 32, 22, 0.85);
-    color: var(--gold);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(8, 28, 52, 0.85);
+    color: #bae6fd;
 }
 
 .timer-badge.auto-cycled {
@@ -296,52 +314,22 @@ body {
     color: var(--green);
 }
 
-.timer-badge.idle {
-    border-color: rgba(56, 189, 248, 0.35);
-    background: rgba(8, 28, 52, 0.85);
-    color: #bae6fd;
-}
-
 .stall-buy-btn {
     width: 100%;
-    padding: 8px 8px;
+    padding: 7px 8px;
     border: 0;
     border-radius: 7px;
     background: linear-gradient(180deg, #2ef28f 0%, #15b365 100%);
     color: #041622;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
-    transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
-    box-shadow: 0 3px 10px rgba(34, 229, 132, 0.25);
+    transition: transform 0.14s ease, filter 0.18s ease;
 }
 
 .stall-buy-btn:hover:not(:disabled) {
     filter: brightness(1.08);
     transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(34, 229, 132, 0.38);
-}
-
-.stall-buy-btn:active:not(:disabled) {
-    transform: translateY(0);
-}
-
-.stall-buy-btn.active-owned {
-    background: rgba(15, 72, 52, 0.95);
-    color: #6ee7b7;
-    border: 1px solid var(--green);
-    box-shadow: none;
-}
-
-.stall-buy-btn:disabled {
-    opacity: 0.92;
-    cursor: not-allowed;
-}
-
-.stall-buy-btn.busy-btn:disabled {
-    background: #1b4368;
-    color: #9ec0de;
-    box-shadow: none;
 }
 
 .panel-box {
@@ -409,7 +397,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 
 @media (max-width: 1120px) {
     .stats-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
-    .stall-grid-8 { grid-template-columns: repeat(4, minmax(110px, 1fr)); }
+    .stall-grid-8 { grid-template-columns: repeat(3, minmax(110px, 1fr)); }
     .form-grid-2 { grid-template-columns: 1fr; }
 }
 
@@ -438,10 +426,10 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
         <aside class="sidebar">
             <div class="nav-stack">
                 <button id="nav-overview" class="nav-item active" onclick="openSection('overview')"><span class="nav-icon">🏠</span><span>Overview</span></button>
-                <button id="nav-plans" class="nav-item" onclick="openSection('plans')"><span class="nav-icon">🛒</span><span>Stall Plans</span></button>
-                <button id="nav-referrals" class="nav-item" onclick="openSection('referrals')"><span class="nav-icon">👥</span><span>Referrals &amp; Claims</span></button>
+                <button id="nav-levels" class="nav-item" onclick="openSection('levels')"><span class="nav-icon">📊</span><span>Level Team</span></button>
+                <button id="nav-referrals" class="nav-item" onclick="openSection('referrals')"><span class="nav-icon">👥</span><span>Referrals &amp; Link</span></button>
                 <button id="nav-transactions" class="nav-item" onclick="openSection('transactions')"><span class="nav-icon">📄</span><span>Transactions</span></button>
-                <button id="nav-withdrawal" class="nav-item" onclick="openSection('withdrawal')"><span class="nav-icon">💳</span><span>Withdrawal</span></button>
+                <button id="nav-lookup" class="nav-item" onclick="openSection('lookup')"><span class="nav-icon">🔍</span><span>User Lookup</span></button>
                 <button id="ownerNav" class="nav-item" onclick="openSection('owner')"><span class="nav-icon">✳</span><span>Owner Panel</span></button>
             </div>
             <div class="wallet-footer">
@@ -458,7 +446,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                     <div class="earth-globe">🌍</div>
                     <div>
                         <div class="brand-title">EARTH CAPITAL</div>
-                        <div class="brand-subtitle">Three Wallet Plan Router – BSC Dashboard</div>
+                        <div class="brand-subtitle">On-Chain Registration &amp; Multi-Level Team Dashboard</div>
                     </div>
                 </div>
                 <div class="status-controls">
@@ -467,7 +455,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 </div>
             </header>
             <div class="notice-strip">
-                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • 24h auto-timer active</span>
+                <span id="statusBanner">Ready on BNB Smart Chain • Verified Registration &amp; Team Contract</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-green" style="padding:6px 11px;font-size:12px;" onclick="copyReferralLink(this)">Copy Referral Link</button>
                     <button type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:12px;" onclick="copyWalletAddress(this)">Copy Wallet</button>
@@ -475,68 +463,91 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                     <button type="button" class="btn btn-cyan" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboard()">Refresh Data</button>
                 </div>
             </div>
+
             <section id="sec-overview" class="section-view active">
                 <div class="stats-grid">
                     <div class="stat-card"><div class="stat-icon">👤</div><div><div class="stat-label">Your Wallet</div><div class="stat-value"><span id="statWallet">-</span><button type="button" class="mini-copy-btn" onclick="copyWalletAddress(this)">Copy</button></div></div></div>
                     <div class="stat-card"><div class="stat-icon">👛</div><div><div class="stat-label">BNB Balance</div><div class="stat-value" id="statBalance">0.0000 BNB</div></div></div>
-                    <div class="stat-card"><div class="stat-icon">🔒</div><div><div class="stat-label">Locked Stall Fund</div><div class="stat-value" id="statInvested">0.0000 BNB</div></div></div>
-                    <div class="stat-card"><div class="stat-icon">🎁</div><div><div class="stat-label">Available / Claimable</div><div class="stat-value" id="statClaimableRef">0.0000 BNB</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">🆔</div><div><div class="stat-label">Your User ID</div><div class="stat-value" id="statUserId">-</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">✅</div><div><div class="stat-label">Registration Status</div><div class="stat-value" id="statRegStatus">Not Registered</div></div></div>
                     <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-label">Direct Referrals</div><div class="stat-value" id="statDirects">0</div></div></div>
-                    <div class="stat-card"><div class="stat-icon">📊</div><div><div class="stat-label">Direct Volume</div><div class="stat-value" id="statDirectVol">0.0000 BNB</div></div></div>
-                    <div class="stat-card"><div class="stat-icon">★</div><div><div class="stat-label">Level 3 Status</div><div class="stat-value" id="statLevel3">Inactive</div></div></div>
-                    <div class="stat-card"><div class="stat-icon">🪙</div><div><div class="stat-label">Contract Pool</div><div class="stat-value" id="statContractPool">0.0000 BNB</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">🌐</div><div><div class="stat-label">Total Team Count</div><div class="stat-value" id="statTotalTeam">0</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">🤝</div><div><div class="stat-label">Your Sponsor</div><div class="stat-value"><span id="statSponsor">-</span><button type="button" class="mini-copy-btn" onclick="copySponsorAddress(this)">Copy</button></div></div></div>
+                    <div class="stat-card"><div class="stat-icon">📈</div><div><div class="stat-label">Total Network Users</div><div class="stat-value" id="statTotalUsers">0</div></div></div>
                 </div>
+
                 <div class="stall-panel">
                     <div class="stall-panel-header">
-                        <div class="stall-panel-title">Stall Plans (1 to 8)</div>
-                        <div id="stallHint" class="stall-panel-subtitle">24h auto-timer credits ROI to your dashboard balance • Withdraw anytime when pool has BNB</div>
+                        <div class="stall-panel-title">Level Breakdown (Levels 1 to <span id="maxLevelLabel">10</span>)</div>
+                        <div id="stallHint" class="stall-panel-subtitle">Live on-chain member count per level • Click any level to view wallet addresses</div>
                     </div>
-                    <div id="overviewStallsGrid" class="stall-grid-8"></div>
+                    <div id="overviewLevelsGrid" class="stall-grid-8"></div>
                 </div>
+
                 <div id="registerCard" class="panel-box" style="margin-top:16px;">
                     <div class="panel-heading">Account Registration</div>
-                    <label for="sponsorInput">Upline Wallet Address</label>
-                    <input id="sponsorInput" type="text" placeholder="0x... Upline Wallet Address">
+                    <label for="sponsorInput">Upline / Sponsor Wallet Address</label>
+                    <input id="sponsorInput" type="text" placeholder="0x... Sponsor Wallet Address">
                     <div class="btn-group">
                         <button id="registerActionBtn" class="btn btn-green" onclick="registerUserAccount()">Register Account</button>
                         <button type="button" class="btn btn-cyan" onclick="copySponsorAddress(this)">Copy Sponsor</button>
                     </div>
                 </div>
             </section>
-            <section id="sec-plans" class="section-view">
+
+            <section id="sec-levels" class="section-view">
                 <div class="panel-box">
-                    <div class="panel-heading">Stall Plans (1 to 8)</div>
-                    <div id="plansTabGrid" class="stall-grid-8"></div>
-                </div>
-            </section>
-            <section id="sec-referrals" class="section-view">
-                <div class="panel-box">
-                    <div class="panel-heading">Referral Link &amp; Rewards</div>
-                    <label for="referralLinkBox">Your Referral Link</label>
-                    <input id="referralLinkBox" type="text" readonly placeholder="Connect wallet to generate referral link">
-                    <div class="btn-group">
-                        <button class="btn btn-green" onclick="copyReferralLink(this)">Copy Referral Link</button>
-                        <button class="btn btn-cyan" onclick="refreshDashboard()">Refresh</button>
+                    <div class="panel-heading">Level Team Explorer</div>
+                    <div class="form-grid-2">
+                        <div>
+                            <label for="levelSelect">Select Level</label>
+                            <select id="levelSelect" onchange="loadSelectedLevelTeam(0)"></select>
+                        </div>
+                        <div>
+                            <label for="levelPageLimit">Members Per Page</label>
+                            <select id="levelPageLimit" onchange="loadSelectedLevelTeam(0)">
+                                <option value="20">20 Members</option>
+                                <option value="50">50 Members</option>
+                                <option value="100">100 Members</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="panel-box">
-                    <div class="panel-heading">Referral Commission Rates</div>
+                    <div class="btn-group">
+                        <button class="btn btn-green" onclick="loadSelectedLevelTeam(0)">Load Level Members</button>
+                        <button class="btn btn-cyan" id="prevLevelPageBtn" onclick="changeLevelPage(-1)" disabled>Previous</button>
+                        <button class="btn btn-cyan" id="nextLevelPageBtn" onclick="changeLevelPage(1)" disabled>Next</button>
+                    </div>
+                    <p id="levelSummaryInfo" style="font-size:13px;color:var(--cyan);margin:12px 0;">Connect wallet to inspect your team by level.</p>
                     <div class="table-scroll">
                         <table>
-                            <thead><tr><th>Level</th><th>Rate</th></tr></thead>
-                            <tbody id="referralRatesBody">
-                                <tr><td>Level 1</td><td>6.00%</td></tr>
-                                <tr><td>Level 2</td><td>4.00%</td></tr>
-                                <tr><td>Level 3</td><td>2.50%</td></tr>
-                                <tr><td>Level 4</td><td>2.00%</td></tr>
-                                <tr><td>Level 5</td><td>1.80%</td></tr>
-                                <tr><td>Level 6</td><td>0.80%</td></tr>
-                                <tr><td>Level 7</td><td>0.50%</td></tr>
-                            </tbody>
+                            <thead><tr><th>#</th><th>Member Wallet</th><th>User ID</th><th>Directs</th><th>Total Team</th><th>Action</th></tr></thead>
+                            <tbody id="levelTeamBody"><tr><td colspan="6">Select a level to view members.</td></tr></tbody>
                         </table>
                     </div>
                 </div>
             </section>
+
+            <section id="sec-referrals" class="section-view">
+                <div class="panel-box">
+                    <div class="panel-heading">Referral Link &amp; Direct Referrals</div>
+                    <label for="referralLinkBox">Your Referral Link</label>
+                    <input id="referralLinkBox" type="text" readonly placeholder="Connect wallet to generate referral link">
+                    <div class="btn-group">
+                        <button class="btn btn-green" onclick="copyReferralLink(this)">Copy Referral Link</button>
+                        <button class="btn btn-cyan" onclick="loadDirectReferralsTable(0)">Refresh Directs</button>
+                    </div>
+                </div>
+                <div class="panel-box">
+                    <div class="panel-heading">Direct Referral Wallets (Level 1)</div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>#</th><th>Wallet Address</th><th>User ID</th><th>Registered At</th><th>Directs</th><th>Total Team</th></tr></thead>
+                            <tbody id="directReferralsBody"><tr><td colspan="6">Connect wallet to load direct referrals.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <section id="sec-transactions" class="section-view">
                 <div class="panel-box">
                     <div class="panel-heading">Recent Contract Events</div>
@@ -544,71 +555,55 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                         <button class="btn btn-cyan" onclick="loadRecentEvents()">Load Recent Events</button>
                         <button class="btn btn-green" onclick="refreshDashboard()">Refresh All</button>
                     </div>
-                    <div class="table-scroll"><table><thead><tr><th>Event</th><th>Block</th><th>Transaction Hash</th></tr></thead><tbody id="eventsBody"><tr><td colspan="3">Click "Load Recent Events" to fetch contract logs.</td></tr></tbody></table></div>
+                    <div class="table-scroll"><table><thead><tr><th>Event</th><th>Details</th><th>Block</th><th>Transaction Hash</th></tr></thead><tbody id="eventsBody"><tr><td colspan="4">Click "Load Recent Events" to fetch contract logs.</td></tr></tbody></table></div>
                 </div>
             </section>
-            <section id="sec-withdrawal" class="section-view">
+
+            <section id="sec-lookup" class="section-view">
                 <div class="panel-box">
-                    <div class="panel-heading">Withdrawal (90% User • 5% Dev • 2% Royalty • 3% Royalty Pool)</div>
-                    <p style="font-size:13px;color:var(--muted);">Dashboard Available: <span id="wdAvailableBalance" style="color:var(--green);font-weight:700;">0.000000 BNB</span> • Keep a small amount of BNB for BSC gas fee.</p>
-                    <label for="withdrawAmountInput">Withdraw Amount (BNB — Min 0.0001)</label>
-                    <input id="withdrawAmountInput" type="number" step="0.0001" min="0.0001" placeholder="0.0001" oninput="updateWithdrawSplit()">
-                    <p id="withdrawSplitText" style="font-size:13px;color:var(--cyan);margin-top:6px;">Net User (90%): 0.000000 BNB • Dev (5%): 0.000000 BNB • Royalty (2%): 0.000000 BNB • Royalty Pool (3%): 0.000000 BNB</p>
-                    <div class="btn-group"><button class="btn btn-green" onclick="submitWithdrawal()">Withdraw BNB</button></div>
+                    <div class="panel-heading">On-Chain Member Lookup (By ID or Wallet)</div>
+                    <div class="form-grid-2">
+                        <div>
+                            <label for="lookupIdInput">Search by User ID</label>
+                            <input id="lookupIdInput" type="number" min="1" placeholder="e.g. 1">
+                            <div class="btn-group"><button class="btn btn-green" onclick="lookupByUserId()">Lookup User ID</button></div>
+                        </div>
+                        <div>
+                            <label for="lookupAddrInput">Search by Wallet Address (0x...)</label>
+                            <input id="lookupAddrInput" type="text" placeholder="0x...">
+                            <div class="btn-group"><button class="btn btn-cyan" onclick="lookupByWalletAddress()">Lookup Wallet</button></div>
+                        </div>
+                    </div>
+                    <div id="lookupResultBox" style="margin-top:14px;padding:12px;border-radius:10px;background:rgba(6,20,38,0.85);border:1px solid rgba(56,189,248,0.25);font-size:13px;color:var(--muted);">
+                        Enter a User ID or Wallet Address above to inspect on-chain summary.
+                    </div>
                 </div>
             </section>
+
             <section id="sec-owner" class="section-view">
                 <div class="panel-box" style="border-color:var(--gold);">
-                    <div class="panel-heading" style="color:var(--gold);">Owner Controls (Main Wallet)</div>
+                    <div class="panel-heading" style="color:var(--gold);">Owner Controls (Contract Admin)</div>
                     <div class="stats-grid" style="margin-bottom:14px;">
-                        <div class="stat-card"><div class="stat-icon">⏸</div><div><div class="stat-label">Paused Status</div><div class="stat-value" id="ownerPausedStatus">-</div></div></div>
-                        <div class="stat-card"><div class="stat-icon">🔒</div><div><div class="stat-label">Total Accounted Pool</div><div class="stat-value" id="ownerLockedStalls">-</div></div></div>
-                        <div class="stat-card"><div class="stat-icon">💧</div><div><div class="stat-label">ROI Pool</div><div class="stat-value" id="ownerRoiPool">-</div></div></div>
-                        <div class="stat-card"><div class="stat-icon">👑</div><div><div class="stat-label">Royalty Pool</div><div class="stat-value" id="ownerRoyaltyPool">-</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">⏸</div><div><div class="stat-label">Registration Status</div><div class="stat-value" id="ownerPausedStatus">-</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">👑</div><div><div class="stat-label">Contract Owner</div><div class="stat-value" id="ownerAddressDisplay">-</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">🏦</div><div><div class="stat-label">Main Wallet</div><div class="stat-value" id="ownerMainWalletDisplay">-</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">🌐</div><div><div class="stat-label">Total Users</div><div class="stat-value" id="ownerTotalUsersDisplay">-</div></div></div>
                     </div>
                     <div class="form-grid-2">
-                        <div class="panel-box" style="margin-bottom:0;border-color:var(--green);">
-                            <div class="panel-heading" style="font-size:15px;color:var(--green);">Gift Stall Free</div>
-                            <label for="ownerGiftAddress">Recipient User Wallet (0x...)</label><input id="ownerGiftAddress" type="text" placeholder="0x...">
-                            <label for="ownerGiftSlotSelect">Select Stall (1 to 8)</label>
-                            <select id="ownerGiftSlotSelect">
-                                <option value="1">Stall 1 (0.02 BNB)</option><option value="2">Stall 2 (0.04 BNB)</option>
-                                <option value="3">Stall 3 (0.08 BNB)</option><option value="4">Stall 4 (0.16 BNB)</option>
-                                <option value="5">Stall 5 (0.32 BNB)</option><option value="6">Stall 6 (0.64 BNB)</option>
-                                <option value="7">Stall 7 (1.28 BNB)</option><option value="8">Stall 8 (2.56 BNB)</option>
-                            </select>
-                            <div class="btn-group"><button class="btn btn-green" onclick="ownerGiftStall()">Gift Stall Free</button></div>
-                        </div>
                         <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Fund Transfer &amp; ROI Allocation</div>
-                            <label for="ownerFundAmount">Amount (BNB)</label><input id="ownerFundAmount" type="number" step="0.0001" min="0.0001" placeholder="0.1">
+                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Registration Pause Control</div>
+                            <p style="font-size:12.5px;color:var(--muted);">Pause or unpause new user registrations on the smart contract.</p>
                             <div class="btn-group">
-                                <button class="btn btn-gold" onclick="ownerFundPool()">Fund Pool (BNB)</button>
-                                <button class="btn btn-cyan" onclick="ownerAllocateRoiPool()">Allocate ROI Pool</button>
+                                <button class="btn btn-red" onclick="ownerSetPaused(true)">Pause Registration</button>
+                                <button class="btn btn-green" onclick="ownerSetPaused(false)">Unpause Registration</button>
                             </div>
                         </div>
                         <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">User Block / Unblock</div>
-                            <label for="ownerBlockAddress">Target User Wallet (0x...)</label><input id="ownerBlockAddress" type="text" placeholder="0x...">
+                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Transfer Contract Ownership</div>
+                            <label for="ownerNewOwnerInput">New Owner Wallet (0x...)</label>
+                            <input id="ownerNewOwnerInput" type="text" placeholder="0x...">
                             <div class="btn-group">
-                                <button class="btn btn-red" onclick="ownerSetBlocked(true)">Block User</button>
-                                <button class="btn btn-green" onclick="ownerSetBlocked(false)">Unblock User</button>
-                            </div>
-                        </div>
-                        <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Recover Funds / Full Pool</div>
-                            <label for="ownerRecoverAddress">Recipient Wallet (0x...)</label><input id="ownerRecoverAddress" type="text" placeholder="0x...">
-                            <label for="ownerRecoverAmount">Amount (BNB — optional for full pool)</label><input id="ownerRecoverAmount" type="number" step="0.0001" min="0.0001" placeholder="Leave blank for all">
-                            <div class="btn-group">
-                                <button class="btn btn-red" onclick="ownerRecoverFunds()">Recover Amount</button>
-                                <button class="btn btn-gold" onclick="ownerRecoverAllPool()">Recover All Pool</button>
-                            </div>
-                        </div>
-                        <div class="panel-box" style="margin-bottom:0;">
-                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Contract Pause Control</div>
-                            <div class="btn-group">
-                                <button class="btn btn-red" onclick="ownerSetPaused(true)">Pause Contract</button>
-                                <button class="btn btn-green" onclick="ownerSetPaused(false)">Unpause Contract</button>
+                                <button class="btn btn-gold" onclick="ownerTransferOwnership()">Transfer Ownership</button>
                             </div>
                         </div>
                     </div>
@@ -618,11 +613,9 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
     </div>
     <footer class="bottom-bar"><span class="check-badge">✓</span><span>Secure • Transparent • On BNB Smart Chain</span></footer>
 </div>
+
 <script>
-const CONTRACT_ADDRESS = "0x9313e9dd7a046337A2e67cC18b858F9a1EB8dF2c";
-const MAIN_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
-const OWNER_WALLET_FALLBACK = MAIN_WALLET;
-const DEFAULT_REFERRAL_BPS = [600, 400, 250, 200, 180, 80, 50];
+const CONTRACT_ADDRESS = "0x258500d6B150C578137892Dd02Abbe0c25Cd0396";
 const BSC_CHAIN_ID = 56;
 const BSC_CHAIN_HEX = "0x38";
 const RPC_URLS = [
@@ -631,78 +624,88 @@ const RPC_URLS = [
     "https://bsc-dataseed1.ninicoin.io/",
     "https://bsc.publicnode.com"
 ];
-const DAY_SECONDS = 86400;
-const DAY_MS = DAY_SECONDS * 1000;
-const STALL_PRICES = ["0.02", "0.04", "0.08", "0.16", "0.32", "0.64", "1.28", "2.56"];
 
 const ABI = [
-    {"inputs":[{"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"allocateRoiPool","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[{"internalType":"address","name":"user","type":"address"},{"internalType":"uint256","name":"slotId","type":"uint256"},{"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"assignSlotClaimable","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[{"internalType":"uint256","name":"slotId","type":"uint256"},{"internalType":"address","name":"sponsor","type":"address"}],"name":"buyStall","outputs":[],"stateMutability":"payable","type":"function"},
-    {"inputs":[],"name":"claimReferralReward","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[{"internalType":"uint256","name":"slotId","type":"uint256"}],"name":"claimSlotReward","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
-    {"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"DevelopmentFundPaid","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"to","type":"address"},{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"remainingBalanceWei","type":"uint256"}],"name":"EmergencyFundsRecovered","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":false,"internalType":"bool","name":"isPaused","type":"bool"}],"name":"EmergencyPausedStateChanged","type":"event"},
-    {"inputs":[{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"emergencyRecoverFunds","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[],"name":"fundPool","outputs":[],"stateMutability":"payable","type":"function"},
-    {"inputs":[{"internalType":"address","name":"user","type":"address"},{"internalType":"uint256","name":"slotId","type":"uint256"}],"name":"giftStallLevel","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[{"internalType":"address","name":"to","type":"address"}],"name":"recoverAllPoolFunds","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"fromUser","type":"address"},{"indexed":true,"internalType":"address","name":"receiver","type":"address"},{"indexed":false,"internalType":"uint256","name":"level","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"ReferralCredited","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"nextAllowedTimestamp","type":"uint256"}],"name":"ReferralRewardClaimed","type":"event"},
-    {"inputs":[{"internalType":"address","name":"sponsor","type":"address"}],"name":"registerUser","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"RoiPoolFunded","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"RoyaltyPaid","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"RoyaltyPoolCredited","type":"event"},
-    {"inputs":[{"internalType":"bool","name":"_paused","type":"bool"}],"name":"setPaused","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[{"internalType":"address","name":"user","type":"address"},{"internalType":"bool","name":"blocked","type":"bool"}],"name":"setUserBlocked","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":true,"internalType":"uint256","name":"slotId","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"roiAmountWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"manualBonusWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"totalPaidWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"nextAllowedTimestamp","type":"uint256"}],"name":"SlotRewardClaimed","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"admin","type":"address"},{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":true,"internalType":"uint256","name":"slotId","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"giftedAt","type":"uint256"}],"name":"StallGifted","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":true,"internalType":"address","name":"sponsor","type":"address"},{"indexed":true,"internalType":"uint256","name":"slotId","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"purchasedAt","type":"uint256"}],"name":"StallPurchased","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":false,"internalType":"bool","name":"blocked","type":"bool"}],"name":"UserBlockStatusChanged","type":"event"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":true,"internalType":"uint256","name":"userId","type":"uint256"},{"indexed":true,"internalType":"address","name":"sponsor","type":"address"},{"indexed":false,"internalType":"bool","name":"sponsorLocked","type":"bool"}],"name":"UserRegistered","type":"event"},
-    {"inputs":[{"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"withdraw","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":false,"internalType":"uint256","name":"totalWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"netWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"devWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"royaltyDirectWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"royaltyPoolWeiAdded","type":"uint256"}],"name":"Withdrawn","type":"event"},
-    {"stateMutability":"payable","type":"receive"},
-    {"inputs":[{"internalType":"address","name":"account","type":"address"},{"internalType":"uint256","name":"slotId","type":"uint256"}],"name":"calculatePendingSlotRoi","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"CLAIM_COOLDOWN","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"dailyRoiBps","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"DEV_BPS","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"getRemainingCooldown","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"account","type":"address"},{"internalType":"uint256","name":"slotId","type":"uint256"}],"name":"getSlotRemainingCooldown","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"","type":"address"},{"internalType":"uint256","name":"","type":"uint256"}],"name":"giftedSlot","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"","type":"address"},{"internalType":"uint256","name":"","type":"uint256"}],"name":"hasBoughtSlot","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"idToAddress","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"","type":"address"},{"internalType":"uint256","name":"","type":"uint256"}],"name":"lastSlotClaimAt","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"LEADERSHIP_BPS","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"mainPoolWei","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"nextUserId","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"EnforcedPause","type":"error"},
+    {"inputs":[],"name":"ExpectedPause","type":"error"},
+    {"inputs":[{"internalType":"address","name":"owner","type":"address"}],"name":"OwnableInvalidOwner","type":"error"},
+    {"inputs":[{"internalType":"address","name":"account","type":"address"}],"name":"OwnableUnauthorizedAccount","type":"error"},
+    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"previousOwner","type":"address"},{"indexed":true,"internalType":"address","name":"newOwner","type":"address"}],"name":"OwnershipTransferred","type":"event"},
+    {"anonymous":false,"inputs":[{"indexed":false,"internalType":"address","name":"account","type":"address"}],"name":"Paused","type":"event"},
+    {"inputs":[],"name":"pauseRegistration","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"internalType":"address","name":"sponsor","type":"address"}],"name":"register","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"admin","type":"address"}],"name":"RegistrationPaused","type":"event"},
+    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"admin","type":"address"}],"name":"RegistrationUnpaused","type":"event"},
+    {"inputs":[],"name":"renounceOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"internalType":"address","name":"newOwner","type":"address"}],"name":"transferOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"anonymous":false,"inputs":[{"indexed":false,"internalType":"address","name":"account","type":"address"}],"name":"Unpaused","type":"event"},
+    {"inputs":[],"name":"unpauseRegistration","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":true,"internalType":"address","name":"sponsor","type":"address"},{"indexed":false,"internalType":"uint256","name":"userId","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"timestamp","type":"uint256"}],"name":"UserRegistered","type":"event"},
+    {"inputs":[{"internalType":"address","name":"user","type":"address"},{"internalType":"uint256","name":"start","type":"uint256"},{"internalType":"uint256","name":"limit","type":"uint256"}],"name":"getDirectReferrals","outputs":[{"internalType":"address[]","name":"","type":"address[]"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"address","name":"user","type":"address"},{"internalType":"uint8","name":"level","type":"uint8"}],"name":"getLevelCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"address","name":"user","type":"address"},{"internalType":"uint8","name":"level","type":"uint8"},{"internalType":"uint256","name":"start","type":"uint256"},{"internalType":"uint256","name":"limit","type":"uint256"}],"name":"getTeamByLevel","outputs":[{"internalType":"address[]","name":"","type":"address[]"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"getTotalUsers","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"getUserById","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"address","name":"user","type":"address"}],"name":"getUserSummary","outputs":[{"internalType":"uint256","name":"userId","type":"uint256"},{"internalType":"address","name":"sponsor","type":"address"},{"internalType":"uint256","name":"registeredAt","type":"uint256"},{"internalType":"uint256","name":"directCount","type":"uint256"},{"internalType":"uint256","name":"totalTeamCount","type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"isRegistered","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"address","name":"","type":"address"},{"internalType":"uint8","name":"","type":"uint8"}],"name":"levelCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"MAIN_WALLET","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"MAX_LEVEL","outputs":[{"internalType":"uint8","name":"","type":"uint8"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
     {"inputs":[],"name":"paused","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"referralRatesBps","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"roiPoolWei","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"ROYALTY_BPS","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"royaltyPoolWei","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"","type":"address"},{"internalType":"uint256","name":"","type":"uint256"}],"name":"slotClaimableWei","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"slotPricesWei","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"","type":"address"},{"internalType":"uint256","name":"","type":"uint256"}],"name":"slotPurchasedAt","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"totalReferralLiability","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"totalSlotClaimable","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"USER_BPS","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"users","outputs":[{"internalType":"uint256","name":"userId","type":"uint256"},{"internalType":"bool","name":"registered","type":"bool"},{"internalType":"bool","name":"sponsorLocked","type":"bool"},{"internalType":"bool","name":"blocked","type":"bool"},{"internalType":"address","name":"sponsor","type":"address"},{"internalType":"uint256","name":"directCount","type":"uint256"},{"internalType":"uint256","name":"directVolume","type":"uint256"},{"internalType":"uint256","name":"investedBnb","type":"uint256"},{"internalType":"uint256","name":"claimableBnb","type":"uint256"},{"internalType":"bool","name":"level3Active","type":"bool"},{"internalType":"uint256","name":"lastClaimedMilestoneIndex","type":"uint256"},{"internalType":"uint256","name":"lastActionTimestamp","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"WALLET_1_MAIN","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"WALLET_2_ROYALTY","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"WALLET_3_DEV","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"}
+    {"inputs":[],"name":"totalUsers","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"userById","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"users","outputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"address","name":"sponsor","type":"address"},{"internalType":"uint256","name":"registeredAt","type":"uint256"},{"internalType":"uint256","name":"directCount","type":"uint256"},{"internalType":"uint256","name":"totalTeamCount","type":"uint256"}],"stateMutability":"view","type":"function"}
 ];
 
-let provider = null, signer = null, writeContract = null, readProvider = null, readContract = null;
+let provider = null;
+let signer = null;
+let writeContract = null;
+let readProvider = null;
+let readContract = null;
 let rpcProviders = [];
-let account = null, walletOneAddress = null, userSponsor = null, busy = false, countdownTimerHandle = null;
-let autoDepositedWei = 0n, onChainClaimableWei = 0n;
-const slotCountdownTargets = {};
+let account = null;
+let contractOwnerAddress = null;
+let contractMainWallet = null;
+let userSponsor = null;
+let maxLevels = 10;
+let currentLevelOffset = 0;
+let busy = false;
+
 const $ = id => document.getElementById(id);
-const setBanner = m => { $("statusBanner").textContent = m; };
+const setBanner = m => { if ($("statusBanner")) $("statusBanner").textContent = m; };
 const iface = new ethers.Interface(ABI);
+
+function cleanHexAddress(address) {
+    if (typeof address !== "string") return null;
+    const raw = address.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(raw)) return null;
+    return raw.toLowerCase();
+}
+
+function toChecksumSafe(address) {
+    const lower = cleanHexAddress(address);
+    if (!lower) return null;
+    try {
+        return ethers.getAddress(lower);
+    } catch {
+        return null;
+    }
+}
+
+function fixAddressChecksum(address) {
+    const result = toChecksumSafe(address);
+    if (!result) {
+        throw new Error("Invalid wallet address. Please check the 0x address.");
+    }
+    return result;
+}
+
+function sameAddress(a, b) {
+    if (!a || !b) return false;
+    return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+}
 
 function getRpcProviders() {
     if (!rpcProviders.length) {
@@ -774,6 +777,7 @@ function getErrorText(e) {
     const combined = candidates[0] || "Transaction failed";
     return combined.length > 180 ? combined.slice(0, 180) + "..." : combined;
 }
+
 const shortAddr = a => (!a || a === ethers.ZeroAddress) ? "-" : a.slice(0, 4) + "..." + a.slice(-3);
 const fullShortAddr = a => (!a || a === ethers.ZeroAddress) ? "-" : a.slice(0, 6) + "..." + a.slice(-4);
 const formatBnbShort = w => {
@@ -787,50 +791,22 @@ const formatBnbShort = w => {
         return "0 BNB";
     }
 };
-const formatHHMMSS = s => { const x = Math.max(0, Math.floor(s)); return `${String(Math.floor(x / 3600)).padStart(2, "0")}:${String(Math.floor((x % 3600) / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
+const formatTimestamp = ts => {
+    const n = Number(ts || 0);
+    if (!n) return "-";
+    return new Date(n * 1000).toLocaleString();
+};
 
-function cleanHexAddress(address) {
-    if (typeof address !== "string") return null;
-    const raw = address.trim();
-    if (!/^0x[0-9a-fA-F]{40}$/.test(raw)) return null;
-    return raw.toLowerCase();
-}
-
-function toChecksumSafe(address) {
-    const lower = cleanHexAddress(address);
-    if (!lower) return null;
-    try {
-        return ethers.getAddress(lower);
-    } catch {
-        return null;
-    }
-}
-
-function fixAddressChecksum(address) {
-    const result = toChecksumSafe(address);
-    if (!result) {
-        throw new Error("Invalid wallet address. Please check the 0x address.");
-    }
-    return result;
-}
-
-function normalizeAddressSafe(address) {
-    return toChecksumSafe(address);
-}
-
-function sameAddress(a, b) {
-    if (!a || !b) return false;
-    return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
-}
-
-function getOwnerAddress() {
-    return toChecksumSafe(walletOneAddress) || toChecksumSafe(OWNER_WALLET_FALLBACK);
+function getDefaultUplineAddress() {
+    return toChecksumSafe(contractMainWallet) || toChecksumSafe(contractOwnerAddress);
 }
 
 function isOwnerAccount() {
     if (!account) return false;
-    const adminAddr = getOwnerAddress();
-    return Boolean(adminAddr && sameAddress(account, adminAddr));
+    return Boolean(
+        (contractOwnerAddress && sameAddress(account, contractOwnerAddress)) ||
+        (contractMainWallet && sameAddress(account, contractMainWallet))
+    );
 }
 
 function syncOwnerVisibility() {
@@ -852,310 +828,135 @@ function applyReferralFromUrl() {
         if (validRef) {
             inputEl.value = validRef;
         } else if (!inputEl.value.trim()) {
-            const defaultUpline = getOwnerAddress();
+            const defaultUpline = getDefaultUplineAddress();
             if (defaultUpline) inputEl.value = defaultUpline;
         }
     } catch {}
 }
 
-function getAutoBalanceKey() {
-    return account ? `ec_dashboard_balance_${account.toLowerCase()}` : null;
-}
-
-function loadAutoDepositedWei() {
-    const k = getAutoBalanceKey();
-    if (!k) { autoDepositedWei = 0n; return 0n; }
-    try {
-        const raw = localStorage.getItem(k);
-        autoDepositedWei = raw ? BigInt(raw) : 0n;
-    } catch {
-        autoDepositedWei = 0n;
+function populateLevelSelect() {
+    const sel = $("levelSelect");
+    if (!sel) return;
+    const prev = sel.value || "1";
+    let opts = "";
+    for (let i = 1; i <= maxLevels; i++) {
+        opts += `<option value="${i}">Level ${i}</option>`;
     }
-    return autoDepositedWei;
-}
-
-function saveAutoDepositedWei(weiVal) {
-    autoDepositedWei = weiVal > 0n ? weiVal : 0n;
-    const k = getAutoBalanceKey();
-    if (k) {
-        try { localStorage.setItem(k, autoDepositedWei.toString()); } catch {}
+    sel.innerHTML = opts;
+    if (Number(prev) >= 1 && Number(prev) <= maxLevels) {
+        sel.value = prev;
     }
 }
 
-function getSlotDailyWei(slotId) {
-    const priceWei = ethers.parseEther(STALL_PRICES[slotId - 1]);
-    const bpsList = [100n, 200n, 225n, 250n, 300n, 300n, 400n, 600n];
-    return (priceWei * bpsList[slotId - 1]) / 10000n;
-}
-
-function updateDashboardBalanceDisplay() {
-    const totalDashboardWei = onChainClaimableWei + autoDepositedWei;
-    $("statClaimableRef").textContent = formatBnbShort(totalDashboardWei);
-    if ($("wdAvailableBalance")) {
-        $("wdAvailableBalance").textContent = `${Number(ethers.formatEther(totalDashboardWei)).toFixed(6)} BNB`;
+function renderDefaultLevelsGrid() {
+    const items = [];
+    for (let i = 1; i <= maxLevels; i++) {
+        items.push(`
+            <div class="stall-slot">
+                <div class="stall-idx">Level ${i}</div>
+                <div class="stall-price">0</div>
+                <div class="timer-badge">Team Members</div>
+                <button class="stall-buy-btn" onclick="openLevelExplorer(${i})">View Level</button>
+            </div>
+        `);
     }
+    $("overviewLevelsGrid").innerHTML = items.join("");
 }
 
-function getLocalTimerStorageKey(id) {
-    return account ? `ec_auto24_target_${account.toLowerCase()}_slot_${id}` : null;
-}
-
-function getLocalOwnedStorageKey(id) {
-    return account ? `ec_owned_${account.toLowerCase()}_slot_${id}` : null;
-}
-
-function saveLocalSlotOwnership(slotId, type = "bought") {
-    const k = getLocalOwnedStorageKey(slotId);
-    if (k) {
-        try { localStorage.setItem(k, type); } catch {}
+async function renderLiveLevelsGrid() {
+    if (!account) {
+        renderDefaultLevelsGrid();
+        return;
     }
-}
-
-function getLocalSlotOwnership(slotId) {
-    const k = getLocalOwnedStorageKey(slotId);
-    if (!k) return null;
-    try { return localStorage.getItem(k); } catch { return null; }
-}
-
-function setSlotTargetMs(slotId, targetMs, persist = true) {
-    const ms = Math.max(0, Number(targetMs) || 0);
-    slotCountdownTargets[slotId] = { active: ms > 0, targetMs: ms };
-    if (persist) {
-        const k = getLocalTimerStorageKey(slotId);
-        if (k) {
-            try { ms > 0 ? localStorage.setItem(k, String(ms)) : localStorage.removeItem(k); } catch {}
-        }
-    }
-}
-
-function startNext24hCycle(slotId, nowMs = Date.now()) {
-    const t = nowMs + DAY_MS;
-    setSlotTargetMs(slotId, t, true);
-    return t;
-}
-
-function tickAllStallTimers() {
-    const now = Date.now();
-    let balanceUpdated = false;
-
-    for (let i = 1; i <= 8; i++) {
-        const info = slotCountdownTargets[i];
-        const badges = document.querySelectorAll(`.js-timer-slot-${i}`);
-        if (!badges.length) continue;
-
-        if (!info || !info.active) {
-            badges.forEach(el => {
-                el.className = `timer-badge idle js-timer-slot-${i}`;
-                el.textContent = "24h Auto Timer: 24:00:00";
-            });
-            continue;
-        }
-
-        const rem = Math.max(0, Math.ceil((info.targetMs - now) / 1000));
-        if (rem > 0) {
-            badges.forEach(el => {
-                el.className = `timer-badge auto-cycled js-timer-slot-${i}`;
-                el.textContent = `Active • ${formatHHMMSS(rem)}`;
-            });
-        } else {
-            const elapsedMs = now - info.targetMs;
-            const completedCycles = BigInt(Math.floor(elapsedMs / DAY_MS) + 1);
-            const creditWei = getSlotDailyWei(i) * completedCycles;
-
-            saveAutoDepositedWei(autoDepositedWei + creditWei);
-            balanceUpdated = true;
-
-            const rt = now + DAY_MS;
-            setSlotTargetMs(i, rt, true);
-            const nextRem = Math.max(0, Math.ceil((rt - now) / 1000));
-            badges.forEach(el => {
-                el.className = `timer-badge auto-cycled js-timer-slot-${i}`;
-                el.textContent = `Active • ${formatHHMMSS(nextRem)}`;
-            });
-        }
-    }
-
-    if (balanceUpdated && account) {
-        updateDashboardBalanceDisplay();
-    }
-}
-
-function startCountdownLoop() {
-    if (countdownTimerHandle) clearInterval(countdownTimerHandle);
-    countdownTimerHandle = setInterval(tickAllStallTimers, 1000);
-}
-
-function renderDefaultStalls() {
-    for (let i = 1; i <= 8; i++) slotCountdownTargets[i] = { active: false, targetMs: 0 };
-    const html = STALL_PRICES.map((p, idx) => {
-        const id = idx + 1;
-        return `<div class="stall-slot"><div class="stall-idx">${id}</div><div class="stall-price">${p}<br>BNB</div><div class="timer-badge idle js-timer-slot-${id}">24h Auto Timer: 24:00:00</div><button class="stall-buy-btn ${busy ? "busy-btn" : ""}" ${busy ? "disabled" : ""} onclick="buyStallSlot(${id},'${p}')">Buy</button></div>`;
-    }).join("");
-    $("overviewStallsGrid").innerHTML = html;
-    $("plansTabGrid").innerHTML = html;
-}
-
-async function checkSlotStateMultiSource(userAddr, slotId, purchasedSlotSet, giftedSlotSet) {
-    const cleanUser = toChecksumSafe(userAddr);
-    let bought = purchasedSlotSet.has(slotId);
-    let gifted = giftedSlotSet.has(slotId);
-    let purchasedAt = 0;
-    let cdSec = 0;
-
-    if (cleanUser) {
-        const [bHex, gHex, pHex, cHex] = await Promise.all([
-            rawCallWithFallback(iface.encodeFunctionData("hasBoughtSlot", [cleanUser, slotId])).catch(() => null),
-            rawCallWithFallback(iface.encodeFunctionData("giftedSlot", [cleanUser, slotId])).catch(() => null),
-            rawCallWithFallback(iface.encodeFunctionData("slotPurchasedAt", [cleanUser, slotId])).catch(() => null),
-            rawCallWithFallback(iface.encodeFunctionData("getSlotRemainingCooldown", [cleanUser, slotId])).catch(() => null)
-        ]);
-        try { if (bHex) bought = bought || Boolean(iface.decodeFunctionResult("hasBoughtSlot", bHex)[0]); } catch {}
-        try { if (gHex) gifted = gifted || Boolean(iface.decodeFunctionResult("giftedSlot", gHex)[0]); } catch {}
-        try {
-            if (pHex) {
-                purchasedAt = Number(iface.decodeFunctionResult("slotPurchasedAt", pHex)[0] || 0);
-                if (purchasedAt > 0 && !bought && !gifted) bought = true;
-            }
-        } catch {}
-        try { if (cHex) cdSec = Math.max(0, Number(iface.decodeFunctionResult("getSlotRemainingCooldown", cHex)[0] || 0)); } catch {}
-    }
-
-    const localOwned = getLocalSlotOwnership(slotId);
-    if (!bought && !gifted && localOwned) {
-        if (localOwned === "gifted") gifted = true;
-        else bought = true;
-    }
-
-    if (bought) saveLocalSlotOwnership(slotId, "bought");
-    else if (gifted) saveLocalSlotOwnership(slotId, "gifted");
-
-    return { bought, gifted, purchasedAt, cdSec };
-}
-
-async function fetchUserSlotLogs(userAddr) {
-    const purchasedSet = new Set();
-    const giftedSet = new Set();
-    let totalInvestedFromEvents = 0n;
-    const cleanUser = toChecksumSafe(userAddr);
-    if (!cleanUser) return { purchasedSet, giftedSet, totalInvestedFromEvents };
-
-    const userTopic = ethers.zeroPadValue(cleanUser.toLowerCase(), 32);
-    try {
-        const pTopic = iface.getEvent("StallPurchased").topicHash;
-        const pLogs = await getLogsWithFallback({ topics: [pTopic, userTopic], blockSpan: 50000 });
-        for (const lg of pLogs) {
+    const cleanUser = toChecksumSafe(account);
+    const counts = await Promise.all(
+        Array.from({ length: maxLevels }, async (_, idx) => {
+            const lvl = idx + 1;
             try {
-                const parsed = iface.parseLog(lg);
-                if (parsed && parsed.args) {
-                    const sId = Number(parsed.args.slotId);
-                    if (sId >= 1 && sId <= 8) {
-                        purchasedSet.add(sId);
-                        totalInvestedFromEvents += BigInt(parsed.args.amountWei || 0n);
-                    }
-                }
+                const hex = await rawCallWithFallback(iface.encodeFunctionData("getLevelCount", [cleanUser, lvl]));
+                if (hex) return BigInt(iface.decodeFunctionResult("getLevelCount", hex)[0] || 0n);
             } catch {}
-        }
-    } catch {}
-
-    try {
-        const gTopic = iface.getEvent("StallGifted").topicHash;
-        const gLogs = await getLogsWithFallback({ topics: [gTopic, null, userTopic], blockSpan: 50000 });
-        for (const lg of gLogs) {
-            try {
-                const parsed = iface.parseLog(lg);
-                if (parsed && parsed.args) {
-                    const sId = Number(parsed.args.slotId);
-                    if (sId >= 1 && sId <= 8) giftedSet.add(sId);
-                }
-            } catch {}
-        }
-    } catch {}
-
-    return { purchasedSet, giftedSet, totalInvestedFromEvents };
-}
-
-async function renderLiveStalls(preloadedSlotLogs = null) {
-    if (!account) { renderDefaultStalls(); return; }
-    const slotLogs = preloadedSlotLogs || await fetchUserSlotLogs(account);
-    const now = Date.now();
-
-    const slotStates = await Promise.all(
-        Array.from({ length: 8 }, (_, idx) =>
-            checkSlotStateMultiSource(account, idx + 1, slotLogs.purchasedSet, slotLogs.giftedSet)
-                .catch(() => {
-                    const localOwned = getLocalSlotOwnership(idx + 1);
-                    return {
-                        bought: localOwned === "bought",
-                        gifted: localOwned === "gifted",
-                        purchasedAt: 0,
-                        cdSec: 0
-                    };
-                })
-        )
-    );
-
-    const items = slotStates.map((state, idx) => {
-        const i = idx + 1;
-        const isOpened = Boolean(state.bought || state.gifted);
-        const priceText = STALL_PRICES[idx];
-        const k = getLocalTimerStorageKey(i);
-        let savedTarget = 0;
-        if (k) { try { savedTarget = Number(localStorage.getItem(k) || 0); } catch {} }
-
-        let targetMs = 0;
-        if (isOpened) {
-            if (savedTarget > now && savedTarget <= now + DAY_MS + 5000) {
-                targetMs = savedTarget;
-                setSlotTargetMs(i, targetMs, false);
-            } else if (state.cdSec > 0) {
-                targetMs = now + Math.min(state.cdSec * 1000, DAY_MS);
-                setSlotTargetMs(i, targetMs, true);
-            } else {
-                targetMs = startNext24hCycle(i, now);
-            }
-        } else {
-            setSlotTargetMs(i, 0, true);
-        }
-
-        const rem = isOpened ? Math.max(0, Math.ceil((targetMs - now) / 1000)) : 0;
-        const badge = !isOpened
-            ? `<div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div>`
-            : `<div class="timer-badge auto-cycled js-timer-slot-${i}">Active • ${formatHHMMSS(rem)}</div>`;
-        const btnLabel = state.bought ? "Active ✓" : (state.gifted ? "Gifted ✓" : "Buy");
-        const busyCls = (!isOpened && busy) ? "busy-btn" : "";
-        return `<div class="stall-slot ${isOpened ? "owned" : ""}"><div class="stall-idx">${i}</div><div class="stall-price">${priceText}<br>BNB</div>${badge}<button class="stall-buy-btn ${isOpened ? "active-owned" : ""} ${busyCls}" ${isOpened || busy ? "disabled" : ""} onclick="buyStallSlot(${i},'${priceText}')">${btnLabel}</button></div>`;
-    });
-
-    const html = items.join("");
-    $("overviewStallsGrid").innerHTML = html;
-    $("plansTabGrid").innerHTML = html;
-}
-
-async function renderReferralRates() {
-    const rows = await Promise.all(
-        DEFAULT_REFERRAL_BPS.map(async (defBps, lvl) => {
-            let bps = defBps;
-            try {
-                const hex = await rawCallWithFallback(iface.encodeFunctionData("referralRatesBps", [lvl]));
-                if (hex) {
-                    const numBps = Number(iface.decodeFunctionResult("referralRatesBps", hex)[0] || 0);
-                    if (Number.isFinite(numBps) && numBps > 0) bps = numBps;
-                }
-            } catch {}
-            return `<tr><td>Level ${lvl + 1}</td><td>${(bps / 100).toFixed(2)}%</td></tr>`;
+            return 0n;
         })
     );
-    $("referralRatesBody").innerHTML = rows.join("");
+
+    const items = counts.map((cnt, idx) => {
+        const lvl = idx + 1;
+        const activeCls = cnt > 0n ? "owned" : "";
+        const badgeCls = cnt > 0n ? "timer-badge auto-cycled" : "timer-badge";
+        return `
+            <div class="stall-slot ${activeCls}">
+                <div class="stall-idx">Level ${lvl}</div>
+                <div class="stall-price">${cnt.toString()}</div>
+                <div class="${badgeCls}">${cnt === 1n ? "1 Member" : cnt.toString() + " Members"}</div>
+                <button class="stall-buy-btn" onclick="openLevelExplorer(${lvl})">View Level</button>
+            </div>
+        `;
+    });
+    $("overviewLevelsGrid").innerHTML = items.join("");
 }
 
-async function readUint256Getter(fnName) {
-    try {
-        const hex = await rawCallWithFallback(iface.encodeFunctionData(fnName, []));
-        if (!hex) return 0n;
-        return BigInt(iface.decodeFunctionResult(fnName, hex)[0] || 0n);
-    } catch {
-        return 0n;
+function openLevelExplorer(levelNum) {
+    openSection("levels");
+    if ($("levelSelect")) {
+        $("levelSelect").value = String(levelNum);
     }
+    loadSelectedLevelTeam(0);
+}
+
+async function readUserSummarySafe(addr) {
+    const cleanAddr = toChecksumSafe(addr);
+    if (!cleanAddr) return null;
+
+    const [regHex, sumHex] = await Promise.all([
+        rawCallWithFallback(iface.encodeFunctionData("isRegistered", [cleanAddr])).catch(() => null),
+        rawCallWithFallback(iface.encodeFunctionData("getUserSummary", [cleanAddr])).catch(() => null)
+    ]);
+
+    let registered = false;
+    if (regHex) {
+        try { registered = Boolean(iface.decodeFunctionResult("isRegistered", regHex)[0]); } catch {}
+    }
+
+    if (sumHex && sumHex.length >= 130) {
+        try {
+            const d = iface.decodeFunctionResult("getUserSummary", sumHex);
+            const userId = BigInt(d[0] ?? 0n);
+            return {
+                registered: registered || userId > 0n,
+                userId,
+                sponsor: toChecksumSafe(d[1]) || d[1],
+                registeredAt: BigInt(d[2] ?? 0n),
+                directCount: BigInt(d[3] ?? 0n),
+                totalTeamCount: BigInt(d[4] ?? 0n)
+            };
+        } catch {}
+    }
+
+    const usersHex = await rawCallWithFallback(iface.encodeFunctionData("users", [cleanAddr])).catch(() => null);
+    if (usersHex && usersHex.length >= 130) {
+        try {
+            const u = iface.decodeFunctionResult("users", usersHex);
+            const userId = BigInt(u[0] ?? 0n);
+            return {
+                registered: registered || userId > 0n,
+                userId,
+                sponsor: toChecksumSafe(u[1]) || u[1],
+                registeredAt: BigInt(u[2] ?? 0n),
+                directCount: BigInt(u[3] ?? 0n),
+                totalTeamCount: BigInt(u[4] ?? 0n)
+            };
+        } catch {}
+    }
+
+    return {
+        registered,
+        userId: 0n,
+        sponsor: ethers.ZeroAddress,
+        registeredAt: 0n,
+        directCount: 0n,
+        totalTeamCount: 0n
+    };
 }
 
 async function initReadOnly() {
@@ -1165,46 +966,53 @@ async function initReadOnly() {
             readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
         }
 
-        let chainMain = null;
-        try {
-            const mHex = await rawCallWithFallback(iface.encodeFunctionData("WALLET_1_MAIN", []));
-            if (mHex) chainMain = toChecksumSafe(iface.decodeFunctionResult("WALLET_1_MAIN", mHex)[0]);
-        } catch {}
-        walletOneAddress = chainMain || toChecksumSafe(OWNER_WALLET_FALLBACK);
-
-        const [contractBal, mainPool, roiPool, royaltyPool, refLiab, slotClaim, pausedHex] = await Promise.all([
-            getBalanceWithFallback(CONTRACT_ADDRESS),
-            readUint256Getter("mainPoolWei"),
-            readUint256Getter("roiPoolWei"),
-            readUint256Getter("royaltyPoolWei"),
-            readUint256Getter("totalReferralLiability"),
-            readUint256Getter("totalSlotClaimable"),
+        const [ownerHex, mainHex, totalHex, maxLvlHex, pausedHex] = await Promise.all([
+            rawCallWithFallback(iface.encodeFunctionData("owner", [])),
+            rawCallWithFallback(iface.encodeFunctionData("MAIN_WALLET", [])),
+            rawCallWithFallback(iface.encodeFunctionData("getTotalUsers", [])),
+            rawCallWithFallback(iface.encodeFunctionData("MAX_LEVEL", [])),
             rawCallWithFallback(iface.encodeFunctionData("paused", []))
         ]);
+
+        if (ownerHex) {
+            try { contractOwnerAddress = toChecksumSafe(iface.decodeFunctionResult("owner", ownerHex)[0]); } catch {}
+        }
+        if (mainHex) {
+            try { contractMainWallet = toChecksumSafe(iface.decodeFunctionResult("MAIN_WALLET", mainHex)[0]); } catch {}
+        }
+
+        let totalUsersVal = 0n;
+        if (totalHex) {
+            try { totalUsersVal = BigInt(iface.decodeFunctionResult("getTotalUsers", totalHex)[0] || 0n); } catch {}
+        }
+
+        if (maxLvlHex) {
+            try {
+                const ml = Number(iface.decodeFunctionResult("MAX_LEVEL", maxLvlHex)[0] || 10);
+                if (ml >= 1 && ml <= 50) maxLevels = ml;
+            } catch {}
+        }
 
         let paused = false;
         if (pausedHex) {
             try { paused = Boolean(iface.decodeFunctionResult("paused", pausedHex)[0]); } catch {}
         }
 
-        const totalAccounted = mainPool + roiPool + royaltyPool + refLiab + slotClaim;
-        const displayPoolWei = contractBal > 0n ? contractBal : totalAccounted;
-
-        $("statContractPool").textContent = formatBnbShort(displayPoolWei);
+        $("maxLevelLabel").textContent = String(maxLevels);
+        $("statTotalUsers").textContent = totalUsersVal.toString();
         $("ownerPausedStatus").textContent = paused ? "Paused" : "Active";
-        $("ownerLockedStalls").textContent = formatBnbShort(totalAccounted);
-        $("ownerRoiPool").textContent = formatBnbShort(roiPool);
-        $("ownerRoyaltyPool").textContent = formatBnbShort(royaltyPool);
+        $("ownerAddressDisplay").textContent = fullShortAddr(contractOwnerAddress);
+        $("ownerMainWalletDisplay").textContent = fullShortAddr(contractMainWallet);
+        $("ownerTotalUsersDisplay").textContent = totalUsersVal.toString();
 
-        await renderReferralRates();
+        populateLevelSelect();
         applyReferralFromUrl();
         syncOwnerVisibility();
-        return displayPoolWei;
+        if (!account) renderDefaultLevelsGrid();
     } catch (e) {
         console.error(e);
-        await renderReferralRates();
-        applyReferralFromUrl();
-        return 0n;
+        populateLevelSelect();
+        renderDefaultLevelsGrid();
     }
 }
 
@@ -1223,7 +1031,6 @@ async function connectWallet() {
         account = toChecksumSafe(rawAddr) || rawAddr;
         writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
         if (!readContract) await initReadOnly();
-        if (!walletOneAddress) walletOneAddress = toChecksumSafe(OWNER_WALLET_FALLBACK);
         syncOwnerVisibility();
         $("sidebarAccount").textContent = fullShortAddr(account);
         $("sidebarConnectBtn").textContent = "Connected";
@@ -1232,14 +1039,14 @@ async function connectWallet() {
         $("networkBadgeText").textContent = "Connected on BSC";
         $("referralLinkBox").value = `${window.location.origin}${window.location.pathname}?ref=${account}`;
         await refreshDashboard();
-    } catch (err) { alert("Connection failed: " + getErrorText(err)); }
+    } catch (err) {
+        alert("Connection failed: " + getErrorText(err));
+    }
 }
 
 function disconnectWallet() {
     provider = signer = writeContract = account = userSponsor = null;
     busy = false;
-    autoDepositedWei = 0n;
-    onChainClaimableWei = 0n;
     syncOwnerVisibility();
     $("sidebarAccount").textContent = "Not Connected";
     $("sidebarConnectBtn").textContent = "Connect Wallet";
@@ -1248,100 +1055,63 @@ function disconnectWallet() {
     $("networkBadgeText").textContent = "Connect on BSC";
     $("statWallet").textContent = "-";
     $("statBalance").textContent = "0.0000 BNB";
-    $("statInvested").textContent = "0.0000 BNB";
-    $("statClaimableRef").textContent = "0.0000 BNB";
+    $("statUserId").textContent = "-";
+    $("statRegStatus").textContent = "Not Registered";
     $("statDirects").textContent = "0";
-    $("statDirectVol").textContent = "0.0000 BNB";
-    $("statLevel3").textContent = "Inactive";
-    if ($("wdAvailableBalance")) $("wdAvailableBalance").textContent = "0.000000 BNB";
+    $("statTotalTeam").textContent = "0";
+    $("statSponsor").textContent = "-";
     $("registerCard").style.display = "block";
+    $("directReferralsBody").innerHTML = `<tr><td colspan="6">Connect wallet to load direct referrals.</td></tr>`;
+    $("levelTeamBody").innerHTML = `<tr><td colspan="6">Select a level to view members.</td></tr>`;
     applyReferralFromUrl();
-    renderDefaultStalls();
+    renderDefaultLevelsGrid();
     setBanner("Wallet disconnected.");
 }
 
 async function refreshDashboard() {
-    const poolWei = await initReadOnly();
+    await initReadOnly();
     if (!account) return;
     try {
-        loadAutoDepositedWei();
-        const [bal, u, refStats, slotLogs] = await Promise.all([
+        const [bal, summary] = await Promise.all([
             getBalanceWithFallback(account),
-            safeReadUser(account),
-            fetchDirectReferralsFromEvents(account),
-            fetchUserSlotLogs(account)
+            readUserSummarySafe(account)
         ]);
 
-        const isIdOneOwner = isOwnerAccount();
-        const ownerAddr = getOwnerAddress() || ethers.ZeroAddress;
-        const parsedSponsor = u ? toChecksumSafe(u.sponsor) : null;
-
-        userSponsor = isIdOneOwner
-            ? ownerAddr
-            : (parsedSponsor || ownerAddr);
-
-        onChainClaimableWei = u?.claimableBnb || 0n;
-
-        let investedWei = u ? BigInt(u.investedBnb || 0n) : 0n;
-        if (investedWei === 0n && slotLogs.totalInvestedFromEvents > 0n) {
-            investedWei = slotLogs.totalInvestedFromEvents;
-        }
-        if (investedWei === 0n) {
-            for (let i = 1; i <= 8; i++) {
-                if (slotLogs.purchasedSet.has(i) || getLocalSlotOwnership(i) === "bought") {
-                    investedWei += ethers.parseEther(STALL_PRICES[i - 1]);
-                }
-            }
-        }
-
-        const chainDirectCount = u ? BigInt(u.directCount ?? 0n) : 0n;
-        const directCount = chainDirectCount > BigInt(refStats.count) ? chainDirectCount : BigInt(refStats.count);
-
-        const chainDirectVol = u ? BigInt(u.directVolume ?? 0n) : 0n;
-        const directVolume = chainDirectVol > refStats.volumeWei ? chainDirectVol : refStats.volumeWei;
+        const isRegistered = Boolean(summary?.registered);
+        userSponsor = summary?.sponsor && !sameAddress(summary.sponsor, ethers.ZeroAddress)
+            ? summary.sponsor
+            : getDefaultUplineAddress();
 
         $("statWallet").textContent = shortAddr(account);
         $("statBalance").textContent = formatBnbShort(bal || 0n);
-        $("statInvested").textContent = formatBnbShort(investedWei);
-        updateDashboardBalanceDisplay();
-        $("statDirects").textContent = directCount.toString();
-        $("statDirectVol").textContent = formatBnbShort(directVolume);
-        $("statLevel3").textContent = (u?.level3Active || directCount >= 3n) ? "Active" : "Inactive";
-        if (poolWei > 0n) {
-            $("statContractPool").textContent = formatBnbShort(poolWei);
-        }
+        $("statUserId").textContent = summary && summary.userId > 0n ? `#${summary.userId.toString()}` : "-";
+        $("statRegStatus").textContent = isRegistered ? "Registered ✓" : "Not Registered";
+        $("statDirects").textContent = (summary?.directCount ?? 0n).toString();
+        $("statTotalTeam").textContent = (summary?.totalTeamCount ?? 0n).toString();
+        $("statSponsor").textContent = summary?.sponsor && !sameAddress(summary.sponsor, ethers.ZeroAddress)
+            ? shortAddr(summary.sponsor)
+            : "-";
 
-        const localRegKey = account ? `ec_registered_${account.toLowerCase()}` : null;
-        let localReg = false;
-        if (localRegKey) {
-            try { localReg = localStorage.getItem(localRegKey) === "1"; } catch {}
-        }
-        const hasAnySlot = slotLogs.purchasedSet.size > 0 || slotLogs.giftedSet.size > 0;
-        const isRegistered = isIdOneOwner ? true : Boolean(u?.registered || localReg || hasAnySlot);
         $("registerCard").style.display = isRegistered ? "none" : "block";
         if (!isRegistered) {
             applyReferralFromUrl();
         }
-        setBanner(isIdOneOwner
-            ? "Owner wallet active on BNB Smart Chain Mainnet"
-            : (isRegistered
-                ? "Account Registered & Active on BNB Smart Chain Mainnet • 24h auto-timer active"
-                : "Ready on BNB Smart Chain Mainnet • Register account or buy stall"));
 
-        await renderLiveStalls(slotLogs);
-        tickAllStallTimers();
-    } catch (err) { setBanner("Sync error: " + getErrorText(err)); }
+        setBanner(isRegistered
+            ? `Registered Member #${summary.userId.toString()} • Active on BNB Smart Chain`
+            : "Wallet connected • Complete registration below with your sponsor address");
+
+        await Promise.all([
+            renderLiveLevelsGrid(),
+            loadDirectReferralsTable(0),
+            loadSelectedLevelTeam(currentLevelOffset)
+        ]);
+    } catch (err) {
+        setBanner("Sync error: " + getErrorText(err));
+    }
 }
 
 function getSponsorAddress() {
-    const fallbackMain = toChecksumSafe(MAIN_WALLET);
-    if (!fallbackMain) {
-        throw new Error("Main wallet address configuration is invalid.");
-    }
-    const ownerAddr = toChecksumSafe(walletOneAddress) || fallbackMain;
-    if (isOwnerAccount()) {
-        return ownerAddr;
-    }
     const inputEl = $("sponsorInput");
     const raw = inputEl ? inputEl.value.trim() : "";
     if (raw) {
@@ -1355,92 +1125,17 @@ function getSponsorAddress() {
         const validSponsor = toChecksumSafe(userSponsor);
         if (validSponsor) return validSponsor;
     }
-    return fallbackMain;
-}
-
-async function safeReadUser(addr) {
-    const cleanAddr = toChecksumSafe(addr);
-    if (!cleanAddr) return null;
-
-    const calldata = iface.encodeFunctionData("users", [cleanAddr]);
-    const rawHex = await rawCallWithFallback(calldata);
-    if (!rawHex || rawHex.length < 130) return null;
-    try {
-        const decoded = iface.decodeFunctionResult("users", rawHex);
-        return {
-            userId: decoded[0],
-            registered: Boolean(decoded[1]),
-            sponsorLocked: Boolean(decoded[2]),
-            blocked: Boolean(decoded[3]),
-            sponsor: toChecksumSafe(decoded[4]) || decoded[4],
-            directCount: BigInt(decoded[5] ?? 0),
-            directVolume: BigInt(decoded[6] ?? 0),
-            investedBnb: BigInt(decoded[7] ?? 0),
-            claimableBnb: BigInt(decoded[8] ?? 0),
-            level3Active: Boolean(decoded[9]),
-            lastClaimedMilestoneIndex: BigInt(decoded[10] ?? 0),
-            lastActionTimestamp: BigInt(decoded[11] ?? 0)
-        };
-    } catch {
-        return null;
+    const defAddr = getDefaultUplineAddress();
+    if (!defAddr) {
+        throw new Error("Please enter a valid Sponsor 0x address.");
     }
-}
-
-async function fetchDirectReferralsFromEvents(sponsorAddr) {
-    const cleanSponsor = toChecksumSafe(sponsorAddr);
-    if (!cleanSponsor) return { count: 0, volumeWei: 0n };
-    const uniqueUsers = new Set();
-    let volumeWei = 0n;
-    const sponsorTopic = ethers.zeroPadValue(cleanSponsor.toLowerCase(), 32);
-
-    try {
-        const topic0 = iface.getEvent("UserRegistered").topicHash;
-        const regLogs = await getLogsWithFallback({
-            topics: [topic0, null, null, sponsorTopic],
-            blockSpan: 50000
-        });
-        for (const lg of regLogs) {
-            try {
-                const parsed = iface.parseLog(lg);
-                if (parsed && parsed.args && parsed.args.user) {
-                    const uLower = String(parsed.args.user).toLowerCase();
-                    if (uLower !== cleanSponsor.toLowerCase()) uniqueUsers.add(uLower);
-                }
-            } catch {}
-        }
-    } catch {}
-
-    try {
-        const buyTopic = iface.getEvent("StallPurchased").topicHash;
-        const buyLogs = await getLogsWithFallback({
-            topics: [buyTopic, null, sponsorTopic],
-            blockSpan: 50000
-        });
-        for (const lg of buyLogs) {
-            try {
-                const parsed = iface.parseLog(lg);
-                if (parsed && parsed.args) {
-                    if (parsed.args.user) {
-                        const uLower = String(parsed.args.user).toLowerCase();
-                        if (uLower !== cleanSponsor.toLowerCase()) uniqueUsers.add(uLower);
-                    }
-                    volumeWei += BigInt(parsed.args.amountWei || 0n);
-                }
-            } catch {}
-        }
-    } catch {}
-
-    return { count: uniqueUsers.size, volumeWei };
+    return defAddr;
 }
 
 async function registerUserAccount() {
     if (busy) return;
     if (!window.ethereum) {
         alert("Please connect your wallet first.");
-        return;
-    }
-    if (isOwnerAccount()) {
-        $("registerCard").style.display = "none";
         return;
     }
     try {
@@ -1459,9 +1154,8 @@ async function registerUserAccount() {
         const contractAddress = fixAddressChecksum(CONTRACT_ADDRESS);
         writeContract = new ethers.Contract(contractAddress, ABI, signer);
 
-        const existingUser = await safeReadUser(account);
-        if (existingUser && Boolean(existingUser.registered)) {
-            try { localStorage.setItem(`ec_registered_${account.toLowerCase()}`, "1"); } catch {}
+        const existingUser = await readUserSummarySafe(account);
+        if (existingUser && existingUser.registered) {
             $("registerCard").style.display = "none";
             setBanner("Account already registered.");
             await refreshDashboard();
@@ -1469,10 +1163,7 @@ async function registerUserAccount() {
             return;
         }
 
-        const sponsorInputVal = ($("sponsorInput") && $("sponsorInput").value.trim()) || "";
-        const sponsorRaw = sponsorInputVal || getSponsorAddress() || MAIN_WALLET;
-        const sponsorAddr = fixAddressChecksum(sponsorRaw);
-
+        const sponsorAddr = fixAddressChecksum(getSponsorAddress());
         if (sameAddress(sponsorAddr, account)) {
             throw new Error("Sponsor wallet cannot be your own wallet address.");
         }
@@ -1480,11 +1171,11 @@ async function registerUserAccount() {
         setBanner("Please confirm registration in your wallet...");
         let tx;
         try {
-            const estGas = await writeContract.registerUser.estimateGas(sponsorAddr);
+            const estGas = await writeContract.register.estimateGas(sponsorAddr);
             const gasLimit = (estGas * 130n) / 100n;
-            tx = await writeContract.registerUser(sponsorAddr, { gasLimit });
+            tx = await writeContract.register(sponsorAddr, { gasLimit });
         } catch {
-            tx = await writeContract.registerUser(sponsorAddr, { gasLimit: 300000n });
+            tx = await writeContract.register(sponsorAddr, { gasLimit: 300000n });
         }
 
         setBanner("Waiting for confirmation... Tx: " + fullShortAddr(tx.hash));
@@ -1493,7 +1184,6 @@ async function registerUserAccount() {
             throw new Error("Registration transaction reverted on-chain.");
         }
 
-        try { localStorage.setItem(`ec_registered_${account.toLowerCase()}`, "1"); } catch {}
         $("registerCard").style.display = "none";
         setBanner("Registration confirmed on-chain! Tx: " + fullShortAddr(tx.hash));
         await refreshDashboard();
@@ -1507,85 +1197,180 @@ async function registerUserAccount() {
     }
 }
 
-async function buyStallSlot(slotId, priceStr) {
-    if (busy) return;
+async function loadDirectReferralsTable(offset = 0) {
+    const tbody = $("directReferralsBody");
+    if (!account) {
+        tbody.innerHTML = `<tr><td colspan="6">Connect wallet to load direct referrals.</td></tr>`;
+        return;
+    }
     try {
-        busy = true;
-        if (!window.ethereum) {
-            throw new Error("Please connect your wallet first.");
+        const cleanUser = toChecksumSafe(account);
+        const hex = await rawCallWithFallback(iface.encodeFunctionData("getDirectReferrals", [cleanUser, offset, 50]));
+        if (!hex) {
+            tbody.innerHTML = `<tr><td colspan="6">No direct referrals found.</td></tr>`;
+            return;
         }
-        provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-        const net = await provider.getNetwork();
-        if (Number(net.chainId) !== BSC_CHAIN_ID) {
-            await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC_CHAIN_HEX }] });
-            provider = new ethers.BrowserProvider(window.ethereum);
+        const addrs = iface.decodeFunctionResult("getDirectReferrals", hex)[0] || [];
+        if (!addrs.length) {
+            tbody.innerHTML = `<tr><td colspan="6">No direct referrals yet. Share your referral link!</td></tr>`;
+            return;
         }
-
-        signer = await provider.getSigner();
-        const rawAddr = await signer.getAddress();
-        account = toChecksumSafe(rawAddr) || ethers.getAddress(rawAddr.trim().toLowerCase());
-        const contractAddr = toChecksumSafe(CONTRACT_ADDRESS) || ethers.getAddress(CONTRACT_ADDRESS.trim().toLowerCase());
-        writeContract = new ethers.Contract(contractAddr, ABI, signer);
-        syncOwnerVisibility();
-        $("sidebarAccount").textContent = fullShortAddr(account);
-        $("sidebarConnectBtn").textContent = "Connected";
-        $("topConnectBtn").textContent = fullShortAddr(account);
-        $("networkBadge").classList.remove("offline");
-        $("networkBadgeText").textContent = "Connected on BSC";
-        $("referralLinkBox").value = `${window.location.origin}${window.location.pathname}?ref=${account}`;
-
-        const u = await safeReadUser(account);
-        const onChainSponsor = u && u.sponsor && !sameAddress(u.sponsor, ethers.ZeroAddress)
-            ? toChecksumSafe(u.sponsor)
-            : null;
-        const inputSponsorRaw = ($("sponsorInput") && $("sponsorInput").value.trim()) || "";
-        const candidateSponsor = onChainSponsor
-            || toChecksumSafe(inputSponsorRaw)
-            || toChecksumSafe(userSponsor)
-            || toChecksumSafe(MAIN_WALLET)
-            || ethers.getAddress(MAIN_WALLET.toLowerCase());
-
-        const sponsorChecksum = sameAddress(candidateSponsor, account)
-            ? (toChecksumSafe(MAIN_WALLET) || ethers.getAddress(MAIN_WALLET.toLowerCase()))
-            : candidateSponsor;
-
-        const cleanSlotId = Number(slotId);
-        if (!Number.isInteger(cleanSlotId) || cleanSlotId < 1 || cleanSlotId > 8) {
-            throw new Error("Invalid Stall ID.");
-        }
-
-        const valueWei = ethers.parseEther(String(priceStr || STALL_PRICES[cleanSlotId - 1]));
-        setBanner(`Sending Stall ${cleanSlotId} purchase (${priceStr} BNB)...`);
-
-        let tx;
-        try {
-            const estGas = await writeContract.buyStall.estimateGas(cleanSlotId, sponsorChecksum, { value: valueWei });
-            const gasLimit = (estGas * 130n) / 100n;
-            tx = await writeContract.buyStall(cleanSlotId, sponsorChecksum, { value: valueWei, gasLimit });
-        } catch {
-            tx = await writeContract.buyStall(cleanSlotId, sponsorChecksum, { value: valueWei, gasLimit: 450000n });
-        }
-
-        setBanner("Stall purchase submitted. Waiting for confirmation... Tx: " + fullShortAddr(tx.hash));
-        const receipt = await tx.wait(1);
-        if (!receipt || Number(receipt.status) !== 1) {
-            throw new Error("Stall purchase failed on blockchain.");
-        }
-
-        saveLocalSlotOwnership(cleanSlotId, "bought");
-        try { localStorage.setItem(`ec_registered_${account.toLowerCase()}`, "1"); } catch {}
-        startNext24hCycle(cleanSlotId, Date.now());
-        await refreshDashboard();
-        setBanner("Stall purchase confirmed successfully.");
-        alert(`Stall ${cleanSlotId} purchased successfully!`);
+        const rows = await Promise.all(addrs.map(async (addr, idx) => {
+            const info = await readUserSummarySafe(addr);
+            return `
+                <tr>
+                    <td>${offset + idx + 1}</td>
+                    <td style="color:var(--green);font-weight:700;">${fullShortAddr(addr)} <button type="button" class="mini-copy-btn" onclick="copyTextWithFallback('${addr}', 'Member address copied', this)">Copy</button></td>
+                    <td>${info && info.userId > 0n ? "#" + info.userId.toString() : "-"}</td>
+                    <td>${info ? formatTimestamp(info.registeredAt) : "-"}</td>
+                    <td>${info ? info.directCount.toString() : "0"}</td>
+                    <td>${info ? info.totalTeamCount.toString() : "0"}</td>
+                </tr>
+            `;
+        }));
+        tbody.innerHTML = rows.join("");
     } catch (err) {
-        const msg = getErrorText(err);
-        alert("Buy Stall failed: " + msg);
-        setBanner("Buy Stall error: " + msg);
-    } finally {
-        busy = false;
-        await renderLiveStalls();
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red);">${getErrorText(err)}</td></tr>`;
+    }
+}
+
+async function loadSelectedLevelTeam(offset = 0) {
+    const tbody = $("levelTeamBody");
+    const infoEl = $("levelSummaryInfo");
+    if (!account) {
+        infoEl.textContent = "Connect wallet to inspect your team by level.";
+        tbody.innerHTML = `<tr><td colspan="6">Connect wallet first.</td></tr>`;
+        return;
+    }
+    currentLevelOffset = Math.max(0, Number(offset) || 0);
+    const level = Number($("levelSelect")?.value || 1);
+    const limit = Number($("levelPageLimit")?.value || 20);
+    const cleanUser = toChecksumSafe(account);
+
+    try {
+        tbody.innerHTML = `<tr><td colspan="6">Loading Level ${level} members...</td></tr>`;
+        const [cntHex, listHex] = await Promise.all([
+            rawCallWithFallback(iface.encodeFunctionData("getLevelCount", [cleanUser, level])),
+            rawCallWithFallback(iface.encodeFunctionData("getTeamByLevel", [cleanUser, level, currentLevelOffset, limit]))
+        ]);
+
+        const totalAtLevel = cntHex ? Number(iface.decodeFunctionResult("getLevelCount", cntHex)[0] || 0) : 0;
+        const members = listHex ? (iface.decodeFunctionResult("getTeamByLevel", listHex)[0] || []) : [];
+
+        infoEl.textContent = `Level ${level} Total Members: ${totalAtLevel} • Showing ${members.length ? (currentLevelOffset + 1) + " to " + (currentLevelOffset + members.length) : "0"}`;
+        $("prevLevelPageBtn").disabled = currentLevelOffset <= 0;
+        $("nextLevelPageBtn").disabled = currentLevelOffset + members.length >= totalAtLevel;
+
+        if (!members.length) {
+            tbody.innerHTML = `<tr><td colspan="6">No members at Level ${level}.</td></tr>`;
+            return;
+        }
+
+        const rows = await Promise.all(members.map(async (addr, idx) => {
+            const sum = await readUserSummarySafe(addr);
+            return `
+                <tr>
+                    <td>${currentLevelOffset + idx + 1}</td>
+                    <td style="color:var(--green);font-weight:700;">${fullShortAddr(addr)}</td>
+                    <td>${sum && sum.userId > 0n ? "#" + sum.userId.toString() : "-"}</td>
+                    <td>${sum ? sum.directCount.toString() : "0"}</td>
+                    <td>${sum ? sum.totalTeamCount.toString() : "0"}</td>
+                    <td><button type="button" class="mini-copy-btn" onclick="copyTextWithFallback('${addr}', 'Wallet copied', this)">Copy</button></td>
+                </tr>
+            `;
+        }));
+        tbody.innerHTML = rows.join("");
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red);">${getErrorText(err)}</td></tr>`;
+    }
+}
+
+function changeLevelPage(dir) {
+    const limit = Number($("levelPageLimit")?.value || 20);
+    const nextOffset = Math.max(0, currentLevelOffset + dir * limit);
+    loadSelectedLevelTeam(nextOffset);
+}
+
+async function lookupByUserId() {
+    const box = $("lookupResultBox");
+    const idVal = Number($("lookupIdInput")?.value || 0);
+    if (!Number.isInteger(idVal) || idVal < 1) {
+        return alert("Enter a valid User ID (1 or higher).");
+    }
+    try {
+        box.textContent = "Fetching User ID #" + idVal + "...";
+        const addrHex = await rawCallWithFallback(iface.encodeFunctionData("getUserById", [idVal]));
+        if (!addrHex) {
+            box.textContent = "User ID not found.";
+            return;
+        }
+        const addr = toChecksumSafe(iface.decodeFunctionResult("getUserById", addrHex)[0]);
+        if (!addr || sameAddress(addr, ethers.ZeroAddress)) {
+            box.textContent = "User ID #" + idVal + " does not exist yet.";
+            return;
+        }
+        await renderLookupSummary(addr);
+    } catch (err) {
+        box.textContent = "Lookup error: " + getErrorText(err);
+    }
+}
+
+async function lookupByWalletAddress() {
+    const box = $("lookupResultBox");
+    const addr = toChecksumSafe($("lookupAddrInput")?.value || "");
+    if (!addr) {
+        return alert("Enter a valid 0x... wallet address.");
+    }
+    await renderLookupSummary(addr);
+}
+
+async function renderLookupSummary(addr) {
+    const box = $("lookupResultBox");
+    box.textContent = "Loading on-chain profile for " + addr + "...";
+    const info = await readUserSummarySafe(addr);
+    if (!info || !info.registered) {
+        box.innerHTML = `<strong style="color:var(--red);">Not Registered:</strong> ${addr}`;
+        return;
+    }
+    box.innerHTML = `
+        <div style="color:var(--green);font-weight:700;margin-bottom:6px;">Registered Member #${info.userId.toString()}</div>
+        <div><strong>Wallet:</strong> ${addr}</div>
+        <div><strong>Sponsor:</strong> ${info.sponsor}</div>
+        <div><strong>Registered At:</strong> ${formatTimestamp(info.registeredAt)}</div>
+        <div><strong>Direct Referrals:</strong> ${info.directCount.toString()} &nbsp;|&nbsp; <strong>Total Team:</strong> ${info.totalTeamCount.toString()}</div>
+    `;
+}
+
+async function loadRecentEvents() {
+    const tbody = $("eventsBody");
+    tbody.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
+    try {
+        const names = ["UserRegistered", "RegistrationPaused", "RegistrationUnpaused", "OwnershipTransferred"];
+        const logs = [];
+        for (const n of names) {
+            const topic0 = iface.getEvent(n).topicHash;
+            const list = await getLogsWithFallback({ topics: [topic0], blockSpan: 35000 });
+            for (const ev of list) {
+                let detail = "-";
+                try {
+                    const parsed = iface.parseLog(ev);
+                    if (n === "UserRegistered" && parsed?.args) {
+                        detail = `ID #${parsed.args.userId} • ${fullShortAddr(parsed.args.user)} (Sponsor: ${fullShortAddr(parsed.args.sponsor)})`;
+                    } else if (n === "OwnershipTransferred" && parsed?.args) {
+                        detail = `${fullShortAddr(parsed.args.previousOwner)} → ${fullShortAddr(parsed.args.newOwner)}`;
+                    } else if (parsed?.args?.admin) {
+                        detail = `Admin: ${fullShortAddr(parsed.args.admin)}`;
+                    }
+                } catch {}
+                logs.push({ name: n, detail, blockNumber: ev.blockNumber, txHash: ev.transactionHash });
+            }
+        }
+        logs.sort((a, b) => b.blockNumber - a.blockNumber);
+        tbody.innerHTML = logs.length
+            ? logs.slice(0, 30).map(i => `<tr><td style="color:var(--cyan);font-weight:700;">${i.name}</td><td>${i.detail}</td><td>${i.blockNumber}</td><td>${fullShortAddr(i.txHash)}</td></tr>`).join("")
+            : `<tr><td colspan='4'>No recent events found.</td></tr>`;
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--red);">${getErrorText(err)}</td></tr>`;
     }
 }
 
@@ -1614,11 +1399,6 @@ function copyTextWithFallback(text, successMsg, btnEl = null) {
         ta.style.left = "0";
         ta.style.width = "2em";
         ta.style.height = "2em";
-        ta.style.padding = "0";
-        ta.style.border = "none";
-        ta.style.outline = "none";
-        ta.style.boxShadow = "none";
-        ta.style.background = "transparent";
         ta.style.opacity = "0.01";
         document.body.appendChild(ta);
         ta.focus();
@@ -1628,9 +1408,7 @@ function copyTextWithFallback(text, successMsg, btnEl = null) {
         document.body.removeChild(ta);
     } catch {}
     if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(str).then(() => {
-            setBanner(successMsg || ("Copied: " + str));
-        }).catch(() => {});
+        navigator.clipboard.writeText(str).catch(() => {});
     }
     flashCopyButton(btnEl, "Copied!");
     setBanner((successMsg || "Copied to clipboard") + " — " + str);
@@ -1642,8 +1420,8 @@ function copyContractAddress(btnEl = null) {
 }
 
 function copyWalletAddress(btnEl = null) {
-    const addr = account || toChecksumSafe(MAIN_WALLET) || MAIN_WALLET;
-    copyTextWithFallback(addr, account ? "Wallet address copied" : "Main wallet address copied", btnEl);
+    const addr = account || getDefaultUplineAddress() || CONTRACT_ADDRESS;
+    copyTextWithFallback(addr, account ? "Wallet address copied" : "Default address copied", btnEl);
 }
 
 function copySponsorAddress(btnEl = null) {
@@ -1651,139 +1429,67 @@ function copySponsorAddress(btnEl = null) {
     try {
         val = ($("sponsorInput") && $("sponsorInput").value.trim()) || getSponsorAddress();
     } catch {
-        val = MAIN_WALLET;
+        val = getDefaultUplineAddress() || "";
     }
-    const norm = normalizeAddressSafe(val) || val || MAIN_WALLET;
-    copyTextWithFallback(norm, "Sponsor address copied", btnEl);
+    if (!val) return alert("No sponsor address available yet.");
+    copyTextWithFallback(val, "Sponsor address copied", btnEl);
 }
 
 function copyReferralLink(btnEl = null) {
-    const targetAddr = account || toChecksumSafe(MAIN_WALLET) || MAIN_WALLET;
-    const link = ($("referralLinkBox") && $("referralLinkBox").value.trim())
-        || `${window.location.origin}${window.location.pathname}?ref=${targetAddr}`;
+    const targetAddr = account || getDefaultUplineAddress();
+    if (!targetAddr) return alert("Connect wallet first to copy your referral link.");
+    const link = `${window.location.origin}${window.location.pathname}?ref=${targetAddr}`;
     if ($("referralLinkBox")) $("referralLinkBox").value = link;
     copyTextWithFallback(link, "Referral link copied", btnEl);
 }
 
-function updateWithdrawSplit() {
-    const v = Number($("withdrawAmountInput").value);
-    if (!Number.isFinite(v) || v <= 0) {
-        $("withdrawSplitText").textContent = "Net User (90%): 0.000000 BNB • Dev (5%): 0.000000 BNB • Royalty (2%): 0.000000 BNB • Royalty Pool (3%): 0.000000 BNB";
-        return;
+const checkOwnerAccess = () => {
+    if (!writeContract || !isOwnerAccount()) {
+        alert("Owner access restricted to Contract Owner.");
+        return false;
     }
-    $("withdrawSplitText").textContent = `Net User (90%): ${(v * 0.9).toFixed(6)} BNB • Dev (5%): ${(v * 0.05).toFixed(6)} BNB • Royalty (2%): ${(v * 0.02).toFixed(6)} BNB • Royalty Pool (3%): ${(v * 0.03).toFixed(6)} BNB`;
-}
+    return true;
+};
 
-async function submitWithdrawal() {
-    if (!writeContract) return alert("Please connect your wallet first.");
-    if (busy) return;
-    const amtStr = $("withdrawAmountInput").value.trim();
-    if (!amtStr || Number(amtStr) < 0.0001) return alert("Minimum withdrawal amount is 0.0001 BNB.");
-    const reqWei = ethers.parseEther(amtStr);
-    const totalDashboardWei = onChainClaimableWei + autoDepositedWei;
-    if (reqWei > totalDashboardWei) {
-        return alert("Requested amount exceeds your dashboard balance.");
-    }
+async function ownerSetPaused(shouldPause) {
+    if (!checkOwnerAccess() || busy) return;
     try {
         busy = true;
-        setBanner(`Withdrawing ${amtStr} BNB to your wallet...`);
-        const tx = await writeContract.withdraw(reqWei);
+        setBanner(shouldPause ? "Pausing registration..." : "Unpausing registration...");
+        const tx = shouldPause
+            ? await writeContract.pauseRegistration()
+            : await writeContract.unpauseRegistration();
         await tx.wait();
-        const deductFromAuto = reqWei <= autoDepositedWei ? reqWei : autoDepositedWei;
-        saveAutoDepositedWei(autoDepositedWei - deductFromAuto);
-        $("withdrawAmountInput").value = "";
-        updateWithdrawSplit();
-        setBanner("Withdrawal sent to your wallet.");
+        setBanner(shouldPause ? "Registration paused." : "Registration unpaused.");
         await refreshDashboard();
     } catch (err) {
-        const msg = getErrorText(err);
-        alert("Withdrawal failed: " + msg);
-        setBanner("Withdrawal error: " + msg);
-    } finally { busy = false; }
+        alert("Action failed: " + getErrorText(err));
+    } finally {
+        busy = false;
+    }
 }
 
-async function loadRecentEvents() {
-    const tbody = $("eventsBody");
-    tbody.innerHTML = "<tr><td colspan='3'>Loading...</td></tr>";
-    try {
-        const names = ["UserRegistered", "UserBlockStatusChanged", "StallPurchased", "StallGifted", "Withdrawn"], logs = [];
-        for (const n of names) {
-            const topic0 = iface.getEvent(n).topicHash;
-            const list = await getLogsWithFallback({ topics: [topic0], blockSpan: 25000 });
-            for (const ev of list) logs.push({ name: n, blockNumber: ev.blockNumber, txHash: ev.transactionHash });
-        }
-        logs.sort((a, b) => b.blockNumber - a.blockNumber);
-        tbody.innerHTML = logs.length ? logs.slice(0, 30).map(i => `<tr><td style="color:var(--cyan);font-weight:700;">${i.name}</td><td>${i.blockNumber}</td><td>${fullShortAddr(i.txHash)}</td></tr>`).join("") : `<tr><td colspan='3'>No recent events.</td></tr>`;
-    } catch (err) { tbody.innerHTML = `<tr><td colspan="3" style="color:var(--red);">${getErrorText(err)}</td></tr>`; }
-}
-
-const checkOwnerAccess = () => { if (!writeContract || !isOwnerAccount()) { alert("Owner access restricted to Main Wallet."); return false; } return true; };
-
-async function ownerGiftStall() {
+async function ownerTransferOwnership() {
     if (!checkOwnerAccess() || busy) return;
-    const t = toChecksumSafe($("ownerGiftAddress").value), id = Number($("ownerGiftSlotSelect").value);
-    if (!t) return alert("Enter valid 0x... address.");
+    const newOwner = toChecksumSafe($("ownerNewOwnerInput")?.value || "");
+    if (!newOwner) return alert("Enter a valid 0x... new owner address.");
     try {
         busy = true;
-        const tx = await writeContract.giftStallLevel(t, id);
+        setBanner("Transferring contract ownership...");
+        const tx = await writeContract.transferOwnership(newOwner);
         await tx.wait();
-        if (account && sameAddress(t, account)) {
-            saveLocalSlotOwnership(id, "gifted");
-            startNext24hCycle(id, Date.now());
-        }
+        setBanner("Ownership transferred to " + fullShortAddr(newOwner));
         await refreshDashboard();
-    } catch (err) { alert("Gift Stall failed: " + getErrorText(err)); } finally { busy = false; }
-}
-
-async function ownerFundPool() {
-    if (!checkOwnerAccess() || busy) return;
-    const a = $("ownerFundAmount").value.trim();
-    if (!a || Number(a) <= 0) return;
-    try { busy = true; const tx = await writeContract.fundPool({ value: ethers.parseEther(a) }); await tx.wait(); await refreshDashboard(); }
-    catch (err) { alert("Fund Pool failed: " + getErrorText(err)); } finally { busy = false; }
-}
-
-async function ownerAllocateRoiPool() {
-    if (!checkOwnerAccess() || busy) return;
-    const a = $("ownerFundAmount").value.trim();
-    if (!a || Number(a) <= 0) return;
-    try { busy = true; const tx = await writeContract.allocateRoiPool(ethers.parseEther(a)); await tx.wait(); await refreshDashboard(); }
-    catch (err) { alert("Allocate ROI Pool failed: " + getErrorText(err)); } finally { busy = false; }
-}
-
-async function ownerSetBlocked(b) {
-    if (!checkOwnerAccess() || busy) return;
-    const t = toChecksumSafe($("ownerBlockAddress").value);
-    if (!t) return;
-    try { busy = true; const tx = await writeContract.setUserBlocked(t, b); await tx.wait(); await refreshDashboard(); }
-    catch (err) { alert("Block failed: " + getErrorText(err)); } finally { busy = false; }
-}
-
-async function ownerRecoverFunds() {
-    if (!checkOwnerAccess() || busy) return;
-    const to = toChecksumSafe($("ownerRecoverAddress").value) || toChecksumSafe(account);
-    const s = $("ownerRecoverAmount").value.trim();
-    if (!to || !s || Number(s) <= 0) return alert("Enter valid recipient and BNB amount.");
-    try { busy = true; const tx = await writeContract.emergencyRecoverFunds(to, ethers.parseEther(s)); await tx.wait(); await refreshDashboard(); }
-    catch (err) { alert("Recovery failed: " + getErrorText(err)); } finally { busy = false; }
-}
-
-async function ownerRecoverAllPool() {
-    if (!checkOwnerAccess() || busy) return;
-    const to = toChecksumSafe($("ownerRecoverAddress").value) || toChecksumSafe(account);
-    try { busy = true; const tx = await writeContract.recoverAllPoolFunds(to); await tx.wait(); await refreshDashboard(); }
-    catch (err) { alert("Full pool recovery failed: " + getErrorText(err)); } finally { busy = false; }
-}
-
-async function ownerSetPaused(p) {
-    if (!checkOwnerAccess() || busy) return;
-    try { busy = true; const tx = await writeContract.setPaused(p); await tx.wait(); await refreshDashboard(); }
-    catch (err) { alert("Pause failed: " + getErrorText(err)); } finally { busy = false; }
+    } catch (err) {
+        alert("Transfer ownership failed: " + getErrorText(err));
+    } finally {
+        busy = false;
+    }
 }
 
 function openSection(sec) {
     if (sec === "owner" && !isOwnerAccount()) sec = "overview";
-    ["overview", "plans", "referrals", "transactions", "withdrawal", "owner"].forEach(n => {
+    ["overview", "levels", "referrals", "transactions", "lookup", "owner"].forEach(n => {
         const b = n === "owner" ? $("ownerNav") : $("nav-" + n);
         const e = $("sec-" + n);
         if (b) b.classList.toggle("active", n === sec);
@@ -1792,10 +1498,8 @@ function openSection(sec) {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
-    syncOwnerVisibility();
-    applyReferralFromUrl();
-    renderDefaultStalls();
-    startCountdownLoop();
+    populateLevelSelect();
+    renderDefaultLevelsGrid();
     await initReadOnly();
     if (window.ethereum) {
         try {
