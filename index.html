@@ -675,15 +675,23 @@ function isHexAddress(v) {
     return typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v.trim());
 }
 
-function normalizeAddressSafe(v) {
+function toChecksumSafe(v) {
     if (!v || typeof v !== "string") return null;
     const clean = v.trim();
     if (!isHexAddress(clean)) return null;
     try {
-        return ethers.getAddress(clean.toLowerCase());
+        return ethers.getAddress(clean);
     } catch {
-        return clean.toLowerCase();
+        try {
+            return ethers.getAddress(clean.toLowerCase());
+        } catch {
+            return null;
+        }
     }
+}
+
+function normalizeAddressSafe(v) {
+    return toChecksumSafe(v);
 }
 
 function sameAddress(a, b) {
@@ -692,7 +700,7 @@ function sameAddress(a, b) {
 }
 
 function getOwnerAddress() {
-    return normalizeAddressSafe(walletOneAddress) || normalizeAddressSafe(OWNER_WALLET_FALLBACK);
+    return toChecksumSafe(walletOneAddress) || toChecksumSafe(OWNER_WALLET_FALLBACK);
 }
 
 function isOwnerAccount() {
@@ -713,7 +721,7 @@ function applyReferralFromUrl() {
     try {
         const params = new URLSearchParams(window.location.search);
         const refParam = params.get("ref") || params.get("sponsor") || params.get("upline");
-        const validRef = normalizeAddressSafe(refParam);
+        const validRef = toChecksumSafe(refParam);
         const inputEl = $("sponsorInput");
         if (!inputEl) return;
 
@@ -914,8 +922,8 @@ async function initReadOnly() {
     try {
         readProvider = new ethers.JsonRpcProvider(RPC_URL);
         readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
-        const chainMain = normalizeAddressSafe(await readContract.WALLET_1_MAIN().catch(() => null));
-        walletOneAddress = chainMain || normalizeAddressSafe(OWNER_WALLET_FALLBACK);
+        const chainMain = toChecksumSafe(await readContract.WALLET_1_MAIN().catch(() => null));
+        walletOneAddress = chainMain || toChecksumSafe(OWNER_WALLET_FALLBACK);
 
         const [contractBal, mainPool, roiPool, royaltyPool, refLiab, slotClaim, paused] = await Promise.all([
             readProvider.getBalance(CONTRACT_ADDRESS).catch(() => 0n),
@@ -954,10 +962,10 @@ async function connectWallet() {
         }
         signer = await provider.getSigner();
         const rawAddr = await signer.getAddress();
-        account = normalizeAddressSafe(rawAddr) || rawAddr;
+        account = toChecksumSafe(rawAddr) || rawAddr;
         writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
         if (!readContract) await initReadOnly();
-        if (!walletOneAddress) walletOneAddress = normalizeAddressSafe(OWNER_WALLET_FALLBACK);
+        if (!walletOneAddress) walletOneAddress = toChecksumSafe(OWNER_WALLET_FALLBACK);
         syncOwnerVisibility();
         $("sidebarAccount").textContent = fullShortAddr(account);
         $("sidebarConnectBtn").textContent = "Connected";
@@ -1006,7 +1014,7 @@ async function refreshDashboard() {
         ]);
         const isIdOneOwner = isOwnerAccount();
         const ownerAddr = getOwnerAddress() || ethers.ZeroAddress;
-        const parsedSponsor = u ? normalizeAddressSafe(u.sponsor) : null;
+        const parsedSponsor = u ? toChecksumSafe(u.sponsor) : null;
 
         userSponsor = isIdOneOwner
             ? ownerAddr
@@ -1045,11 +1053,13 @@ function getSponsorAddress() {
     const inputEl = $("sponsorInput");
     const raw = inputEl ? inputEl.value.trim() : "";
     if (raw) {
-        const p = normalizeAddressSafe(raw);
+        const p = toChecksumSafe(raw);
         if (!p) throw new Error("Invalid sponsor wallet address.");
         return p;
     }
-    if (userSponsor && userSponsor !== ethers.ZeroAddress) return userSponsor;
+    if (userSponsor && userSponsor !== ethers.ZeroAddress) {
+        return toChecksumSafe(userSponsor) || ownerAddr;
+    }
     return ownerAddr;
 }
 
@@ -1059,15 +1069,29 @@ async function registerUserAccount() {
         $("registerCard").style.display = "none";
         return;
     }
-    try { busy = true; const tx = await writeContract.registerUser(getSponsorAddress()); await tx.wait(); await refreshDashboard(); }
-    catch (err) { alert("Registration failed: " + getErrorText(err)); } finally { busy = false; }
+    try {
+        busy = true;
+        const rawSponsor = getSponsorAddress();
+        const sponsorChecksum = toChecksumSafe(rawSponsor) || toChecksumSafe(OWNER_WALLET_FALLBACK);
+        if (!sponsorChecksum) {
+            throw new Error("Sponsor wallet address missing or invalid.");
+        }
+        const tx = await writeContract.registerUser(sponsorChecksum);
+        await tx.wait();
+        await refreshDashboard();
+    } catch (err) {
+        alert("Registration failed: " + getErrorText(err));
+    } finally {
+        busy = false;
+    }
 }
 
 async function buyStallSlot(slotId, priceStr) {
     if (!writeContract || busy) return;
     try {
         busy = true;
-        const tx = await writeContract.buyStall(slotId, getSponsorAddress(), { value: ethers.parseEther(priceStr) });
+        const sponsorChecksum = toChecksumSafe(getSponsorAddress()) || toChecksumSafe(OWNER_WALLET_FALLBACK);
+        const tx = await writeContract.buyStall(slotId, sponsorChecksum, { value: ethers.parseEther(priceStr) });
         await tx.wait();
         startNext24hCycle(slotId, Date.now());
         await refreshDashboard();
@@ -1139,7 +1163,7 @@ const checkOwnerAccess = () => { if (!writeContract || !isOwnerAccount()) { aler
 
 async function ownerGiftStall() {
     if (!checkOwnerAccess() || busy) return;
-    const t = normalizeAddressSafe($("ownerGiftAddress").value), id = Number($("ownerGiftSlotSelect").value);
+    const t = toChecksumSafe($("ownerGiftAddress").value), id = Number($("ownerGiftSlotSelect").value);
     if (!t) return alert("Enter valid 0x... address.");
     try {
         busy = true;
@@ -1168,7 +1192,7 @@ async function ownerAllocateRoiPool() {
 
 async function ownerSetBlocked(b) {
     if (!checkOwnerAccess() || busy) return;
-    const t = normalizeAddressSafe($("ownerBlockAddress").value);
+    const t = toChecksumSafe($("ownerBlockAddress").value);
     if (!t) return;
     try { busy = true; const tx = await writeContract.setUserBlocked(t, b); await tx.wait(); await refreshDashboard(); }
     catch (err) { alert("Block failed: " + getErrorText(err)); } finally { busy = false; }
@@ -1176,7 +1200,7 @@ async function ownerSetBlocked(b) {
 
 async function ownerRecoverFunds() {
     if (!checkOwnerAccess() || busy) return;
-    const to = normalizeAddressSafe($("ownerRecoverAddress").value) || account;
+    const to = toChecksumSafe($("ownerRecoverAddress").value) || toChecksumSafe(account);
     const s = $("ownerRecoverAmount").value.trim();
     if (!to || !s || Number(s) <= 0) return alert("Enter valid recipient and BNB amount.");
     try { busy = true; const tx = await writeContract.emergencyRecoverFunds(to, ethers.parseEther(s)); await tx.wait(); await refreshDashboard(); }
@@ -1185,7 +1209,7 @@ async function ownerRecoverFunds() {
 
 async function ownerRecoverAllPool() {
     if (!checkOwnerAccess() || busy) return;
-    const to = normalizeAddressSafe($("ownerRecoverAddress").value) || account;
+    const to = toChecksumSafe($("ownerRecoverAddress").value) || toChecksumSafe(account);
     try { busy = true; const tx = await writeContract.recoverAllPoolFunds(to); await tx.wait(); await refreshDashboard(); }
     catch (err) { alert("Full pool recovery failed: " + getErrorText(err)); } finally { busy = false; }
 }
