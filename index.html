@@ -462,7 +462,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 <div id="registerCard" class="panel-box" style="margin-top:16px;">
                     <div class="panel-heading">Account Registration</div>
                     <label for="sponsorInput">Sponsor / Upline Wallet Address (Auto-filled from Upline / Referral Link)</label>
-                    <input id="sponsorInput" type="text" placeholder="0xB441C95B5d256C058A47505998199C8177f0e3f1">
+                    <input id="sponsorInput" type="text" placeholder="Sponsor Address (Optional)">
                     <div class="btn-group"><button id="registerActionBtn" class="btn btn-green" onclick="registerUserAccount()">Register Account</button></div>
                 </div>
             </section>
@@ -1107,13 +1107,26 @@ async function registerUserAccount() {
 
     try {
         busy = true;
-        setBanner("Sending registration transaction...");
+        setBanner("Checking registration status...");
 
         provider = new ethers.BrowserProvider(window.ethereum);
         signer = await provider.getSigner();
         const rawAddr = await signer.getAddress();
         account = toChecksumSafe(rawAddr) || rawAddr;
         writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+
+        const activeReadContract = readContract || new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+        const userData = await activeReadContract.users(account).catch(() => null);
+        if (userData && Boolean(userData.registered)) {
+            const uidText = userData.userId !== undefined ? userData.userId.toString() : "";
+            try { localStorage.setItem(`ec_registered_${String(account).toLowerCase()}`, "1"); } catch {}
+            $("registerCard").style.display = "none";
+            alert("Already Registered! Your User ID: " + uidText);
+            setBanner("Already Registered! Your User ID: " + uidText);
+            return;
+        }
+
+        setBanner("Sending registration transaction...");
 
         const sponsorAddr = toChecksumSafe(getSponsorAddress()) || toChecksumSafe(OWNER_WALLET_FALLBACK);
         const tx = await writeContract.registerUser(sponsorAddr);
