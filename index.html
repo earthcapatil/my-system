@@ -269,7 +269,10 @@ body {
     gap: 7px;
 }
 
-.stall-slot.owned { border-color: var(--green); }
+.stall-slot.owned {
+    border: 2px solid var(--green);
+    box-shadow: 0 0 12px rgba(34, 229, 132, 0.22);
+}
 .stall-idx { font-size: 17px; font-weight: 800; }
 .stall-price { font-size: 14px; font-weight: 700; color: #e6f2ff; line-height: 1.25; }
 
@@ -311,10 +314,20 @@ body {
     cursor: pointer;
 }
 
+.stall-buy-btn.active-owned {
+    background: rgba(15, 72, 52, 0.95);
+    color: #6ee7b7;
+    border: 1px solid var(--green);
+}
+
 .stall-buy-btn:disabled {
+    opacity: 0.95;
+    cursor: not-allowed;
+}
+
+.stall-buy-btn:disabled:not(.active-owned) {
     background: #1b4368;
     color: #9ec0de;
-    cursor: not-allowed;
 }
 
 .panel-box {
@@ -592,13 +605,18 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
     <footer class="bottom-bar"><span class="check-badge">✓</span><span>Secure • Transparent • On BNB Smart Chain</span></footer>
 </div>
 <script>
-const CONTRACT_ADDRESS = "0x74c53e4C075977E0C8a6f2063aaA5B05d84bF32C";
+const CONTRACT_ADDRESS = "0x74c53e4C075977E0C8a6f2063aaA5B05dB4bF32C";
 const MAIN_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
 const OWNER_WALLET_FALLBACK = MAIN_WALLET;
 const DEFAULT_REFERRAL_BPS = [600, 400, 250, 200, 180, 80, 50];
 const BSC_CHAIN_ID = 56;
 const BSC_CHAIN_HEX = "0x38";
-const RPC_URL = "https://bsc-dataseed.binance.org/";
+const RPC_URLS = [
+    "https://bsc-dataseed.binance.org/",
+    "https://bsc-dataseed1.defibit.io/",
+    "https://bsc-dataseed1.ninicoin.io/",
+    "https://bsc.publicnode.com"
+];
 const DAY_SECONDS = 86400;
 const DAY_MS = DAY_SECONDS * 1000;
 const STALL_PRICES = ["0.02", "0.04", "0.08", "0.16", "0.32", "0.64", "1.28", "2.56"];
@@ -664,11 +682,64 @@ const ABI = [
 ];
 
 let provider = null, signer = null, writeContract = null, readProvider = null, readContract = null;
+let rpcProviders = [];
 let account = null, walletOneAddress = null, userSponsor = null, busy = false, countdownTimerHandle = null;
 let autoDepositedWei = 0n, onChainClaimableWei = 0n;
 const slotCountdownTargets = {};
 const $ = id => document.getElementById(id);
 const setBanner = m => { $("statusBanner").textContent = m; };
+const iface = new ethers.Interface(ABI);
+
+function getRpcProviders() {
+    if (!rpcProviders.length) {
+        rpcProviders = RPC_URLS.map(u => new ethers.JsonRpcProvider(u, BSC_CHAIN_ID, { staticNetwork: true }));
+    }
+    const list = [];
+    if (provider) list.push(provider);
+    for (const rp of rpcProviders) list.push(rp);
+    return list;
+}
+
+async function rawCallWithFallback(dataHex) {
+    const target = toChecksumSafe(CONTRACT_ADDRESS) || CONTRACT_ADDRESS;
+    for (const prov of getRpcProviders()) {
+        try {
+            const res = await prov.call({ to: target, data: dataHex });
+            if (res && res !== "0x") return res;
+        } catch {}
+    }
+    return null;
+}
+
+async function getBalanceWithFallback(addr) {
+    const target = toChecksumSafe(addr) || addr;
+    for (const prov of getRpcProviders()) {
+        try {
+            const bal = await prov.getBalance(target);
+            if (bal !== undefined && bal !== null) return BigInt(bal);
+        } catch {}
+    }
+    return 0n;
+}
+
+async function getLogsWithFallback(filter) {
+    for (const prov of getRpcProviders()) {
+        try {
+            const latest = await prov.getBlockNumber();
+            const span = filter.blockSpan || 45000;
+            const fromBlock = Math.max(0, latest - span);
+            const logs = await prov.getLogs({
+                address: toChecksumSafe(CONTRACT_ADDRESS) || CONTRACT_ADDRESS,
+                fromBlock,
+                toBlock: latest,
+                topics: filter.topics
+            });
+            if (Array.isArray(logs)) return logs;
+        } catch {}
+    }
+    return [];
+}
+
 function getErrorText(e) {
     if (!e) return "Transaction failed";
     const candidates = [
@@ -695,6 +766,8 @@ const formatBnbShort = w => {
     try {
         const val = typeof w === "bigint" ? w : BigInt(w || 0);
         const n = Number(ethers.formatEther(val));
+        if (n === 0) return "0 BNB";
+        if (n < 0.0001) return n.toFixed(6) + " BNB";
         return (Number.isInteger(n) ? n.toFixed(0) : Number(n.toFixed(4))) + " BNB";
     } catch {
         return "0 BNB";
@@ -813,6 +886,23 @@ function getLocalTimerStorageKey(id) {
     return account ? `ec_auto24_target_${account.toLowerCase()}_slot_${id}` : null;
 }
 
+function getLocalOwnedStorageKey(id) {
+    return account ? `ec_owned_${account.toLowerCase()}_slot_${id}` : null;
+}
+
+function saveLocalSlotOwnership(slotId, type = "bought") {
+    const k = getLocalOwnedStorageKey(slotId);
+    if (k) {
+        try { localStorage.setItem(k, type); } catch {}
+    }
+}
+
+function getLocalSlotOwnership(slotId) {
+    const k = getLocalOwnedStorageKey(slotId);
+    if (!k) return null;
+    try { return localStorage.getItem(k); } catch { return null; }
+}
+
 function setSlotTargetMs(slotId, targetMs, persist = true) {
     const ms = Math.max(0, Number(targetMs) || 0);
     slotCountdownTargets[slotId] = { active: ms > 0, targetMs: ms };
@@ -850,8 +940,8 @@ function tickAllStallTimers() {
         const rem = Math.max(0, Math.ceil((info.targetMs - now) / 1000));
         if (rem > 0) {
             badges.forEach(el => {
-                el.className = `timer-badge js-timer-slot-${i}`;
-                el.textContent = `24h Auto Timer: ${formatHHMMSS(rem)}`;
+                el.className = `timer-badge auto-cycled js-timer-slot-${i}`;
+                el.textContent = `Active • ${formatHHMMSS(rem)}`;
             });
         } else {
             const elapsedMs = now - info.targetMs;
@@ -866,7 +956,7 @@ function tickAllStallTimers() {
             const nextRem = Math.max(0, Math.ceil((rt - now) / 1000));
             badges.forEach(el => {
                 el.className = `timer-badge auto-cycled js-timer-slot-${i}`;
-                el.textContent = `24h Auto Timer: ${formatHHMMSS(nextRem)}`;
+                el.textContent = `Active • ${formatHHMMSS(nextRem)}`;
             });
         }
     }
@@ -891,30 +981,113 @@ function renderDefaultStalls() {
     $("plansTabGrid").innerHTML = html;
 }
 
-async function renderLiveStalls() {
-    if (!readContract || !account) { renderDefaultStalls(); return; }
+async function checkSlotStateMultiSource(userAddr, slotId, purchasedSlotSet, giftedSlotSet) {
+    const cleanUser = toChecksumSafe(userAddr);
+    let bought = purchasedSlotSet.has(slotId);
+    let gifted = giftedSlotSet.has(slotId);
+    let purchasedAt = 0;
+    let cdSec = 0;
+
+    if (cleanUser) {
+        try {
+            const bHex = await rawCallWithFallback(iface.encodeFunctionData("hasBoughtSlot", [cleanUser, slotId]));
+            if (bHex) bought = bought || Boolean(iface.decodeFunctionResult("hasBoughtSlot", bHex)[0]);
+        } catch {}
+
+        try {
+            const gHex = await rawCallWithFallback(iface.encodeFunctionData("giftedSlot", [cleanUser, slotId]));
+            if (gHex) gifted = gifted || Boolean(iface.decodeFunctionResult("giftedSlot", gHex)[0]);
+        } catch {}
+
+        try {
+            const pHex = await rawCallWithFallback(iface.encodeFunctionData("slotPurchasedAt", [cleanUser, slotId]));
+            if (pHex) {
+                purchasedAt = Number(iface.decodeFunctionResult("slotPurchasedAt", pHex)[0] || 0);
+                if (purchasedAt > 0 && !bought && !gifted) bought = true;
+            }
+        } catch {}
+
+        try {
+            const cHex = await rawCallWithFallback(iface.encodeFunctionData("getSlotRemainingCooldown", [cleanUser, slotId]));
+            if (cHex) cdSec = Math.max(0, Number(iface.decodeFunctionResult("getSlotRemainingCooldown", cHex)[0] || 0));
+        } catch {}
+    }
+
+    const localOwned = getLocalSlotOwnership(slotId);
+    if (!bought && !gifted && localOwned) {
+        if (localOwned === "gifted") gifted = true;
+        else bought = true;
+    }
+
+    if (bought) saveLocalSlotOwnership(slotId, "bought");
+    else if (gifted) saveLocalSlotOwnership(slotId, "gifted");
+
+    return { bought, gifted, purchasedAt, cdSec };
+}
+
+async function fetchUserSlotLogs(userAddr) {
+    const purchasedSet = new Set();
+    const giftedSet = new Set();
+    let totalInvestedFromEvents = 0n;
+    const cleanUser = toChecksumSafe(userAddr);
+    if (!cleanUser) return { purchasedSet, giftedSet, totalInvestedFromEvents };
+
+    const userTopic = ethers.zeroPadValue(cleanUser.toLowerCase(), 32);
+    try {
+        const pTopic = iface.getEvent("StallPurchased").topicHash;
+        const pLogs = await getLogsWithFallback({ topics: [pTopic, userTopic], blockSpan: 50000 });
+        for (const lg of pLogs) {
+            try {
+                const parsed = iface.parseLog(lg);
+                if (parsed && parsed.args) {
+                    const sId = Number(parsed.args.slotId);
+                    if (sId >= 1 && sId <= 8) {
+                        purchasedSet.add(sId);
+                        totalInvestedFromEvents += BigInt(parsed.args.amountWei || 0n);
+                    }
+                }
+            } catch {}
+        }
+    } catch {}
+
+    try {
+        const gTopic = iface.getEvent("StallGifted").topicHash;
+        const gLogs = await getLogsWithFallback({ topics: [gTopic, null, userTopic], blockSpan: 50000 });
+        for (const lg of gLogs) {
+            try {
+                const parsed = iface.parseLog(lg);
+                if (parsed && parsed.args) {
+                    const sId = Number(parsed.args.slotId);
+                    if (sId >= 1 && sId <= 8) giftedSet.add(sId);
+                }
+            } catch {}
+        }
+    } catch {}
+
+    return { purchasedSet, giftedSet, totalInvestedFromEvents };
+}
+
+async function renderLiveStalls(preloadedSlotLogs = null) {
+    if (!account) { renderDefaultStalls(); return; }
+    const slotLogs = preloadedSlotLogs || await fetchUserSlotLogs(account);
     const items = [], now = Date.now();
+
     for (let i = 1; i <= 8; i++) {
         try {
-            const [priceWei, bought, gifted, cdSec] = await Promise.all([
-                readContract.slotPricesWei(i).catch(() => ethers.parseEther(STALL_PRICES[i - 1])),
-                readContract.hasBoughtSlot(account, i).catch(() => false),
-                readContract.giftedSlot(account, i).catch(() => false),
-                readContract.getSlotRemainingCooldown(account, i).catch(() => 0n)
-            ]);
-            const isOpened = Boolean(bought || gifted);
-            const priceText = Number(ethers.formatEther(priceWei || 0n)).toString();
+            const state = await checkSlotStateMultiSource(account, i, slotLogs.purchasedSet, slotLogs.giftedSet);
+            const isOpened = Boolean(state.bought || state.gifted);
+            const priceText = STALL_PRICES[i - 1];
             const k = getLocalTimerStorageKey(i);
             let savedTarget = 0;
             if (k) { try { savedTarget = Number(localStorage.getItem(k) || 0); } catch {} }
-            const chainCd = Math.max(0, Number(cdSec || 0));
+
             let targetMs = 0;
             if (isOpened) {
                 if (savedTarget > now && savedTarget <= now + DAY_MS + 5000) {
                     targetMs = savedTarget;
                     setSlotTargetMs(i, targetMs, false);
-                } else if (chainCd > 0) {
-                    targetMs = now + Math.min(chainCd * 1000, DAY_MS);
+                } else if (state.cdSec > 0) {
+                    targetMs = now + Math.min(state.cdSec * 1000, DAY_MS);
                     setSlotTargetMs(i, targetMs, true);
                 } else {
                     targetMs = startNext24hCycle(i, now);
@@ -922,14 +1095,21 @@ async function renderLiveStalls() {
             } else {
                 setSlotTargetMs(i, 0, true);
             }
+
             const rem = isOpened ? Math.max(0, Math.ceil((targetMs - now) / 1000)) : 0;
             const badge = !isOpened
                 ? `<div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div>`
-                : `<div class="timer-badge auto-cycled js-timer-slot-${i}">24h Auto Timer: ${formatHHMMSS(rem)}</div>`;
-            items.push(`<div class="stall-slot ${isOpened ? "owned" : ""}"><div class="stall-idx">${i}</div><div class="stall-price">${priceText}<br>BNB</div>${badge}<button class="stall-buy-btn" ${isOpened || busy ? "disabled" : ""} onclick="buyStallSlot(${i},'${priceText}')">${bought ? "Owned" : (gifted ? "Gifted" : "Buy")}</button></div>`);
+                : `<div class="timer-badge auto-cycled js-timer-slot-${i}">Active • ${formatHHMMSS(rem)}</div>`;
+            const btnLabel = state.bought ? "Active ✓" : (state.gifted ? "Gifted ✓" : "Buy");
+            items.push(`<div class="stall-slot ${isOpened ? "owned" : ""}"><div class="stall-idx">${i}</div><div class="stall-price">${priceText}<br>BNB</div>${badge}<button class="stall-buy-btn ${isOpened ? "active-owned" : ""}" ${isOpened || busy ? "disabled" : ""} onclick="buyStallSlot(${i},'${priceText}')">${btnLabel}</button></div>`);
         } catch {
             const p = STALL_PRICES[i - 1];
-            items.push(`<div class="stall-slot"><div class="stall-idx">${i}</div><div class="stall-price">${p}<br>BNB</div><div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div><button class="stall-buy-btn" ${busy ? "disabled" : ""} onclick="buyStallSlot(${i},'${p}')">Buy</button></div>`);
+            const localOwned = getLocalSlotOwnership(i);
+            const isOpened = Boolean(localOwned);
+            const badge = isOpened
+                ? `<div class="timer-badge auto-cycled js-timer-slot-${i}">Active • 24:00:00</div>`
+                : `<div class="timer-badge idle js-timer-slot-${i}">24h Auto Timer: 24:00:00</div>`;
+            items.push(`<div class="stall-slot ${isOpened ? "owned" : ""}"><div class="stall-idx">${i}</div><div class="stall-price">${p}<br>BNB</div>${badge}<button class="stall-buy-btn ${isOpened ? "active-owned" : ""}" ${isOpened || busy ? "disabled" : ""} onclick="buyStallSlot(${i},'${p}')">${isOpened ? "Active ✓" : "Buy"}</button></div>`);
         }
     }
     const html = items.join("");
@@ -941,49 +1121,75 @@ async function renderReferralRates() {
     const rows = [];
     for (let lvl = 0; lvl < 7; lvl++) {
         let bps = DEFAULT_REFERRAL_BPS[lvl];
-        if (readContract) {
-            try {
-                const chainBps = await readContract.referralRatesBps(lvl);
-                if (chainBps !== undefined && chainBps !== null) {
-                    const numBps = Number(chainBps);
-                    if (Number.isFinite(numBps) && numBps > 0) bps = numBps;
-                }
-            } catch {}
-        }
+        try {
+            const hex = await rawCallWithFallback(iface.encodeFunctionData("referralRatesBps", [lvl]));
+            if (hex) {
+                const numBps = Number(iface.decodeFunctionResult("referralRatesBps", hex)[0] || 0);
+                if (Number.isFinite(numBps) && numBps > 0) bps = numBps;
+            }
+        } catch {}
         rows.push(`<tr><td>Level ${lvl + 1}</td><td>${(bps / 100).toFixed(2)}%</td></tr>`);
     }
     $("referralRatesBody").innerHTML = rows.join("");
 }
 
+async function readUint256Getter(fnName) {
+    try {
+        const hex = await rawCallWithFallback(iface.encodeFunctionData(fnName, []));
+        if (!hex) return 0n;
+        return BigInt(iface.decodeFunctionResult(fnName, hex)[0] || 0n);
+    } catch {
+        return 0n;
+    }
+}
+
 async function initReadOnly() {
     try {
-        readProvider = new ethers.JsonRpcProvider(RPC_URL);
-        readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
-        const chainMain = toChecksumSafe(await readContract.WALLET_1_MAIN().catch(() => null));
+        if (!readProvider) {
+            readProvider = new ethers.JsonRpcProvider(RPC_URLS[0], BSC_CHAIN_ID, { staticNetwork: true });
+            readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
+        }
+
+        let chainMain = null;
+        try {
+            const mHex = await rawCallWithFallback(iface.encodeFunctionData("WALLET_1_MAIN", []));
+            if (mHex) chainMain = toChecksumSafe(iface.decodeFunctionResult("WALLET_1_MAIN", mHex)[0]);
+        } catch {}
         walletOneAddress = chainMain || toChecksumSafe(OWNER_WALLET_FALLBACK);
 
-        const [contractBal, mainPool, roiPool, royaltyPool, refLiab, slotClaim, paused] = await Promise.all([
-            readProvider.getBalance(CONTRACT_ADDRESS).catch(() => 0n),
-            readContract.mainPoolWei().catch(() => 0n),
-            readContract.roiPoolWei().catch(() => 0n),
-            readContract.royaltyPoolWei().catch(() => 0n),
-            readContract.totalReferralLiability().catch(() => 0n),
-            readContract.totalSlotClaimable().catch(() => 0n),
-            readContract.paused().catch(() => false)
+        const [contractBal, mainPool, roiPool, royaltyPool, refLiab, slotClaim, pausedHex] = await Promise.all([
+            getBalanceWithFallback(CONTRACT_ADDRESS),
+            readUint256Getter("mainPoolWei"),
+            readUint256Getter("roiPoolWei"),
+            readUint256Getter("royaltyPoolWei"),
+            readUint256Getter("totalReferralLiability"),
+            readUint256Getter("totalSlotClaimable"),
+            rawCallWithFallback(iface.encodeFunctionData("paused", []))
         ]);
-        const totalAccounted = (mainPool || 0n) + (roiPool || 0n) + (royaltyPool || 0n) + (refLiab || 0n) + (slotClaim || 0n);
-        if (!account) $("statContractPool").textContent = formatBnbShort(contractBal || 0n);
+
+        let paused = false;
+        if (pausedHex) {
+            try { paused = Boolean(iface.decodeFunctionResult("paused", pausedHex)[0]); } catch {}
+        }
+
+        const totalAccounted = mainPool + roiPool + royaltyPool + refLiab + slotClaim;
+        const displayPoolWei = contractBal > 0n ? contractBal : totalAccounted;
+
+        $("statContractPool").textContent = formatBnbShort(displayPoolWei);
         $("ownerPausedStatus").textContent = paused ? "Paused" : "Active";
         $("ownerLockedStalls").textContent = formatBnbShort(totalAccounted);
-        $("ownerRoiPool").textContent = formatBnbShort(roiPool || 0n);
-        $("ownerRoyaltyPool").textContent = formatBnbShort(royaltyPool || 0n);
+        $("ownerRoiPool").textContent = formatBnbShort(roiPool);
+        $("ownerRoyaltyPool").textContent = formatBnbShort(royaltyPool);
+
         await renderReferralRates();
         applyReferralFromUrl();
         syncOwnerVisibility();
+        return displayPoolWei;
     } catch (e) {
         console.error(e);
         await renderReferralRates();
         applyReferralFromUrl();
+        return 0n;
     }
 }
 
@@ -1040,15 +1246,17 @@ function disconnectWallet() {
 }
 
 async function refreshDashboard() {
-    await initReadOnly();
-    if (!account || !provider || !readContract) return;
+    const poolWei = await initReadOnly();
+    if (!account) return;
     try {
         loadAutoDepositedWei();
-        const [bal, u, contractBal] = await Promise.all([
-            provider.getBalance(account).catch(() => 0n),
+        const [bal, u, refStats, slotLogs] = await Promise.all([
+            getBalanceWithFallback(account),
             safeReadUser(account),
-            readProvider.getBalance(CONTRACT_ADDRESS).catch(() => 0n)
+            fetchDirectReferralsFromEvents(account),
+            fetchUserSlotLogs(account)
         ]);
+
         const isIdOneOwner = isOwnerAccount();
         const ownerAddr = getOwnerAddress() || ethers.ZeroAddress;
         const parsedSponsor = u ? toChecksumSafe(u.sponsor) : null;
@@ -1059,34 +1267,42 @@ async function refreshDashboard() {
 
         onChainClaimableWei = u?.claimableBnb || 0n;
 
-        $("statWallet").textContent = shortAddr(account);
-        $("statBalance").textContent = formatBnbShort(bal || 0n);
-        $("statInvested").textContent = formatBnbShort(u?.investedBnb || 0n);
-        updateDashboardBalanceDisplay();
-        let directCount = u
-            ? BigInt(u.directCount ?? u[5] ?? 0)
-            : 0n;
-
-        if (directCount === 0n && account) {
-            const evCount = await countDirectReferralsFromEvents(account);
-            if (evCount > 0) directCount = BigInt(evCount);
+        let investedWei = u ? BigInt(u.investedBnb || 0n) : 0n;
+        if (investedWei === 0n && slotLogs.totalInvestedFromEvents > 0n) {
+            investedWei = slotLogs.totalInvestedFromEvents;
+        }
+        if (investedWei === 0n) {
+            for (let i = 1; i <= 8; i++) {
+                if (slotLogs.purchasedSet.has(i) || getLocalSlotOwnership(i) === "bought") {
+                    investedWei += ethers.parseEther(STALL_PRICES[i - 1]);
+                }
+            }
         }
 
-        const directVolume = u
-            ? BigInt(u.directVolume ?? u[6] ?? 0)
-            : 0n;
+        const chainDirectCount = u ? BigInt(u.directCount ?? 0n) : 0n;
+        const directCount = chainDirectCount > BigInt(refStats.count) ? chainDirectCount : BigInt(refStats.count);
 
+        const chainDirectVol = u ? BigInt(u.directVolume ?? 0n) : 0n;
+        const directVolume = chainDirectVol > refStats.volumeWei ? chainDirectVol : refStats.volumeWei;
+
+        $("statWallet").textContent = shortAddr(account);
+        $("statBalance").textContent = formatBnbShort(bal || 0n);
+        $("statInvested").textContent = formatBnbShort(investedWei);
+        updateDashboardBalanceDisplay();
         $("statDirects").textContent = directCount.toString();
         $("statDirectVol").textContent = formatBnbShort(directVolume);
-        $("statLevel3").textContent = u?.level3Active ? "Active" : "Inactive";
-        $("statContractPool").textContent = formatBnbShort(contractBal || 0n);
+        $("statLevel3").textContent = (u?.level3Active || directCount >= 3n) ? "Active" : "Inactive";
+        if (poolWei > 0n) {
+            $("statContractPool").textContent = formatBnbShort(poolWei);
+        }
 
         const localRegKey = account ? `ec_registered_${account.toLowerCase()}` : null;
         let localReg = false;
         if (localRegKey) {
             try { localReg = localStorage.getItem(localRegKey) === "1"; } catch {}
         }
-        const isRegistered = isIdOneOwner ? true : Boolean(u?.registered || localReg);
+        const hasAnySlot = slotLogs.purchasedSet.size > 0 || slotLogs.giftedSet.size > 0;
+        const isRegistered = isIdOneOwner ? true : Boolean(u?.registered || localReg || hasAnySlot);
         $("registerCard").style.display = isRegistered ? "none" : "block";
         if (!isRegistered) {
             applyReferralFromUrl();
@@ -1097,7 +1313,7 @@ async function refreshDashboard() {
                 ? "Account Registered & Active on BNB Smart Chain Mainnet • 24h auto-timer active"
                 : "Ready on BNB Smart Chain Mainnet • Register account or buy stall"));
 
-        await renderLiveStalls();
+        await renderLiveStalls(slotLogs);
         tickAllStallTimers();
     } catch (err) { setBanner("Sync error: " + getErrorText(err)); }
 }
@@ -1127,69 +1343,79 @@ function getSponsorAddress() {
     return fallbackMain;
 }
 
-const iface = new ethers.Interface(ABI);
-
 async function safeReadUser(addr) {
     const cleanAddr = toChecksumSafe(addr);
     if (!cleanAddr) return null;
 
     const calldata = iface.encodeFunctionData("users", [cleanAddr]);
-    const targetContract = toChecksumSafe(CONTRACT_ADDRESS) || CONTRACT_ADDRESS;
-    const providersList = [];
-    if (provider) providersList.push(provider);
-    if (readProvider) providersList.push(readProvider);
-
-    for (const prov of providersList) {
-        try {
-            const rawHex = await prov.call({ to: targetContract, data: calldata });
-            if (!rawHex || rawHex === "0x" || rawHex.length < 130) continue;
-            const decoded = iface.decodeFunctionResult("users", rawHex);
-            return {
-                userId: decoded[0],
-                registered: Boolean(decoded[1]),
-                sponsorLocked: Boolean(decoded[2]),
-                blocked: Boolean(decoded[3]),
-                sponsor: toChecksumSafe(decoded[4]) || decoded[4],
-                directCount: BigInt(decoded[5] ?? 0),
-                directVolume: BigInt(decoded[6] ?? 0),
-                investedBnb: BigInt(decoded[7] ?? 0),
-                claimableBnb: BigInt(decoded[8] ?? 0),
-                level3Active: Boolean(decoded[9]),
-                lastClaimedMilestoneIndex: BigInt(decoded[10] ?? 0),
-                lastActionTimestamp: BigInt(decoded[11] ?? 0)
-            };
-        } catch {}
+    const rawHex = await rawCallWithFallback(calldata);
+    if (!rawHex || rawHex.length < 130) return null;
+    try {
+        const decoded = iface.decodeFunctionResult("users", rawHex);
+        return {
+            userId: decoded[0],
+            registered: Boolean(decoded[1]),
+            sponsorLocked: Boolean(decoded[2]),
+            blocked: Boolean(decoded[3]),
+            sponsor: toChecksumSafe(decoded[4]) || decoded[4],
+            directCount: BigInt(decoded[5] ?? 0),
+            directVolume: BigInt(decoded[6] ?? 0),
+            investedBnb: BigInt(decoded[7] ?? 0),
+            claimableBnb: BigInt(decoded[8] ?? 0),
+            level3Active: Boolean(decoded[9]),
+            lastClaimedMilestoneIndex: BigInt(decoded[10] ?? 0),
+            lastActionTimestamp: BigInt(decoded[11] ?? 0)
+        };
+    } catch {
+        return null;
     }
-    return null;
 }
 
-async function countDirectReferralsFromEvents(sponsorAddr) {
+async function fetchDirectReferralsFromEvents(sponsorAddr) {
     const cleanSponsor = toChecksumSafe(sponsorAddr);
-    if (!cleanSponsor || !readProvider) return 0;
+    if (!cleanSponsor) return { count: 0, volumeWei: 0n };
+    const uniqueUsers = new Set();
+    let volumeWei = 0n;
+    const sponsorTopic = ethers.zeroPadValue(cleanSponsor.toLowerCase(), 32);
+
     try {
-        const latest = await readProvider.getBlockNumber();
-        const fromBlock = Math.max(0, latest - 25000);
         const topic0 = iface.getEvent("UserRegistered").topicHash;
-        const sponsorTopic = ethers.zeroPadValue(cleanSponsor.toLowerCase(), 32);
-        const logs = await readProvider.getLogs({
-            address: toChecksumSafe(CONTRACT_ADDRESS) || CONTRACT_ADDRESS,
-            fromBlock,
-            toBlock: latest,
-            topics: [topic0, null, null, sponsorTopic]
-        }).catch(() => []);
-        const uniqueUsers = new Set();
-        for (const lg of logs) {
+        const regLogs = await getLogsWithFallback({
+            topics: [topic0, null, null, sponsorTopic],
+            blockSpan: 50000
+        });
+        for (const lg of regLogs) {
             try {
                 const parsed = iface.parseLog(lg);
                 if (parsed && parsed.args && parsed.args.user) {
-                    uniqueUsers.add(String(parsed.args.user).toLowerCase());
+                    const uLower = String(parsed.args.user).toLowerCase();
+                    if (uLower !== cleanSponsor.toLowerCase()) uniqueUsers.add(uLower);
                 }
             } catch {}
         }
-        return uniqueUsers.size;
-    } catch {
-        return 0;
-    }
+    } catch {}
+
+    try {
+        const buyTopic = iface.getEvent("StallPurchased").topicHash;
+        const buyLogs = await getLogsWithFallback({
+            topics: [buyTopic, null, sponsorTopic],
+            blockSpan: 50000
+        });
+        for (const lg of buyLogs) {
+            try {
+                const parsed = iface.parseLog(lg);
+                if (parsed && parsed.args) {
+                    if (parsed.args.user) {
+                        const uLower = String(parsed.args.user).toLowerCase();
+                        if (uLower !== cleanSponsor.toLowerCase()) uniqueUsers.add(uLower);
+                    }
+                    volumeWei += BigInt(parsed.args.amountWei || 0n);
+                }
+            } catch {}
+        }
+    } catch {}
+
+    return { count: uniqueUsers.size, volumeWei };
 }
 
 async function registerUserAccount() {
@@ -1325,6 +1551,8 @@ async function buyStallSlot(slotId, priceStr) {
             throw new Error("Stall purchase failed on blockchain.");
         }
 
+        saveLocalSlotOwnership(cleanSlotId, "bought");
+        try { localStorage.setItem(`ec_registered_${account.toLowerCase()}`, "1"); } catch {}
         startNext24hCycle(cleanSlotId, Date.now());
         await refreshDashboard();
         setBanner("Stall purchase confirmed successfully.");
@@ -1453,14 +1681,13 @@ async function submitWithdrawal() {
 }
 
 async function loadRecentEvents() {
-    if (!readContract || !readProvider) return;
     const tbody = $("eventsBody");
     tbody.innerHTML = "<tr><td colspan='3'>Loading...</td></tr>";
     try {
-        const latest = await readProvider.getBlockNumber(), fromBlock = Math.max(0, latest - 4500);
         const names = ["UserRegistered", "UserBlockStatusChanged", "StallPurchased", "StallGifted", "Withdrawn"], logs = [];
         for (const n of names) {
-            const list = await readContract.queryFilter(n, fromBlock, latest).catch(() => []);
+            const topic0 = iface.getEvent(n).topicHash;
+            const list = await getLogsWithFallback({ topics: [topic0], blockSpan: 25000 });
             for (const ev of list) logs.push({ name: n, blockNumber: ev.blockNumber, txHash: ev.transactionHash });
         }
         logs.sort((a, b) => b.blockNumber - a.blockNumber);
@@ -1478,7 +1705,10 @@ async function ownerGiftStall() {
         busy = true;
         const tx = await writeContract.giftStallLevel(t, id);
         await tx.wait();
-        if (account && sameAddress(t, account)) startNext24hCycle(id, Date.now());
+        if (account && sameAddress(t, account)) {
+            saveLocalSlotOwnership(id, "gifted");
+            startNext24hCycle(id, Date.now());
+        }
         await refreshDashboard();
     } catch (err) { alert("Gift Stall failed: " + getErrorText(err)); } finally { busy = false; }
 }
