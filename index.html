@@ -597,7 +597,7 @@ const ABI = [
     {"inputs":[{"internalType":"uint256","name":"slotId","type":"uint256"},{"internalType":"address","name":"sponsor","type":"address"}],"name":"buyStall","outputs":[],"stateMutability":"payable","type":"function"},
     {"inputs":[],"name":"claimReferralReward","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"internalType":"uint256","name":"slotId","type":"uint256"}],"name":"claimSlotReward","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
+    {"inputs":[],"name":"constructor","outputs":[],"stateMutability":"nonpayable","type":"constructor"},
     {"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"DevelopmentFundPaid","type":"event"},
     {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"to","type":"address"},{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"remainingBalanceWei","type":"uint256"}],"name":"EmergencyFundsRecovered","type":"event"},
     {"anonymous":false,"inputs":[{"indexed":false,"internalType":"bool","name":"isPaused","type":"bool"}],"name":"EmergencyPausedStateChanged","type":"event"},
@@ -1002,6 +1002,29 @@ function disconnectWallet() {
     setBanner("Wallet disconnected.");
 }
 
+async function waitForRegistrationState(targetAddr, maxAttempts = 6) {
+    if (!targetAddr) return false;
+    const providersToCheck = [readContract];
+    if (provider && readContract) {
+        try {
+            const walletReadContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+            providersToCheck.unshift(walletReadContract);
+        } catch {}
+    }
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        for (const c of providersToCheck) {
+            if (!c) continue;
+            try {
+                const u = await c.users(targetAddr);
+                if (u && Boolean(u.registered)) return true;
+            } catch {}
+        }
+        await new Promise(r => setTimeout(r, 1500));
+    }
+    return false;
+}
+
 async function refreshDashboard() {
     await initReadOnly();
     if (!account || !provider || !readContract) return;
@@ -1039,7 +1062,9 @@ async function refreshDashboard() {
         }
         setBanner(isIdOneOwner
             ? "ID #1 (Owner) active & pre-registered on BNB Smart Chain Mainnet"
-            : "Ready on BNB Smart Chain Mainnet • 24h auto-timer active");
+            : (isRegistered
+                ? "Account Registered & Active on BNB Smart Chain Mainnet • 24h auto-timer active"
+                : "Ready on BNB Smart Chain Mainnet • Register account or buy stall"));
 
         await renderLiveStalls();
         tickAllStallTimers();
@@ -1102,9 +1127,9 @@ async function registerUserAccount() {
         const data = encodeRegisterUserData(sponsorHex);
         const fromAddr = account || (signer ? await signer.getAddress() : null);
 
-        let txHashOrReceipt = null;
+        let txHash = null;
         if (window.ethereum && fromAddr) {
-            const txHash = await window.ethereum.request({
+            txHash = await window.ethereum.request({
                 method: "eth_sendTransaction",
                 params: [{
                     from: fromAddr,
@@ -1112,23 +1137,35 @@ async function registerUserAccount() {
                     data: data
                 }]
             });
-            if (readProvider && txHash) {
-                await readProvider.waitForTransaction(txHash);
+            if (txHash) {
+                setBanner("Waiting for block confirmation... Tx: " + fullShortAddr(txHash));
+                if (provider) {
+                    await provider.waitForTransaction(txHash).catch(() => {});
+                } else if (readProvider) {
+                    await readProvider.waitForTransaction(txHash).catch(() => {});
+                }
             }
-            txHashOrReceipt = txHash;
         } else if (signer) {
             const tx = await signer.sendTransaction({
                 to: CONTRACT_ADDRESS,
                 data: data
             });
+            txHash = tx.hash;
+            setBanner("Waiting for block confirmation... Tx: " + fullShortAddr(txHash));
             await tx.wait();
-            txHashOrReceipt = tx.hash;
         } else {
             throw new Error("Wallet account not connected.");
         }
 
-        setBanner("Registration successful! Tx: " + fullShortAddr(txHashOrReceipt));
+        const confirmedRegistered = await waitForRegistrationState(fromAddr, 6);
         await refreshDashboard();
+
+        if (confirmedRegistered) {
+            $("registerCard").style.display = "none";
+            setBanner("Registration confirmed on-chain! Tx: " + fullShortAddr(txHash));
+        } else {
+            setBanner("Tx sent (" + fullShortAddr(txHash) + "). Click Refresh Data if status still updates.");
+        }
     } catch (err) {
         alert("Registration failed: " + getErrorText(err));
         setBanner("Registration error: " + getErrorText(err));
