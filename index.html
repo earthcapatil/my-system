@@ -1,3 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EARTH CAPITAL — Three Wallet Plan Router - BSC Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+<style>
+:root {
+    --bg-outer: #030a14;
+    --bg-frame: #07192f;
+    --bg-sidebar: #07172b;
+    --bg-card: linear-gradient(180deg, rgba(16, 45, 82, 0.92) 0%, rgba(8, 25, 48, 0.96) 100%);
+    --border-glow: #38bdf8;
+    --border-card: #255b8a;
+    --green: #22e584;
+    --green-dark: #13a85e;
+    --cyan: #38bdf8;
+    --gold: #facc15;
+    --red: #ff5c77;
+    --text: #ffffff;
+    --muted: #b6cde3;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 0%, #10355e 0%, var(--bg-outer) 65%);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    padding: 18px;
+}
+
+.dashboard-shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #0b2646 0%, var(--bg-frame) 100%);
+    border: 2px solid var(--border-glow);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.25), 0 22px 60px rgba(0, 0, 0, 0.7);
+}
+
+.dashboard-body {
+    display: flex;
+    min-height: 610px;
+}
+
+.sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0a2240 0%, var(--bg-sidebar) 100%);
+    border-right: 1px solid rgba(56, 189, 248, 0.24);
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.nav-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    background: rgba(13, 37, 68, 0.72);
+    color: #e8f3fc;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
+.nav-item.active {
+    background: linear-gradient(90deg, #1d76c4 0%, #14548e 100%);
+    border-color: #67c5ff;
+    color: #ffffff;
+}
+
+.nav-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.wallet-footer {
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(5, 16, 31, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.wallet-addr-label {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.wallet-addr-text {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    margin: 4px 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-green { background: linear-gradient(180deg, #2ef28f 0%, var(--green-dark) 100%); color: #041622; }
+.btn-cyan { background: linear-gradient(180deg, #57ccff 0%, #1789d4 100%); color: #041622; }
+.btn-gold { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); color: #041622; }
+.btn-red { background: linear-gradient(180deg, #ff738a 0%, #cf2d4c 100%); color: #ffffff; }
+.btn-full { width: 100%; }
+
+.main-area {
+    flex: 1;
+    padding: 20px 24px;
+    min-width: 0;
+    background: radial-gradient(circle at 75% 15%, rgba(34, 229, 132, 0.08) 0%, rgba(7, 24, 46, 0.92) 60%);
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.brand-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.earth-globe {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #4ade80 0%, #16a34a 36%, #0284c7 70%, #0f172a 100%);
+    border: 2px solid rgba(134, 239, 172, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.brand-title { font-size: 34px; font-weight: 900; color: var(--green); line-height: 1.05; }
+.brand-subtitle { font-size: 19px; font-weight: 600; color: #eef6ff; margin-top: 4px; }
+
+.status-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(15, 62, 47, 0.85);
+    border: 1.5px solid var(--green);
+    color: #a7f3d0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.status-pill.offline {
+    background: rgba(68, 22, 36, 0.78);
+    border-color: var(--red);
+    color: #fda4af;
+}
+
+.notice-strip {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(10, 32, 60, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: var(--cyan);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.section-view { display: none; }
+.section-view.active { display: block; }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-card);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 82px;
+}
+
+.stat-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.stat-label { font-size: 13px; color: #dbeafe; }
+.stat-value { font-size: 18px; font-weight: 800; color: var(--green); margin-top: 4px; overflow-wrap: anywhere; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mini-copy-btn { border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(14, 48, 86, 0.9); color: #bae6fd; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.mini-copy-btn:hover { background: #1d76c4; color: #ffffff; }
+
+.stall-panel {
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    padding: 14px 16px 16px;
+    background: rgba(6, 22, 42, 0.84);
+}
+
+.stall-panel-header { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.stall-panel-title { font-size: 18px; font-weight: 700; color: #ffffff; }
+.stall-panel-subtitle { font-size: 12.5px; color: #dbeafe; }
+
+.stall-grid-8 {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(102px, 1fr));
+    gap: 10px;
+}
+
+.stall-slot {
+    background: linear-gradient(180deg, rgba(16, 44, 78, 0.92) 0%, rgba(8, 22, 42, 0.96) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 10px;
+    padding: 10px 7px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+}
+
+.stall-slot.owned {
+    border: 2px solid var(--green);
+    box-shadow: 0 0 12px rgba(34, 229, 132, 0.22);
+}
+.stall-idx { font-size: 17px; font-weight: 800; }
+.stall-price { font-size: 14px; font-weight: 700; color: #e6f2ff; line-height: 1.25; }
+
+.timer-badge {
+    width: 100%;
+    padding: 5px 6px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    background: rgba(30, 32, 22, 0.85);
+    color: var(--gold);
+}
+
+.timer-badge.auto-cycled {
+    border-color: rgba(34, 229, 132, 0.55);
+    background: rgba(11, 56, 42, 0.85);
+    color: var(--green);
+}
+
+.timer-badge.idle {
+    border-color: rgba(56, 189, 248, 0.35);
+    background: rgba(8, 28, 52, 0.85);
+    color: #bae6fd;
+}
+
+.stall-buy-btn {
+    width: 100%;
+    padding: 8px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #2ef28f 0%, #15b365 100%);
+    color: #041622;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: 0 3px 10px rgba(34, 229, 132, 0.25);
+}
+
+.stall-buy-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(34, 229, 132, 0.38);
+}
+
+.stall-buy-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.stall-buy-btn.active-owned {
+    background: rgba(15, 72, 52, 0.95);
+    color: #6ee7b7;
+    border: 1px solid var(--green);
+    box-shadow: none;
+}
+
+.stall-buy-btn:disabled {
+    opacity: 0.92;
+    cursor: not-allowed;
+}
+
+.stall-buy-btn.busy-btn:disabled {
+    background: #1b4368;
+    color: #9ec0de;
+    box-shadow: none;
+}
+
+.panel-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-card);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.panel-heading { font-size: 18px; font-weight: 700; color: var(--green); margin-bottom: 12px; }
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(240px, 1fr)); gap: 14px; }
+label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+input, select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #2b6496;
+    background: #061426;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+.table-scroll {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: rgba(6, 20, 38, 0.85);
+}
+
+table { width: 100%; border-collapse: collapse; min-width: 320px; }
+th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(56, 189, 248, 0.15); font-size: 13px; }
+th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
+
+.bottom-bar {
+    background: linear-gradient(90deg, #071b33 0%, #0d2e54 50%, #071b33 100%);
+    border-top: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.check-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #041622;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+#ownerNav { display: none; }
+
+@media (max-width: 1120px) {
+    .stats-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+    .stall-grid-8 { grid-template-columns: repeat(4, minmax(110px, 1fr)); }
+    .form-grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+    body { padding: 8px; }
+    .dashboard-shell { border-radius: 14px; }
+    .dashboard-body { flex-direction: column; min-height: auto; }
+    .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 12px; }
+    .nav-stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .nav-item { padding: 10px 12px; font-size: 13px; gap: 8px; }
+    .main-area { padding: 14px; }
+    .earth-globe { width: 48px; height: 48px; font-size: 24px; }
+    .brand-title { font-size: 24px; }
+    .brand-subtitle { font-size: 14px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(135px, 1fr)); gap: 10px; }
+    .stat-card { padding: 11px 12px; min-height: 72px; }
+    .stat-icon { font-size: 22px; }
+    .stat-value { font-size: 15px; }
+    .stall-grid-8 { grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="dashboard-shell">
+    <div class="dashboard-body">
+        <aside class="sidebar">
+            <div class="nav-stack">
+                <button id="nav-overview" class="nav-item active" onclick="openSection('overview')"><span class="nav-icon">🏠</span><span>Overview</span></button>
+                <button id="nav-plans" class="nav-item" onclick="openSection('plans')"><span class="nav-icon">🛒</span><span>Stall Plans</span></button>
+                <button id="nav-referrals" class="nav-item" onclick="openSection('referrals')"><span class="nav-icon">👥</span><span>Referrals &amp; Claims</span></button>
+                <button id="nav-transactions" class="nav-item" onclick="openSection('transactions')"><span class="nav-icon">📄</span><span>Transactions</span></button>
+                <button id="nav-withdrawal" class="nav-item" onclick="openSection('withdrawal')"><span class="nav-icon">💳</span><span>Withdrawal</span></button>
+                <button id="ownerNav" class="nav-item" onclick="openSection('owner')"><span class="nav-icon">✳</span><span>Owner Panel</span></button>
+            </div>
+            <div class="wallet-footer">
+                <div class="wallet-addr-label">Connected Account</div>
+                <div class="wallet-addr-text" id="sidebarAccount">Not Connected</div>
+                <button id="sidebarConnectBtn" class="btn btn-green btn-full" onclick="connectWallet()">Connect Wallet</button>
+                <button id="copyAddrBtn" class="btn btn-cyan btn-full" style="margin-top:8px;" onclick="copyWalletAddress(this)">Copy Address</button>
+                <button class="btn btn-red btn-full" style="margin-top:8px;" onclick="disconnectWallet()">Disconnect</button>
+            </div>
+        </aside>
+        <main class="main-area">
+            <header class="top-bar">
+                <div class="brand-header">
+                    <div class="earth-globe">🌍</div>
+                    <div>
+                        <div class="brand-title">EARTH CAPITAL</div>
+                        <div class="brand-subtitle">Three Wallet Plan Router – BSC Dashboard</div>
+                    </div>
+                </div>
+                <div class="status-controls">
+                    <button id="topConnectBtn" class="btn btn-green" onclick="connectWallet()">Connect Wallet</button>
+                    <button id="networkBadge" class="status-pill offline" onclick="connectWallet()"><span>✓</span><span id="networkBadgeText">Connect on BSC</span></button>
+                </div>
+            </header>
+            <div class="notice-strip">
+                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • 24h auto-timer active</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-green" style="padding:6px 11px;font-size:12px;" onclick="copyReferralLink(this)">Copy Referral Link</button>
+                    <button type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:12px;" onclick="copyWalletAddress(this)">Copy Wallet</button>
+                    <button type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:12px;" onclick="copyContractAddress(this)">Copy Contract</button>
+                    <button type="button" class="btn btn-cyan" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboard()">Refresh Data</button>
+                </div>
+            </div>
+            <section id="sec-overview" class="section-view active">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon">👤</div><div><div class="stat-label">Your Wallet</div><div class="stat-value"><span id="statWallet">-</span><button type="button" class="mini-copy-btn" onclick="copyWalletAddress(this)">Copy</button></div></div></div>
+                    <div class="stat-card"><div class="stat-icon">👛</div><div><div class="stat-label">BNB Balance</div><div class="stat-value" id="statBalance">0.0000 BNB</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">🔒</div><div><div class="stat-label">Locked Stall Fund</div><div class="stat-value" id="statInvested">0.0000 BNB</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">🎁</div><div><div class="stat-label">Available / Claimable</div><div class="stat-value" id="statClaimableRef">0.0000 BNB</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-label">Direct Referrals</div><div class="stat-value" id="statDirects">0</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">📊</div><div><div class="stat-label">Direct Volume</div><div class="stat-value" id="statDirectVol">0.0000 BNB</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">★</div><div><div class="stat-label">Level 3 Status</div><div class="stat-value" id="statLevel3">Inactive</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">🪙</div><div><div class="stat-label">Contract Pool</div><div class="stat-value" id="statContractPool">0.0000 BNB</div></div></div>
+                </div>
+                <div class="stall-panel">
+                    <div class="stall-panel-header">
+                        <div class="stall-panel-title">Stall Plans (1 to 8)</div>
+                        <div id="stallHint" class="stall-panel-subtitle">24h auto-timer credits ROI to your dashboard balance • Withdraw anytime when pool has BNB</div>
+                    </div>
+                    <div id="overviewStallsGrid" class="stall-grid-8"></div>
+                </div>
+                <div id="registerCard" class="panel-box" style="margin-top:16px;">
+                    <div class="panel-heading">Account Registration</div>
+                    <label for="sponsorInput">Upline Wallet Address</label>
+                    <input id="sponsorInput" type="text" placeholder="0x... Upline Wallet Address">
+                    <div class="btn-group">
+                        <button id="registerActionBtn" class="btn btn-green" onclick="registerUserAccount()">Register Account</button>
+                        <button type="button" class="btn btn-cyan" onclick="copySponsorAddress(this)">Copy Sponsor</button>
+                    </div>
+                </div>
+            </section>
+            <section id="sec-plans" class="section-view">
+                <div class="panel-box">
+                    <div class="panel-heading">Stall Plans (1 to 8)</div>
+                    <div id="plansTabGrid" class="stall-grid-8"></div>
+                </div>
+            </section>
+            <section id="sec-referrals" class="section-view">
+                <div class="panel-box">
+                    <div class="panel-heading">Referral Link &amp; Rewards</div>
+                    <label for="referralLinkBox">Your Referral Link</label>
+                    <input id="referralLinkBox" type="text" readonly placeholder="Connect wallet to generate referral link">
+                    <div class="btn-group">
+                        <button class="btn btn-green" onclick="copyReferralLink(this)">Copy Referral Link</button>
+                        <button class="btn btn-cyan" onclick="refreshDashboard()">Refresh</button>
+                    </div>
+                </div>
+                <div class="panel-box">
+                    <div class="panel-heading">Referral Commission Rates</div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Level</th><th>Rate</th></tr></thead>
+                            <tbody id="referralRatesBody">
+                                <tr><td>Level 1</td><td>6.00%</td></tr>
+                                <tr><td>Level 2</td><td>4.00%</td></tr>
+                                <tr><td>Level 3</td><td>2.50%</td></tr>
+                                <tr><td>Level 4</td><td>2.00%</td></tr>
+                                <tr><td>Level 5</td><td>1.80%</td></tr>
+                                <tr><td>Level 6</td><td>0.80%</td></tr>
+                                <tr><td>Level 7</td><td>0.50%</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section id="sec-transactions" class="section-view">
+                <div class="panel-box">
+                    <div class="panel-heading">Recent Contract Events</div>
+                    <div class="btn-group" style="margin-top:0;margin-bottom:14px;">
+                        <button class="btn btn-cyan" onclick="loadRecentEvents()">Load Recent Events</button>
+                        <button class="btn btn-green" onclick="refreshDashboard()">Refresh All</button>
+                    </div>
+                    <div class="table-scroll"><table><thead><tr><th>Event</th><th>Block</th><th>Transaction Hash</th></tr></thead><tbody id="eventsBody"><tr><td colspan="3">Click "Load Recent Events" to fetch contract logs.</td></tr></tbody></table></div>
+                </div>
+            </section>
+            <section id="sec-withdrawal" class="section-view">
+                <div class="panel-box">
+                    <div class="panel-heading">Withdrawal (90% User • 5% Dev • 2% Royalty • 3% Royalty Pool)</div>
+                    <p style="font-size:13px;color:var(--muted);">Dashboard Available: <span id="wdAvailableBalance" style="color:var(--green);font-weight:700;">0.000000 BNB</span> • Keep a small amount of BNB for BSC gas fee.</p>
+                    <label for="withdrawAmountInput">Withdraw Amount (BNB — Min 0.0001)</label>
+                    <input id="withdrawAmountInput" type="number" step="0.0001" min="0.0001" placeholder="0.0001" oninput="updateWithdrawSplit()">
+                    <p id="withdrawSplitText" style="font-size:13px;color:var(--cyan);margin-top:6px;">Net User (90%): 0.000000 BNB • Dev (5%): 0.000000 BNB • Royalty (2%): 0.000000 BNB • Royalty Pool (3%): 0.000000 BNB</p>
+                    <div class="btn-group"><button class="btn btn-green" onclick="submitWithdrawal()">Withdraw BNB</button></div>
+                </div>
+            </section>
+            <section id="sec-owner" class="section-view">
+                <div class="panel-box" style="border-color:var(--gold);">
+                    <div class="panel-heading" style="color:var(--gold);">Owner Controls (Main Wallet)</div>
+                    <div class="stats-grid" style="margin-bottom:14px;">
+                        <div class="stat-card"><div class="stat-icon">⏸</div><div><div class="stat-label">Paused Status</div><div class="stat-value" id="ownerPausedStatus">-</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">🔒</div><div><div class="stat-label">Total Accounted Pool</div><div class="stat-value" id="ownerLockedStalls">-</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">💧</div><div><div class="stat-label">ROI Pool</div><div class="stat-value" id="ownerRoiPool">-</div></div></div>
+                        <div class="stat-card"><div class="stat-icon">👑</div><div><div class="stat-label">Royalty Pool</div><div class="stat-value" id="ownerRoyaltyPool">-</div></div></div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="panel-box" style="margin-bottom:0;border-color:var(--green);">
+                            <div class="panel-heading" style="font-size:15px;color:var(--green);">Gift Stall Free</div>
+                            <label for="ownerGiftAddress">Recipient User Wallet (0x...)</label><input id="ownerGiftAddress" type="text" placeholder="0x...">
+                            <label for="ownerGiftSlotSelect">Select Stall (1 to 8)</label>
+                            <select id="ownerGiftSlotSelect">
+                                <option value="1">Stall 1 (0.02 BNB)</option><option value="2">Stall 2 (0.04 BNB)</option>
+                                <option value="3">Stall 3 (0.08 BNB)</option><option value="4">Stall 4 (0.16 BNB)</option>
+                                <option value="5">Stall 5 (0.32 BNB)</option><option value="6">Stall 6 (0.64 BNB)</option>
+                                <option value="7">Stall 7 (1.28 BNB)</option><option value="8">Stall 8 (2.56 BNB)</option>
+                            </select>
+                            <div class="btn-group"><button class="btn btn-green" onclick="ownerGiftStall()">Gift Stall Free</button></div>
+                        </div>
+                        <div class="panel-box" style="margin-bottom:0;">
+                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Fund Transfer &amp; ROI Allocation</div>
+                            <label for="ownerFundAmount">Amount (BNB)</label><input id="ownerFundAmount" type="number" step="0.0001" min="0.0001" placeholder="0.1">
+                            <div class="btn-group">
+                                <button class="btn btn-gold" onclick="ownerFundPool()">Fund Pool (BNB)</button>
+                                <button class="btn btn-cyan" onclick="ownerAllocateRoiPool()">Allocate ROI Pool</button>
+                            </div>
+                        </div>
+                        <div class="panel-box" style="margin-bottom:0;">
+                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">User Block / Unblock</div>
+                            <label for="ownerBlockAddress">Target User Wallet (0x...)</label><input id="ownerBlockAddress" type="text" placeholder="0x...">
+                            <div class="btn-group">
+                                <button class="btn btn-red" onclick="ownerSetBlocked(true)">Block User</button>
+                                <button class="btn btn-green" onclick="ownerSetBlocked(false)">Unblock User</button>
+                            </div>
+                        </div>
+                        <div class="panel-box" style="margin-bottom:0;">
+                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Recover Funds / Full Pool</div>
+                            <label for="ownerRecoverAddress">Recipient Wallet (0x...)</label><input id="ownerRecoverAddress" type="text" placeholder="0x...">
+                            <label for="ownerRecoverAmount">Amount (BNB — optional for full pool)</label><input id="ownerRecoverAmount" type="number" step="0.0001" min="0.0001" placeholder="Leave blank for all">
+                            <div class="btn-group">
+                                <button class="btn btn-red" onclick="ownerRecoverFunds()">Recover Amount</button>
+                                <button class="btn btn-gold" onclick="ownerRecoverAllPool()">Recover All Pool</button>
+                            </div>
+                        </div>
+                        <div class="panel-box" style="margin-bottom:0;">
+                            <div class="panel-heading" style="font-size:15px;color:var(--gold);">Contract Pause Control</div>
+                            <div class="btn-group">
+                                <button class="btn btn-red" onclick="ownerSetPaused(true)">Pause Contract</button>
+                                <button class="btn btn-green" onclick="ownerSetPaused(false)">Unpause Contract</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <footer class="bottom-bar"><span class="check-badge">✓</span><span>Secure • Transparent • On BNB Smart Chain</span></footer>
+</div>
+<script>
+const CONTRACT_ADDRESS = "0x9313e9dd7a046337A2e67cC18b858F9a1EB8dF2c";
+const MAIN_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
+const OWNER_WALLET_FALLBACK = MAIN_WALLET;
+const DEFAULT_REFERRAL_BPS = [600, 400, 250, 200, 180, 80, 50];
+const BSC_CHAIN_ID = 56;
+const BSC_CHAIN_HEX = "0x38";
+const RPC_URLS = [
+    "https://bsc-dataseed.binance.org/",
+    "https://bsc-dataseed1.defibit.io/",
     "https://bsc-dataseed1.ninicoin.io/",
     "https://bsc.publicnode.com"
 ];
