@@ -561,6 +561,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 </div>
 <script>
 const CONTRACT_ADDRESS = "0x74c53e4C075977E0C8a6f2063aaA5B05d84bF32C";
+const OWNER_WALLET_FALLBACK = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
 const BSC_CHAIN_ID = 56;
 const BSC_CHAIN_HEX = "0x38";
 const RPC_URL = "https://bsc-dataseed.binance.org/";
@@ -646,14 +647,22 @@ function parseAddressSafe(v) {
 }
 
 function isOwnerAccount() {
-    if (!account || !walletOneAddress) return false;
-    try { return ethers.getAddress(account) === ethers.getAddress(walletOneAddress); } catch { return false; }
+    if (!account) return false;
+    const adminAddr = walletOneAddress || parseAddressSafe(OWNER_WALLET_FALLBACK);
+    if (!adminAddr) return false;
+    try {
+        return ethers.getAddress(account) === ethers.getAddress(adminAddr);
+    } catch {
+        return false;
+    }
 }
 
 function syncOwnerVisibility() {
     const ok = isOwnerAccount();
     $("ownerNav").style.display = ok ? "flex" : "none";
-    if (!ok && $("sec-owner").classList.contains("active")) openSection("overview");
+    if (!ok && $("sec-owner").classList.contains("active")) {
+        openSection("overview");
+    }
 }
 
 function getAutoBalanceKey() {
@@ -838,7 +847,7 @@ async function initReadOnly() {
     try {
         readProvider = new ethers.JsonRpcProvider(RPC_URL);
         readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
-        walletOneAddress = parseAddressSafe(await readContract.WALLET_1_MAIN().catch(() => null));
+        walletOneAddress = parseAddressSafe(await readContract.WALLET_1_MAIN().catch(() => null)) || parseAddressSafe(OWNER_WALLET_FALLBACK);
         const [contractBal, mainPool, roiPool, royaltyPool, refLiab, slotClaim, paused] = await Promise.all([
             readProvider.getBalance(CONTRACT_ADDRESS).catch(() => 0n),
             readContract.mainPoolWei().catch(() => 0n),
@@ -855,6 +864,7 @@ async function initReadOnly() {
         $("ownerRoiPool").textContent = formatBnbShort(roiPool || 0n);
         $("ownerRoyaltyPool").textContent = formatBnbShort(royaltyPool || 0n);
         await renderReferralRates();
+        syncOwnerVisibility();
     } catch (e) { console.error(e); }
 }
 
@@ -869,10 +879,12 @@ async function connectWallet() {
             provider = new ethers.BrowserProvider(window.ethereum);
         }
         signer = await provider.getSigner();
-        account = await signer.getAddress();
+        account = ethers.getAddress(await signer.getAddress());
         writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
         if (!readContract) await initReadOnly();
-        if (!walletOneAddress && readContract) walletOneAddress = parseAddressSafe(await readContract.WALLET_1_MAIN().catch(() => null));
+        if (!walletOneAddress && readContract) {
+            walletOneAddress = parseAddressSafe(await readContract.WALLET_1_MAIN().catch(() => null)) || parseAddressSafe(OWNER_WALLET_FALLBACK);
+        }
         syncOwnerVisibility();
         $("sidebarAccount").textContent = fullShortAddr(account);
         $("sidebarConnectBtn").textContent = "Connected";
@@ -897,6 +909,7 @@ function disconnectWallet() {
     $("networkBadgeText").textContent = "Connect on BSC";
     $("statClaimableRef").textContent = "0.0000 BNB";
     if ($("wdAvailableBalance")) $("wdAvailableBalance").textContent = "0.000000 BNB";
+    $("registerCard").style.display = "block";
     renderDefaultStalls();
     setBanner("Wallet disconnected.");
 }
@@ -911,7 +924,10 @@ async function refreshDashboard() {
             readContract.users(account),
             readProvider.getBalance(CONTRACT_ADDRESS).catch(() => 0n)
         ]);
-        userSponsor = parseAddressSafe(u.sponsor) || walletOneAddress || ethers.ZeroAddress;
+        const isIdOneOwner = isOwnerAccount();
+        userSponsor = isIdOneOwner
+            ? (walletOneAddress || ethers.getAddress(account))
+            : (parseAddressSafe(u.sponsor) || walletOneAddress || ethers.ZeroAddress);
         onChainClaimableWei = u.claimableBnb || 0n;
 
         $("statWallet").textContent = shortAddr(account);
@@ -922,13 +938,18 @@ async function refreshDashboard() {
         $("statDirectVol").textContent = formatBnbShort(u.directVolume || 0n);
         $("statLevel3").textContent = u.level3Active ? "Active" : "Inactive";
         $("statContractPool").textContent = formatBnbShort(contractBal || 0n);
-        $("registerCard").style.display = u.registered ? "none" : "block";
+
+        // ID #1 (Owner) is already active from deployment; show registration only for other unregistered users
+        const needsRegistration = !isIdOneOwner && !u.registered;
+        $("registerCard").style.display = needsRegistration ? "block" : "none";
+
         await renderLiveStalls();
         tickAllStallTimers();
     } catch (err) { setBanner("Sync error: " + getErrorText(err)); }
 }
 
 function getSponsorAddress() {
+    if (isOwnerAccount()) return walletOneAddress || ethers.getAddress(account);
     if (userSponsor && userSponsor !== ethers.ZeroAddress) return userSponsor;
     const raw = $("sponsorInput").value.trim();
     if (raw) { const p = parseAddressSafe(raw); if (!p) throw new Error("Invalid sponsor wallet address."); return p; }
