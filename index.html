@@ -169,6 +169,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 32px;
+    flex-shrink: 0;
 }
 
 .brand-title { font-size: 34px; font-weight: 900; color: var(--green); line-height: 1.05; }
@@ -232,7 +233,7 @@ body {
     min-height: 82px;
 }
 
-.stat-icon { font-size: 28px; line-height: 1; }
+.stat-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
 .stat-label { font-size: 13px; color: #dbeafe; }
 .stat-value { font-size: 18px; font-weight: 800; color: var(--green); margin-top: 4px; overflow-wrap: anywhere; }
 
@@ -346,7 +347,7 @@ input, select {
     background: rgba(6, 20, 38, 0.85);
 }
 
-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+table { width: 100%; border-collapse: collapse; min-width: 320px; }
 th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(56, 189, 248, 0.15); font-size: 13px; }
 th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 
@@ -385,13 +386,20 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 
 @media (max-width: 760px) {
     body { padding: 8px; }
+    .dashboard-shell { border-radius: 14px; }
     .dashboard-body { flex-direction: column; min-height: auto; }
     .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 12px; }
     .nav-stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .nav-item { padding: 10px 12px; font-size: 13px; gap: 8px; }
     .main-area { padding: 14px; }
+    .earth-globe { width: 48px; height: 48px; font-size: 24px; }
     .brand-title { font-size: 24px; }
-    .stats-grid { grid-template-columns: 1fr; gap: 10px; }
-    .stall-grid-8 { grid-template-columns: repeat(2, minmax(130px, 1fr)); gap: 10px; }
+    .brand-subtitle { font-size: 14px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(135px, 1fr)); gap: 10px; }
+    .stat-card { padding: 11px 12px; min-height: 72px; }
+    .stat-icon { font-size: 22px; }
+    .stat-value { font-size: 15px; }
+    .stall-grid-8 { grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 10px; }
 }
 </style>
 </head>
@@ -452,8 +460,8 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 </div>
                 <div id="registerCard" class="panel-box" style="margin-top:16px;">
                     <div class="panel-heading">Account Registration</div>
-                    <label for="sponsorInput">Sponsor Wallet Address (Optional)</label>
-                    <input id="sponsorInput" type="text" placeholder="0x... (leave blank for default upline ID #1)">
+                    <label for="sponsorInput">Sponsor / Upline Wallet Address (Auto-filled from Upline / Referral Link)</label>
+                    <input id="sponsorInput" type="text" placeholder="0xB441C95B5d256C058A47505998199C8177f0e3f1">
                     <div class="btn-group"><button id="registerActionBtn" class="btn btn-green" onclick="registerUserAccount()">Register Account</button></div>
                 </div>
             </section>
@@ -475,7 +483,20 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 </div>
                 <div class="panel-box">
                     <div class="panel-heading">Referral Commission Rates</div>
-                    <div class="table-scroll"><table><thead><tr><th>Level</th><th>Rate</th></tr></thead><tbody id="referralRatesBody"></tbody></table></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Level</th><th>Rate</th></tr></thead>
+                            <tbody id="referralRatesBody">
+                                <tr><td>Level 1</td><td>6.00%</td></tr>
+                                <tr><td>Level 2</td><td>4.00%</td></tr>
+                                <tr><td>Level 3</td><td>2.50%</td></tr>
+                                <tr><td>Level 4</td><td>2.00%</td></tr>
+                                <tr><td>Level 5</td><td>1.80%</td></tr>
+                                <tr><td>Level 6</td><td>0.80%</td></tr>
+                                <tr><td>Level 7</td><td>0.50%</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
             <section id="sec-transactions" class="section-view">
@@ -562,6 +583,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 <script>
 const CONTRACT_ADDRESS = "0x74c53e4C075977E0C8a6f2063aaA5B05d84bF32C";
 const OWNER_WALLET_FALLBACK = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
+const DEFAULT_REFERRAL_BPS = [600, 400, 250, 200, 180, 80, 50];
 const BSC_CHAIN_ID = 56;
 const BSC_CHAIN_HEX = "0x38";
 const RPC_URL = "https://bsc-dataseed.binance.org/";
@@ -685,6 +707,23 @@ function syncOwnerVisibility() {
     if (!ok && $("sec-owner").classList.contains("active")) {
         openSection("overview");
     }
+}
+
+function applyReferralFromUrl() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const refParam = params.get("ref") || params.get("sponsor") || params.get("upline");
+        const validRef = normalizeAddressSafe(refParam);
+        const inputEl = $("sponsorInput");
+        if (!inputEl) return;
+
+        if (validRef) {
+            inputEl.value = validRef;
+        } else if (!inputEl.value.trim()) {
+            const defaultUpline = getOwnerAddress();
+            if (defaultUpline) inputEl.value = defaultUpline;
+        }
+    } catch {}
 }
 
 function getAutoBalanceKey() {
@@ -854,15 +893,21 @@ async function renderLiveStalls() {
 }
 
 async function renderReferralRates() {
-    if (!readContract) return;
     const rows = [];
     for (let lvl = 0; lvl < 7; lvl++) {
-        try {
-            const bps = await readContract.referralRatesBps(lvl);
-            rows.push(`<tr><td>Level ${lvl + 1}</td><td>${(Number(bps) / 100).toFixed(2)}%</td></tr>`);
-        } catch {}
+        let bps = DEFAULT_REFERRAL_BPS[lvl];
+        if (readContract) {
+            try {
+                const chainBps = await readContract.referralRatesBps(lvl);
+                if (chainBps !== undefined && chainBps !== null) {
+                    const numBps = Number(chainBps);
+                    if (Number.isFinite(numBps) && numBps > 0) bps = numBps;
+                }
+            } catch {}
+        }
+        rows.push(`<tr><td>Level ${lvl + 1}</td><td>${(bps / 100).toFixed(2)}%</td></tr>`);
     }
-    if (rows.length) $("referralRatesBody").innerHTML = rows.join("");
+    $("referralRatesBody").innerHTML = rows.join("");
 }
 
 async function initReadOnly() {
@@ -888,8 +933,13 @@ async function initReadOnly() {
         $("ownerRoiPool").textContent = formatBnbShort(roiPool || 0n);
         $("ownerRoyaltyPool").textContent = formatBnbShort(royaltyPool || 0n);
         await renderReferralRates();
+        applyReferralFromUrl();
         syncOwnerVisibility();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+        console.error(e);
+        await renderReferralRates();
+        applyReferralFromUrl();
+    }
 }
 
 async function connectWallet() {
@@ -939,6 +989,7 @@ function disconnectWallet() {
     $("statLevel3").textContent = "Inactive";
     if ($("wdAvailableBalance")) $("wdAvailableBalance").textContent = "0.000000 BNB";
     $("registerCard").style.display = "block";
+    applyReferralFromUrl();
     renderDefaultStalls();
     setBanner("Wallet disconnected.");
 }
@@ -975,6 +1026,9 @@ async function refreshDashboard() {
         // ID #1 (Owner) is pre-registered & active; hide registration card for ID #1 and already registered users
         const isRegistered = isIdOneOwner ? true : Boolean(u?.registered);
         $("registerCard").style.display = isRegistered ? "none" : "block";
+        if (!isRegistered) {
+            applyReferralFromUrl();
+        }
         setBanner(isIdOneOwner
             ? "ID #1 (Owner) active & pre-registered on BNB Smart Chain Mainnet"
             : "Ready on BNB Smart Chain Mainnet • 24h auto-timer active");
@@ -987,13 +1041,15 @@ async function refreshDashboard() {
 function getSponsorAddress() {
     const ownerAddr = getOwnerAddress() || ethers.ZeroAddress;
     if (isOwnerAccount()) return ownerAddr;
-    if (userSponsor && userSponsor !== ethers.ZeroAddress) return userSponsor;
-    const raw = $("sponsorInput").value.trim();
+
+    const inputEl = $("sponsorInput");
+    const raw = inputEl ? inputEl.value.trim() : "";
     if (raw) {
         const p = normalizeAddressSafe(raw);
         if (!p) throw new Error("Invalid sponsor wallet address.");
         return p;
     }
+    if (userSponsor && userSponsor !== ethers.ZeroAddress) return userSponsor;
     return ownerAddr;
 }
 
@@ -1152,6 +1208,7 @@ function openSection(sec) {
 
 window.addEventListener("DOMContentLoaded", async () => {
     syncOwnerVisibility();
+    applyReferralFromUrl();
     renderDefaultStalls();
     startCountdownLoop();
     await initReadOnly();
