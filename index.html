@@ -583,7 +583,8 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 </div>
 <script>
 const CONTRACT_ADDRESS = "0x74c53e4C075977E0C8a6f2063aaA5B05d84bF32C";
-const OWNER_WALLET_FALLBACK = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
+const MAIN_WALLET = "0xB441C95B5d256C058A47505998199C8177f0e3f1";
+const OWNER_WALLET_FALLBACK = MAIN_WALLET;
 const DEFAULT_REFERRAL_BPS = [600, 400, 250, 200, 180, 80, 50];
 const BSC_CHAIN_ID = 56;
 const BSC_CHAIN_HEX = "0x38";
@@ -691,8 +692,23 @@ function toChecksumSafe(v) {
     }
 }
 
+function normalizeWalletAddress(address) {
+    if (!address || typeof address !== "string") {
+        throw new Error("Invalid wallet address");
+    }
+    const clean = address.trim().toLowerCase();
+    if (!ethers.isAddress(clean)) {
+        throw new Error("Invalid wallet address");
+    }
+    return ethers.getAddress(clean);
+}
+
 function normalizeAddressSafe(v) {
-    return toChecksumSafe(v);
+    try {
+        return normalizeWalletAddress(v);
+    } catch {
+        return toChecksumSafe(v);
+    }
 }
 
 function sameAddress(a, b) {
@@ -1115,19 +1131,19 @@ async function registerUserAccount() {
         account = toChecksumSafe(rawAddr) || rawAddr;
         writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
 
-        const activeReadContract = readContract || new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
-        const userData = await activeReadContract.users(account).catch(() => null);
+        const checkContract = readContract || writeContract;
+        const userData = await checkContract.users(account).catch(() => null);
         if (userData && Boolean(userData.registered)) {
-            const uidText = userData.userId !== undefined ? userData.userId.toString() : "";
+            const uidText = userData.userId !== undefined ? userData.userId.toString() : "-";
             try { localStorage.setItem(`ec_registered_${String(account).toLowerCase()}`, "1"); } catch {}
             $("registerCard").style.display = "none";
             alert("Already Registered! Your User ID: " + uidText);
             setBanner("Already Registered! Your User ID: " + uidText);
+            await refreshDashboard();
             return;
         }
 
         setBanner("Sending registration transaction...");
-
         const sponsorAddr = toChecksumSafe(getSponsorAddress()) || toChecksumSafe(OWNER_WALLET_FALLBACK);
         const tx = await writeContract.registerUser(sponsorAddr);
         const txHash = tx.hash;
