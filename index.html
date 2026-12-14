@@ -599,7 +599,7 @@ const ABI = [
     {"inputs":[{"internalType":"uint256","name":"slotId","type":"uint256"},{"internalType":"address","name":"sponsor","type":"address"}],"name":"buyStall","outputs":[],"stateMutability":"payable","type":"function"},
     {"inputs":[],"name":"claimReferralReward","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"internalType":"uint256","name":"slotId","type":"uint256"}],"name":"claimSlotReward","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
+    {"inputs":[],"name":"constructor","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"anonymous":false,"inputs":[{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"}],"name":"DevelopmentFundPaid","type":"event"},
     {"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"to","type":"address"},{"indexed":false,"internalType":"uint256","name":"amountWei","type":"uint256"},{"indexed":false,"internalType":"uint256","name":"remainingBalanceWei","type":"uint256"}],"name":"EmergencyFundsRecovered","type":"event"},
     {"anonymous":false,"inputs":[{"indexed":false,"internalType":"bool","name":"isPaused","type":"bool"}],"name":"EmergencyPausedStateChanged","type":"event"},
@@ -692,20 +692,23 @@ function toChecksumSafe(v) {
     }
 }
 
+function fixAddressChecksum(address) {
+    const addr = String(address || "").trim();
+
+    if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
+        throw new Error("Invalid wallet address format");
+    }
+
+    return ethers.getAddress(addr.toLowerCase());
+}
+
 function normalizeWalletAddress(address) {
-    if (!address || typeof address !== "string") {
-        throw new Error("Invalid wallet address");
-    }
-    const clean = address.trim().toLowerCase();
-    if (!ethers.isAddress(clean)) {
-        throw new Error("Invalid wallet address");
-    }
-    return ethers.getAddress(clean);
+    return fixAddressChecksum(address);
 }
 
 function normalizeAddressSafe(v) {
     try {
-        return normalizeWalletAddress(v);
+        return fixAddressChecksum(v);
     } catch {
         return toChecksumSafe(v);
     }
@@ -1094,20 +1097,19 @@ async function refreshDashboard() {
 }
 
 function getSponsorAddress() {
-    const ownerAddr = getOwnerAddress() || ethers.ZeroAddress;
+    const fallbackMain = fixAddressChecksum(MAIN_WALLET);
+    const ownerAddr = toChecksumSafe(walletOneAddress) || fallbackMain;
     if (isOwnerAccount()) return ownerAddr;
 
     const inputEl = $("sponsorInput");
     const raw = inputEl ? inputEl.value.trim() : "";
     if (raw) {
-        const p = toChecksumSafe(raw);
-        if (!p) throw new Error("Invalid sponsor wallet address.");
-        return p;
+        return fixAddressChecksum(raw);
     }
     if (userSponsor && userSponsor !== ethers.ZeroAddress) {
-        return toChecksumSafe(userSponsor) || ownerAddr;
+        return fixAddressChecksum(userSponsor);
     }
-    return ownerAddr;
+    return fixAddressChecksum(document.getElementById("sponsorInput")?.value || MAIN_WALLET);
 }
 
 async function registerUserAccount() {
@@ -1144,7 +1146,13 @@ async function registerUserAccount() {
         }
 
         setBanner("Sending registration transaction...");
-        const sponsorAddr = toChecksumSafe(getSponsorAddress()) || toChecksumSafe(OWNER_WALLET_FALLBACK);
+        const sponsorInputVal = document.getElementById("sponsorInput")?.value?.trim();
+        const sponsorAddr = fixAddressChecksum(
+            sponsorInputVal || getSponsorAddress() || MAIN_WALLET
+        );
+        if (sameAddress(sponsorAddr, account)) {
+            throw new Error("Sponsor wallet cannot be your own wallet address. Enter a valid upline/sponsor address.");
+        }
         const tx = await writeContract.registerUser(sponsorAddr);
         const txHash = tx.hash;
 
