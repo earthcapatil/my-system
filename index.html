@@ -440,10 +440,9 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 </div>
             </header>
             <div class="notice-strip">
-                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • ID #1 Active • 24h auto-timer active</span>
+                <span id="statusBanner">Ready on BNB Smart Chain Mainnet • 24h auto-timer active</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-green" style="padding:6px 11px;font-size:12px;" onclick="copyReferralLink(this)">Copy Referral Link</button>
-                    <button type="button" class="btn btn-gold" style="padding:6px 11px;font-size:12px;" onclick="copyUserId(this)">Copy User ID</button>
                     <button type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:12px;" onclick="copyWalletAddress(this)">Copy Wallet</button>
                     <button type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:12px;" onclick="copyContractAddress(this)">Copy Contract</button>
                     <button type="button" class="btn btn-cyan" style="padding:6px 12px;font-size:12px;" onclick="refreshDashboard()">Refresh Data</button>
@@ -451,7 +450,6 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
             </div>
             <section id="sec-overview" class="section-view active">
                 <div class="stats-grid">
-                    <div class="stat-card"><div class="stat-icon">🆔</div><div><div class="stat-label">User ID</div><div class="stat-value"><span id="statUserId">-</span><button type="button" class="mini-copy-btn" onclick="copyUserId(this)">Copy</button></div></div></div>
                     <div class="stat-card"><div class="stat-icon">👤</div><div><div class="stat-label">Your Wallet</div><div class="stat-value"><span id="statWallet">-</span><button type="button" class="mini-copy-btn" onclick="copyWalletAddress(this)">Copy</button></div></div></div>
                     <div class="stat-card"><div class="stat-icon">👛</div><div><div class="stat-label">BNB Balance</div><div class="stat-value" id="statBalance">0.0000 BNB</div></div></div>
                     <div class="stat-card"><div class="stat-icon">🔒</div><div><div class="stat-label">Locked Stall Fund</div><div class="stat-value" id="statInvested">0.0000 BNB</div></div></div>
@@ -491,7 +489,6 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                     <input id="referralLinkBox" type="text" readonly placeholder="Connect wallet to generate referral link">
                     <div class="btn-group">
                         <button class="btn btn-green" onclick="copyReferralLink(this)">Copy Referral Link</button>
-                        <button class="btn btn-gold" onclick="copyUserId(this)">Copy User ID</button>
                         <button class="btn btn-cyan" onclick="refreshDashboard()">Refresh</button>
                     </div>
                 </div>
@@ -535,7 +532,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
             </section>
             <section id="sec-owner" class="section-view">
                 <div class="panel-box" style="border-color:var(--gold);">
-                    <div class="panel-heading" style="color:var(--gold);">Owner Controls (ID 1 / Wallet 1)</div>
+                    <div class="panel-heading" style="color:var(--gold);">Owner Controls (Main Wallet)</div>
                     <div class="stats-grid" style="margin-bottom:14px;">
                         <div class="stat-card"><div class="stat-icon">⏸</div><div><div class="stat-label">Paused Status</div><div class="stat-value" id="ownerPausedStatus">-</div></div></div>
                         <div class="stat-card"><div class="stat-icon">🔒</div><div><div class="stat-label">Total Accounted Pool</div><div class="stat-value" id="ownerLockedStalls">-</div></div></div>
@@ -1046,7 +1043,6 @@ function disconnectWallet() {
     $("topConnectBtn").textContent = "Connect Wallet";
     $("networkBadge").classList.add("offline");
     $("networkBadgeText").textContent = "Connect on BSC";
-    if ($("statUserId")) $("statUserId").textContent = "-";
     $("statWallet").textContent = "-";
     $("statBalance").textContent = "0.0000 BNB";
     $("statInvested").textContent = "0.0000 BNB";
@@ -1091,7 +1087,7 @@ async function refreshDashboard() {
         loadAutoDepositedWei();
         const [bal, u, contractBal] = await Promise.all([
             provider.getBalance(account).catch(() => 0n),
-            readContract.users(account).catch(() => null),
+            safeReadUser(account),
             readProvider.getBalance(CONTRACT_ADDRESS).catch(() => 0n)
         ]);
         const isIdOneOwner = isOwnerAccount();
@@ -1140,7 +1136,7 @@ async function refreshDashboard() {
             applyReferralFromUrl();
         }
         setBanner(isIdOneOwner
-            ? "ID #1 (Owner) active & pre-registered on BNB Smart Chain Mainnet"
+            ? "Owner wallet active on BNB Smart Chain Mainnet"
             : (isRegistered
                 ? "Account Registered & Active on BNB Smart Chain Mainnet • 24h auto-timer active"
                 : "Ready on BNB Smart Chain Mainnet • Register account or buy stall"));
@@ -1186,6 +1182,31 @@ function getSponsorAddress() {
     return fallbackMain;
 }
 
+async function safeReadUser(addr) {
+    const cleanAddr = toChecksumSafe(addr);
+    if (!cleanAddr) return null;
+
+    const clients = [readContract];
+    if (provider) {
+        try {
+            clients.unshift(new ethers.Contract(CONTRACT_ADDRESS, ABI, provider));
+        } catch {}
+    }
+
+    for (const c of clients) {
+        if (!c) continue;
+        try {
+            const code = await (c.runner?.provider || readProvider).getCode(CONTRACT_ADDRESS);
+            if (!code || code === "0x") return null;
+            const res = await c.users(cleanAddr);
+            if (res) return res;
+        } catch {
+            // Ignore decode / RPC mismatch and try next provider
+        }
+    }
+    return null;
+}
+
 async function registerUserAccount() {
     if (busy) return;
 
@@ -1201,125 +1222,71 @@ async function registerUserAccount() {
 
     try {
         busy = true;
-        setBanner("Checking registration status...");
+        setBanner("Preparing registration transaction...");
 
         provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        const net = await provider.getNetwork();
+        if (Number(net.chainId) !== BSC_CHAIN_ID) {
+            await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC_CHAIN_HEX }] });
+            provider = new ethers.BrowserProvider(window.ethereum);
+        }
+
         signer = await provider.getSigner();
-
-        // Normalize connected wallet address
         const rawAddr = await signer.getAddress();
+        account = fixAddressChecksum(rawAddr);
+        const contractAddress = fixAddressChecksum(CONTRACT_ADDRESS);
+        writeContract = new ethers.Contract(contractAddress, ABI, signer);
 
-        if (!/^0x[0-9a-fA-F]{40}$/.test(rawAddr.trim())) {
-            throw new Error("Invalid connected wallet address.");
-        }
-
-        account = ethers.getAddress(rawAddr.trim().toLowerCase());
-
-        // Normalize contract address
-        if (!/^0x[0-9a-fA-F]{40}$/.test(CONTRACT_ADDRESS.trim())) {
-            throw new Error("Invalid contract address.");
-        }
-
-        const contractAddress = ethers.getAddress(
-            CONTRACT_ADDRESS.trim().toLowerCase()
-        );
-
-        writeContract = new ethers.Contract(
-            contractAddress,
-            ABI,
-            signer
-        );
-
-        // Check registration on-chain
-        const userData = await writeContract.users(account);
-
-        if (userData && Boolean(userData.registered)) {
+        const existingUser = await safeReadUser(account);
+        if (existingUser && Boolean(existingUser.registered)) {
+            try { localStorage.setItem(`ec_registered_${account.toLowerCase()}`, "1"); } catch {}
             $("registerCard").style.display = "none";
-
-            alert(
-                "Already Registered! Your User ID: " +
-                userData.userId.toString()
-            );
-
             setBanner("Account already registered.");
             await refreshDashboard();
+            alert("Account is already registered!");
             return;
         }
 
-        // Read sponsor address
-        const sponsorInputVal =
-            $("sponsorInput").value.trim();
-
-        const sponsorRaw =
-            sponsorInputVal || getSponsorAddress() || MAIN_WALLET;
-
-        if (!ethers.isAddress(sponsorRaw)) {
-            throw new Error("Invalid Sponsor Wallet Address.");
-        }
-
-        const sponsorAddr = toChecksumSafe(sponsorRaw);
-
-        if (!sponsorAddr) {
-            throw new Error("Invalid Sponsor Wallet Address.");
-        }
+        const sponsorInputVal = ($("sponsorInput") && $("sponsorInput").value.trim()) || "";
+        const sponsorRaw = sponsorInputVal || getSponsorAddress() || MAIN_WALLET;
+        const sponsorAddr = fixAddressChecksum(sponsorRaw);
 
         if (sameAddress(sponsorAddr, account)) {
-            throw new Error(
-                "Sponsor wallet cannot be your own wallet address."
-            );
+            throw new Error("Sponsor wallet cannot be your own wallet address.");
         }
 
-        setBanner("Sending registration transaction...");
+        setBanner("Please confirm registration in your wallet...");
 
-        // Register on contract
-        const tx = await writeContract.registerUser(sponsorAddr);
+        let tx;
+        try {
+            const estGas = await writeContract.registerUser.estimateGas(sponsorAddr);
+            const gasLimit = (estGas * 130n) / 100n;
+            tx = await writeContract.registerUser(sponsorAddr, { gasLimit });
+        } catch {
+            tx = await writeContract.registerUser(sponsorAddr, { gasLimit: 300000n });
+        }
 
-        setBanner(
-            "Waiting for block confirmation... Tx: " +
-            fullShortAddr(tx.hash)
-        );
-
+        setBanner("Waiting for confirmation... Tx: " + fullShortAddr(tx.hash));
         const receipt = await tx.wait(1);
 
         if (!receipt || Number(receipt.status) !== 1) {
-            throw new Error(
-                "Registration transaction reverted on-chain."
-            );
-        }
-
-        // Verify registration on-chain
-        const registered = await waitForRegistrationState(account, 8);
-
-        if (!registered) {
-            throw new Error(
-                "Transaction confirmed, but registration state could not be verified."
-            );
+            throw new Error("Registration transaction reverted on-chain.");
         }
 
         try {
-            localStorage.setItem(
-                `ec_registered_${account.toLowerCase()}`,
-                "1"
-            );
+            localStorage.setItem(`ec_registered_${account.toLowerCase()}`, "1");
         } catch {}
 
         $("registerCard").style.display = "none";
-
-        setBanner(
-            "Registration confirmed on-chain! Tx: " +
-            fullShortAddr(tx.hash)
-        );
-
+        setBanner("Registration confirmed on-chain! Tx: " + fullShortAddr(tx.hash));
         await refreshDashboard();
-
         alert("Registration successful!");
 
     } catch (err) {
         const msg = getErrorText(err);
-
         alert("Registration failed: " + msg);
         setBanner("Registration error: " + msg);
-
     } finally {
         busy = false;
     }
@@ -1453,12 +1420,6 @@ function copySponsorAddress(btnEl = null) {
     copyTextWithFallback(norm, "Sponsor address copied", btnEl);
 }
 
-function copyUserId(btnEl = null) {
-    const rawId = ($("statUserId") && $("statUserId").textContent.trim()) || "";
-    const idText = (!rawId || rawId === "-") ? "ID #1" : rawId;
-    copyTextWithFallback(idText, `${idText} copied`, btnEl);
-}
-
 function copyReferralLink(btnEl = null) {
     const targetAddr = account || toChecksumSafe(MAIN_WALLET) || MAIN_WALLET;
     const link = ($("referralLinkBox") && $("referralLinkBox").value.trim())
@@ -1524,7 +1485,7 @@ async function loadRecentEvents() {
     } catch (err) { tbody.innerHTML = `<tr><td colspan="3" style="color:var(--red);">${getErrorText(err)}</td></tr>`; }
 }
 
-const checkOwnerAccess = () => { if (!writeContract || !isOwnerAccount()) { alert("Owner access restricted to ID 1 / Wallet 1."); return false; } return true; };
+const checkOwnerAccess = () => { if (!writeContract || !isOwnerAccount()) { alert("Owner access restricted to Main Wallet."); return false; } return true; };
 
 async function ownerGiftStall() {
     if (!checkOwnerAccess() || busy) return;
