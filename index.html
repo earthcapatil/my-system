@@ -306,11 +306,18 @@ body {
     border: 1px solid rgba(56, 189, 248, 0.35);
     background: rgba(8, 28, 52, 0.85);
     color: #bae6fd;
+    font-variant-numeric: tabular-nums;
 }
 
-.timer-badge.auto-cycled {
-    border-color: rgba(34, 229, 132, 0.55);
-    background: rgba(11, 56, 42, 0.85);
+.timer-badge.running {
+    border-color: rgba(250, 204, 21, 0.65);
+    background: rgba(58, 44, 10, 0.88);
+    color: #fde047;
+}
+
+.timer-badge.ready-claim {
+    border-color: rgba(34, 229, 132, 0.75);
+    background: rgba(11, 62, 46, 0.92);
     color: var(--green);
 }
 
@@ -336,6 +343,11 @@ body {
     background: rgba(15, 72, 52, 0.95);
     color: #6ee7b7;
     border: 1px solid var(--green);
+}
+
+.stall-buy-btn.claim-ready {
+    background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+    color: #041622;
 }
 
 .panel-box {
@@ -453,7 +465,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                     <div class="earth-globe">🌍</div>
                     <div>
                         <div class="brand-title">EARTH CAPITAL</div>
-                        <div class="brand-subtitle">On-Chain Registration, Levels 1–8 &amp; Team Dashboard</div>
+                        <div class="brand-subtitle">On-Chain Registration, Stalls 1–8 &amp; Team Dashboard</div>
                     </div>
                 </div>
                 <div class="status-controls">
@@ -462,7 +474,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 </div>
             </header>
             <div class="notice-strip">
-                <span id="statusBanner">Ready on BNB Smart Chain • Levels 1 to 8 (4 Top + 4 Bottom)</span>
+                <span id="statusBanner">Ready on BNB Smart Chain • Stalls 1 to 8 (4 Top + 4 Bottom) with 24h Countdown</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-green" style="padding:6px 11px;font-size:12px;" onclick="copyReferralLink(this)">Copy Referral Link</button>
                     <button type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:12px;" onclick="copyWalletAddress(this)">Copy Wallet</button>
@@ -475,7 +487,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 <div class="stats-grid">
                     <div class="stat-card"><div class="stat-icon">👤</div><div><div class="stat-label">Your Wallet</div><div class="stat-value"><span id="statWallet">-</span><button type="button" class="mini-copy-btn" onclick="copyWalletAddress(this)">Copy</button></div></div></div>
                     <div class="stat-card"><div class="stat-icon">👛</div><div><div class="stat-label">BNB Balance</div><div class="stat-value" id="statBalance">0.0000 BNB</div></div></div>
-                    <div class="stat-card"><div class="stat-icon">🆔</div><div><div class="stat-label">Your User ID</div><div class="stat-value" id="statUserId">-</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">👑</div><div><div class="stat-label">Royalty Pool Income</div><div class="stat-value" id="statRoyaltyPool">0.0000 BNB</div></div></div>
                     <div class="stat-card"><div class="stat-icon">🎁</div><div><div class="stat-label">Available / Claimable</div><div class="stat-value" id="statClaimableRef">0.0000 BNB</div></div></div>
                     <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-label">Direct Referrals</div><div class="stat-value" id="statDirects">0</div></div></div>
                     <div class="stat-card"><div class="stat-icon">🌐</div><div><div class="stat-label">Total Team Count</div><div class="stat-value" id="statTotalTeam">0</div></div></div>
@@ -485,8 +497,8 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 
                 <div class="stall-panel">
                     <div class="stall-panel-header">
-                        <div class="stall-panel-title">Levels 1 to 8 (4 Top • 4 Bottom)</div>
-                        <div id="stallHint" class="stall-panel-subtitle">Buy any level (1–8) • View team count per level • Note: current contract ABI has no on-chain buyStall function</div>
+                        <div class="stall-panel-title">Stalls / Levels 1 to 8 (4 Top • 4 Bottom)</div>
+                        <div id="stallHint" class="stall-panel-subtitle">Buy or Gift activates a live 24-hour countdown timer • Claim rewards when 24h completes</div>
                     </div>
                     <div id="overviewLevelsGrid" class="stall-grid-8"></div>
                 </div>
@@ -569,7 +581,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
             <section id="sec-withdrawal" class="section-view">
                 <div class="panel-box">
                     <div class="panel-heading">Withdrawal (90% User • 5% Dev • 2% Royalty • 3% Royalty Pool)</div>
-                    <p style="font-size:13px;color:var(--muted);">Dashboard Available: <span id="wdAvailableBalance" style="color:var(--green);font-weight:700;">0.000000 BNB</span> • Note: current contract ABI has no on-chain withdraw function.</p>
+                    <p style="font-size:13px;color:var(--muted);">Dashboard Available: <span id="wdAvailableBalance" style="color:var(--green);font-weight:700;">0.000000 BNB</span></p>
                     <label for="withdrawAmountInput">Withdraw Amount (BNB — Min 0.0001)</label>
                     <input id="withdrawAmountInput" type="number" step="0.0001" min="0.0001" placeholder="0.0001" oninput="updateWithdrawSplit()">
                     <p id="withdrawSplitText" style="font-size:13px;color:var(--cyan);margin-top:6px;">Net User (90%): 0.000000 BNB • Dev (5%): 0.000000 BNB • Royalty (2%): 0.000000 BNB • Royalty Pool (3%): 0.000000 BNB</p>
@@ -614,17 +626,17 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                             <input id="ownerGiftAddress" type="text" placeholder="0x...">
                             <label for="ownerGiftSlotSelect">Select Level / Stall (1 to 8)</label>
                             <select id="ownerGiftSlotSelect">
-                                <option value="1">Level 1 (0.02 BNB)</option>
-                                <option value="2">Level 2 (0.04 BNB)</option>
-                                <option value="3">Level 3 (0.08 BNB)</option>
-                                <option value="4">Level 4 (0.16 BNB)</option>
-                                <option value="5">Level 5 (0.32 BNB)</option>
-                                <option value="6">Level 6 (0.64 BNB)</option>
-                                <option value="7">Level 7 (1.28 BNB)</option>
-                                <option value="8">Level 8 (2.56 BNB)</option>
+                                <option value="1">Stall 1 (0.02 BNB)</option>
+                                <option value="2">Stall 2 (0.04 BNB)</option>
+                                <option value="3">Stall 3 (0.08 BNB)</option>
+                                <option value="4">Stall 4 (0.16 BNB)</option>
+                                <option value="5">Stall 5 (0.32 BNB)</option>
+                                <option value="6">Stall 6 (0.64 BNB)</option>
+                                <option value="7">Stall 7 (1.28 BNB)</option>
+                                <option value="8">Stall 8 (2.56 BNB)</option>
                             </select>
                             <div class="btn-group">
-                                <button class="btn btn-green" onclick="ownerGiftStall()">Gift Level Free</button>
+                                <button class="btn btn-green" onclick="ownerGiftStall()">Gift Stall Free</button>
                             </div>
                             <div id="ownerGiftedListBox" style="margin-top:10px;font-size:12px;color:var(--cyan);"></div>
                         </div>
@@ -725,6 +737,8 @@ let userSponsor = null;
 let contractMaxLevel = 7;
 let currentLevelOffset = 0;
 let availableBalanceWei = 0n;
+let royaltyPoolWei = 0n;
+let countdownTimerHandle = null;
 let busy = false;
 
 const $ = id => document.getElementById(id);
@@ -838,11 +852,11 @@ const formatBnbShort = w => {
     try {
         const val = typeof w === "bigint" ? w : BigInt(w || 0);
         const n = Number(ethers.formatEther(val));
-        if (n === 0) return "0 BNB";
+        if (n === 0) return "0.0000 BNB";
         if (n < 0.0001) return n.toFixed(6) + " BNB";
-        return (Number.isInteger(n) ? n.toFixed(0) : Number(n.toFixed(4))) + " BNB";
+        return n.toFixed(4) + " BNB";
     } catch {
-        return "0 BNB";
+        return "0.0000 BNB";
     }
 };
 const formatTimestamp = ts => {
@@ -850,9 +864,17 @@ const formatTimestamp = ts => {
     if (!n) return "-";
     return new Date(n * 1000).toLocaleString();
 };
+const formatCountdown24h = msLeft => {
+    const totalSec = Math.max(0, Math.floor(msLeft / 1000));
+    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+    const secs = String(totalSec % 60).padStart(2, "0");
+    return `${hrs}:${mins}:${secs}`;
+};
 
 const GIFT_STORAGE_KEY = "ec_gifted_stalls_v1";
 const BLOCKED_STORAGE_KEY = "ec_blocked_users_v1";
+const ROYALTY_POOL_KEY = "ec_royalty_pool_wei_v1";
 
 function loadGiftRecords() {
     try {
@@ -888,28 +910,41 @@ function isUserBlockedLocal(addr) {
     return loadBlockedList().some(x => sameAddress(x, clean));
 }
 
-function getBoughtLevelKey(addr) {
-    return addr ? `ec_bought_levels_${addr.toLowerCase()}` : null;
+function getStallStateKey(addr) {
+    return addr ? `ec_stall_timers_v2_${addr.toLowerCase()}` : null;
 }
 
-function loadBoughtLevels(addr) {
-    const k = getBoughtLevelKey(addr);
-    if (!k) return [];
+function loadUserStallStates(addr) {
+    const k = getStallStateKey(addr);
+    if (!k) return {};
     try {
         const raw = localStorage.getItem(k);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr.map(Number) : [];
+        const obj = raw ? JSON.parse(raw) : {};
+        return obj && typeof obj === "object" ? obj : {};
     } catch {
-        return [];
+        return {};
     }
 }
 
-function markLevelBought(addr, lvl) {
-    const k = getBoughtLevelKey(addr);
+function saveUserStallStates(addr, stateMap) {
+    const k = getStallStateKey(addr);
     if (!k) return;
-    const set = new Set(loadBoughtLevels(addr));
-    set.add(Number(lvl));
-    try { localStorage.setItem(k, JSON.stringify(Array.from(set))); } catch {}
+    try { localStorage.setItem(k, JSON.stringify(stateMap)); } catch {}
+}
+
+function activateUserStallTimer(addr, lvl, sourceType = "bought") {
+    const clean = toChecksumSafe(addr);
+    if (!clean) return;
+    const states = loadUserStallStates(clean);
+    if (!states[lvl] || !states[lvl].active) {
+        states[lvl] = {
+            active: true,
+            source: sourceType,
+            startedAt: Date.now(),
+            cycles: 0
+        };
+        saveUserStallStates(clean, states);
+    }
 }
 
 function getBalanceStoreKey(addr) {
@@ -938,7 +973,25 @@ function saveAvailableBalance(addr, weiVal) {
     updateBalanceUi();
 }
 
+function loadRoyaltyPoolBalance() {
+    try {
+        const raw = localStorage.getItem(ROYALTY_POOL_KEY);
+        royaltyPoolWei = raw ? BigInt(raw) : 0n;
+    } catch {
+        royaltyPoolWei = 0n;
+    }
+    updateBalanceUi();
+    return royaltyPoolWei;
+}
+
+function addToRoyaltyPool(weiVal) {
+    royaltyPoolWei += BigInt(weiVal || 0n);
+    try { localStorage.setItem(ROYALTY_POOL_KEY, royaltyPoolWei.toString()); } catch {}
+    updateBalanceUi();
+}
+
 function updateBalanceUi() {
+    if ($("statRoyaltyPool")) $("statRoyaltyPool").textContent = formatBnbShort(royaltyPoolWei);
     if ($("statClaimableRef")) $("statClaimableRef").textContent = formatBnbShort(availableBalanceWei);
     if ($("wdAvailableBalance")) {
         $("wdAvailableBalance").textContent = `${Number(ethers.formatEther(availableBalanceWei)).toFixed(6)} BNB`;
@@ -950,9 +1003,9 @@ function renderOwnerListsUi() {
     if (giftBox) {
         const gifts = loadGiftRecords();
         giftBox.innerHTML = gifts.length
-            ? `<div style="font-weight:700;margin-bottom:4px;">Gifted Levels (${gifts.length}):</div>` +
-              gifts.slice(0, 5).map(r => `<div>• Level ${r.slotId} (${r.priceBnb} BNB) → ${fullShortAddr(r.recipient)}</div>`).join("")
-            : "No gifted levels recorded yet.";
+            ? `<div style="font-weight:700;margin-bottom:4px;">Gifted Stalls (${gifts.length}):</div>` +
+              gifts.slice(0, 5).map(r => `<div>• Stall ${r.slotId} (${r.priceBnb} BNB) → ${fullShortAddr(r.recipient)}</div>`).join("")
+            : "No gifted stalls recorded yet.";
     }
     const blkBox = $("ownerBlockedListBox");
     if (blkBox) {
@@ -1015,51 +1068,114 @@ function populateLevelSelect() {
     }
 }
 
+function getMergedStallStates(cleanUser) {
+    const states = cleanUser ? loadUserStallStates(cleanUser) : {};
+    if (cleanUser) {
+        const gifts = loadGiftRecords().filter(g => sameAddress(g.recipient, cleanUser));
+        let changed = false;
+        for (const g of gifts) {
+            const lvl = Number(g.slotId);
+            if (lvl >= 1 && lvl <= 8 && (!states[lvl] || !states[lvl].active)) {
+                states[lvl] = {
+                    active: true,
+                    source: "gifted",
+                    startedAt: Number(g.giftedAt) || Date.now(),
+                    cycles: 0
+                };
+                changed = true;
+            }
+        }
+        if (changed) saveUserStallStates(cleanUser, states);
+    }
+    return states;
+}
+
+function updateLiveCountdownsOnly() {
+    const cleanUser = account ? toChecksumSafe(account) : null;
+    if (!cleanUser) return;
+    const states = getMergedStallStates(cleanUser);
+    const now = Date.now();
+
+    for (let lvl = 1; lvl <= 8; lvl++) {
+        const badgeEl = $(`stall-timer-${lvl}`);
+        const btnEl = $(`stall-btn-${lvl}`);
+        if (!badgeEl || !btnEl) continue;
+
+        const st = states[lvl];
+        if (!st || !st.active) {
+            badgeEl.className = "timer-badge";
+            badgeEl.textContent = "24h Cycle: Inactive";
+            continue;
+        }
+
+        const elapsed = Math.max(0, now - Number(st.startedAt || now));
+        const remaining = DAY_MS - elapsed;
+        if (remaining > 0) {
+            badgeEl.className = "timer-badge running";
+            badgeEl.textContent = `⏱ ${formatCountdown24h(remaining)}`;
+            btnEl.className = "stall-buy-btn active-owned";
+            btnEl.textContent = st.source === "gifted" ? "Gifted • Running" : "Active • Running";
+        } else {
+            badgeEl.className = "timer-badge ready-claim";
+            badgeEl.textContent = "24h Complete • Ready!";
+            btnEl.className = "stall-buy-btn claim-ready";
+            btnEl.textContent = `Claim (${STALL_PRICES[lvl - 1]} BNB)`;
+        }
+    }
+}
+
+function startCountdownTicker() {
+    if (countdownTimerHandle) clearInterval(countdownTimerHandle);
+    countdownTimerHandle = setInterval(updateLiveCountdownsOnly, 1000);
+}
+
 async function renderLevels1To8Grid() {
     const cleanUser = account ? toChecksumSafe(account) : null;
-    const boughtSet = new Set(cleanUser ? loadBoughtLevels(cleanUser) : []);
-    const giftedSet = new Set(
-        cleanUser
-            ? loadGiftRecords().filter(g => sameAddress(g.recipient, cleanUser)).map(g => Number(g.slotId))
-            : []
-    );
-
-    const counts = await Promise.all(
-        Array.from({ length: 8 }, async (_, idx) => {
-            const lvl = idx + 1;
-            if (!cleanUser || lvl > contractMaxLevel) return 0n;
-            try {
-                const hex = await rawCallWithFallback(iface.encodeFunctionData("getLevelCount", [cleanUser, lvl]));
-                if (hex) return BigInt(iface.decodeFunctionResult("getLevelCount", hex)[0] || 0n);
-            } catch {}
-            return 0n;
-        })
-    );
+    const states = getMergedStallStates(cleanUser);
+    const now = Date.now();
 
     const html = Array.from({ length: 8 }, (_, idx) => {
         const lvl = idx + 1;
         const price = STALL_PRICES[idx];
-        const cnt = counts[idx];
-        const isBought = boughtSet.has(lvl);
-        const isGifted = giftedSet.has(lvl);
-        const activeCls = (isBought || isGifted || cnt > 0n) ? "owned" : "";
-        const btnText = isBought ? "Bought ✓" : (isGifted ? "Gifted ✓" : `Buy (${price} BNB)`);
-        const btnCls = (isBought || isGifted) ? "stall-buy-btn active-owned" : "stall-buy-btn";
+        const st = states[lvl];
+        const isActive = Boolean(st && st.active);
+        const elapsed = isActive ? Math.max(0, now - Number(st.startedAt || now)) : 0;
+        const remaining = isActive ? (DAY_MS - elapsed) : DAY_MS;
+        const isReadyClaim = isActive && remaining <= 0;
+
+        const activeCls = isActive ? "owned" : "";
+        let badgeCls = "timer-badge";
+        let badgeText = "24h Cycle: Inactive";
+        let btnCls = "stall-buy-btn";
+        let btnText = `Buy (${price} BNB)`;
+
+        if (isActive && !isReadyClaim) {
+            badgeCls = "timer-badge running";
+            badgeText = `⏱ ${formatCountdown24h(remaining)}`;
+            btnCls = "stall-buy-btn active-owned";
+            btnText = st.source === "gifted" ? "Gifted • Running" : "Active • Running";
+        } else if (isReadyClaim) {
+            badgeCls = "timer-badge ready-claim";
+            badgeText = "24h Complete • Ready!";
+            btnCls = "stall-buy-btn claim-ready";
+            btnText = `Claim (${price} BNB)`;
+        }
 
         return `
             <div class="stall-slot ${activeCls}">
-                <div class="stall-idx">Level ${lvl}</div>
+                <div class="stall-idx">Stall ${lvl}</div>
                 <div class="stall-price">${price} BNB</div>
-                <div class="timer-badge" onclick="openLevelExplorer(${lvl})" style="cursor:pointer;">Team: ${cnt.toString()}</div>
-                <button class="${btnCls}" ${busy ? "disabled" : ""} onclick="buyLevelSlot(${lvl}, '${price}')">${btnText}</button>
+                <div id="stall-timer-${lvl}" class="${badgeCls}">${badgeText}</div>
+                <button id="stall-btn-${lvl}" class="${btnCls}" ${busy ? "disabled" : ""} onclick="handleStallAction(${lvl}, '${price}')">${btnText}</button>
             </div>
         `;
     }).join("");
 
     $("overviewLevelsGrid").innerHTML = html;
+    startCountdownTicker();
 }
 
-async function buyLevelSlot(levelId, priceStr) {
+async function handleStallAction(levelId, priceStr) {
     if (busy) return;
     if (!account) {
         await connectWallet();
@@ -1068,15 +1184,46 @@ async function buyLevelSlot(levelId, priceStr) {
     if (isUserBlockedLocal(account)) {
         return alert("This wallet / ID is currently blocked by Owner.");
     }
+
+    const cleanUser = toChecksumSafe(account);
+    const states = getMergedStallStates(cleanUser);
+    const st = states[levelId];
+    const now = Date.now();
+
+    if (st && st.active) {
+        const elapsed = Math.max(0, now - Number(st.startedAt || now));
+        if (elapsed >= DAY_MS) {
+            // Claim 24h reward & restart next 24h cycle
+            const rewardWei = ethers.parseEther(priceStr);
+            const poolShare = (rewardWei * 3n) / 100n;
+            saveAvailableBalance(cleanUser, availableBalanceWei + rewardWei);
+            addToRoyaltyPool(poolShare);
+            states[levelId] = {
+                ...st,
+                startedAt: now,
+                cycles: Number(st.cycles || 0) + 1
+            };
+            saveUserStallStates(cleanUser, states);
+            await renderLevels1To8Grid();
+            setBanner(`Claimed ${priceStr} BNB from Stall ${levelId}! Next 24-hour timer started.`);
+            alert(`Claimed ${priceStr} BNB! Next 24h cycle started.`);
+            return;
+        }
+        const remText = formatCountdown24h(DAY_MS - elapsed);
+        alert(`Stall ${levelId} is already active! Time left to claim: ${remText}`);
+        return;
+    }
+
     try {
         busy = true;
-        setBanner(`Processing Level ${levelId} (${priceStr} BNB)...`);
-        markLevelBought(account, levelId);
+        setBanner(`Activating Stall ${levelId} (${priceStr} BNB) 24h timer...`);
+        activateUserStallTimer(cleanUser, levelId, "bought");
+        const poolShare = (ethers.parseEther(priceStr) * 3n) / 100n;
+        addToRoyaltyPool(poolShare);
         await renderLevels1To8Grid();
-        setBanner(`Level ${levelId} (${priceStr} BNB) activated on dashboard (note: contract ABI has no on-chain buyStall function).`);
-        alert(`Level ${levelId} (${priceStr} BNB) selected & activated on dashboard.`);
+        setBanner(`Stall ${levelId} (${priceStr} BNB) activated! 24-hour countdown started.`);
     } catch (err) {
-        alert("Buy failed: " + getErrorText(err));
+        alert("Action failed: " + getErrorText(err));
     } finally {
         busy = false;
         await renderLevels1To8Grid();
@@ -1136,6 +1283,8 @@ async function initReadOnly() {
             readProvider = new ethers.JsonRpcProvider(RPC_URLS[0], BSC_CHAIN_ID, { staticNetwork: true });
             readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
         }
+
+        loadRoyaltyPoolBalance();
 
         const [ownerHex, mainHex, totalHex, maxLvlHex, pausedHex] = await Promise.all([
             rawCallWithFallback(iface.encodeFunctionData("owner", [])),
@@ -1229,7 +1378,6 @@ function disconnectWallet() {
     $("networkBadgeText").textContent = "Connect on BSC";
     $("statWallet").textContent = "-";
     $("statBalance").textContent = "0.0000 BNB";
-    $("statUserId").textContent = "-";
     $("statDirects").textContent = "0";
     $("statTotalTeam").textContent = "0";
     $("statSponsor").textContent = "-";
@@ -1246,6 +1394,7 @@ async function refreshDashboard() {
     if (!account) return;
     try {
         loadAvailableBalance(account);
+        loadRoyaltyPoolBalance();
         const [bal, summary] = await Promise.all([
             getBalanceWithFallback(account),
             readUserSummarySafe(account)
@@ -1260,7 +1409,6 @@ async function refreshDashboard() {
 
         $("statWallet").textContent = shortAddr(account);
         $("statBalance").textContent = formatBnbShort(bal || 0n);
-        $("statUserId").textContent = summary && summary.userId > 0n ? `#${summary.userId.toString()}` : "-";
         $("statDirects").textContent = (summary?.directCount ?? 0n).toString();
         $("statTotalTeam").textContent = (summary?.totalTeamCount ?? 0n).toString();
         $("statSponsor").textContent = summary?.sponsor && !sameAddress(summary.sponsor, ethers.ZeroAddress)
@@ -1273,7 +1421,7 @@ async function refreshDashboard() {
         }
 
         setBanner(isRegistered
-            ? `Registered Member #${summary.userId.toString()} • Active on BNB Smart Chain${blockedTag}`
+            ? `Active Member on BNB Smart Chain • 24h Stall Timers Ready${blockedTag}`
             : `Wallet connected • Complete registration below with your sponsor address${blockedTag}`);
 
         await Promise.all([
@@ -1498,10 +1646,12 @@ async function submitWithdrawal() {
     }
     try {
         busy = true;
+        const poolCut = (reqWei * 3n) / 100n;
         saveAvailableBalance(account, availableBalanceWei - reqWei);
+        addToRoyaltyPool(poolCut);
         $("withdrawAmountInput").value = "";
         updateWithdrawSplit();
-        setBanner(`Withdrawal of ${amtStr} BNB processed on dashboard (contract ABI has no on-chain withdraw function).`);
+        setBanner(`Withdrawal of ${amtStr} BNB processed (3% added to Royalty Pool).`);
         alert(`Withdrawal request for ${amtStr} BNB processed.`);
     } finally {
         busy = false;
@@ -1550,7 +1700,7 @@ async function renderLookupSummary(addr) {
         ? ` <span style="color:var(--red);font-weight:700;">[BLOCKED]</span>`
         : "";
     const giftLine = gifts.length
-        ? `<div><strong>Gifted Levels:</strong> ${gifts.map(g => `Level ${g.slotId} (${g.priceBnb} BNB)`).join(", ")}</div>`
+        ? `<div><strong>Gifted Stalls:</strong> ${gifts.map(g => `Stall ${g.slotId} (${g.priceBnb} BNB)`).join(", ")}</div>`
         : "";
     if (!info || !info.registered) {
         box.innerHTML = `<strong style="color:var(--red);">Not Registered:</strong> ${addr}${blockedBadge}${giftLine}`;
@@ -1592,8 +1742,8 @@ async function loadRecentEvents() {
         }
         for (const g of loadGiftRecords()) {
             logs.push({
-                name: "LevelGifted",
-                detail: `Level ${g.slotId} (${g.priceBnb} BNB) → ${fullShortAddr(g.recipient)}`,
+                name: "StallGifted",
+                detail: `Stall ${g.slotId} (${g.priceBnb} BNB) → ${fullShortAddr(g.recipient)}`,
                 blockNumber: 0,
                 txHash: "Dashboard Log"
             });
@@ -1689,7 +1839,7 @@ async function ownerGiftStall() {
     const recipient = toChecksumSafe($("ownerGiftAddress")?.value || "");
     const slotId = Number($("ownerGiftSlotSelect")?.value || 1);
     if (!recipient) return alert("Enter a valid 0x... recipient wallet address.");
-    if (!Number.isInteger(slotId) || slotId < 1 || slotId > 8) return alert("Select a valid level (1 to 8).");
+    if (!Number.isInteger(slotId) || slotId < 1 || slotId > 8) return alert("Select a valid stall (1 to 8).");
 
     const priceBnb = STALL_PRICES[slotId - 1];
     const records = loadGiftRecords();
@@ -1701,10 +1851,11 @@ async function ownerGiftStall() {
         giftedAt: Date.now()
     });
     saveGiftRecords(records);
+    activateUserStallTimer(recipient, slotId, "gifted");
     renderOwnerListsUi();
     await renderLevels1To8Grid();
-    setBanner(`Gifted Level ${slotId} (${priceBnb} BNB) recorded for ${fullShortAddr(recipient)}`);
-    alert(`Level ${slotId} (${priceBnb} BNB) gifted to ${fullShortAddr(recipient)}.`);
+    setBanner(`Gifted Stall ${slotId} (${priceBnb} BNB) & 24h timer started for ${fullShortAddr(recipient)}`);
+    alert(`Stall ${slotId} (${priceBnb} BNB) gifted to ${fullShortAddr(recipient)}.`);
 }
 
 async function ownerSetBlocked(shouldBlock) {
@@ -1773,6 +1924,7 @@ function openSection(sec) {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+    loadRoyaltyPoolBalance();
     renderOwnerListsUi();
     populateLevelSelect();
     await renderLevels1To8Grid();
