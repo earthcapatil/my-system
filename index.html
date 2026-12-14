@@ -1063,24 +1063,75 @@ function getSponsorAddress() {
     return ownerAddr;
 }
 
+function encodeRegisterUserData(sponsorAddr) {
+    const clean = String(sponsorAddr || "").trim().replace(/^0x/i, "").toLowerCase();
+    const validHex = /^[0-9a-f]{40}$/.test(clean)
+        ? clean
+        : OWNER_WALLET_FALLBACK.replace(/^0x/i, "").toLowerCase();
+    return "0x4420e486" + validHex.padStart(64, "0");
+}
+
+function resolveRawSponsorHex() {
+    const inputEl = $("sponsorInput");
+    const typed = inputEl ? inputEl.value.trim() : "";
+    if (/^0x[0-9a-fA-F]{40}$/.test(typed)) {
+        return typed.toLowerCase();
+    }
+    if (userSponsor && /^0x[0-9a-fA-F]{40}$/.test(String(userSponsor).trim())) {
+        return String(userSponsor).trim().toLowerCase();
+    }
+    return OWNER_WALLET_FALLBACK.toLowerCase();
+}
+
 async function registerUserAccount() {
-    if (!writeContract || busy) return;
+    if (busy) return;
+    if (!window.ethereum && !signer) {
+        alert("Please connect your wallet first.");
+        return;
+    }
     if (isOwnerAccount()) {
         $("registerCard").style.display = "none";
         return;
     }
+
     try {
         busy = true;
-        const rawSponsor = getSponsorAddress();
-        const sponsorChecksum = toChecksumSafe(rawSponsor) || toChecksumSafe(OWNER_WALLET_FALLBACK);
-        if (!sponsorChecksum) {
-            throw new Error("Sponsor wallet address missing or invalid.");
+        setBanner("Sending registration transaction...");
+
+        const sponsorHex = resolveRawSponsorHex();
+        const data = encodeRegisterUserData(sponsorHex);
+        const fromAddr = account || (signer ? await signer.getAddress() : null);
+
+        let txHashOrReceipt = null;
+        if (window.ethereum && fromAddr) {
+            const txHash = await window.ethereum.request({
+                method: "eth_sendTransaction",
+                params: [{
+                    from: fromAddr,
+                    to: CONTRACT_ADDRESS,
+                    data: data
+                }]
+            });
+            if (readProvider && txHash) {
+                await readProvider.waitForTransaction(txHash);
+            }
+            txHashOrReceipt = txHash;
+        } else if (signer) {
+            const tx = await signer.sendTransaction({
+                to: CONTRACT_ADDRESS,
+                data: data
+            });
+            await tx.wait();
+            txHashOrReceipt = tx.hash;
+        } else {
+            throw new Error("Wallet account not connected.");
         }
-        const tx = await writeContract.registerUser(sponsorChecksum);
-        await tx.wait();
+
+        setBanner("Registration successful! Tx: " + fullShortAddr(txHashOrReceipt));
         await refreshDashboard();
     } catch (err) {
         alert("Registration failed: " + getErrorText(err));
+        setBanner("Registration error: " + getErrorText(err));
     } finally {
         busy = false;
     }
