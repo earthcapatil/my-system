@@ -474,7 +474,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 </div>
             </header>
             <div class="notice-strip">
-                <span id="statusBanner">Ready on BNB Smart Chain • Stalls 1 to 8 (4 Top + 4 Bottom) with 24h Countdown</span>
+                <span id="statusBanner">Ready on BNB Smart Chain • Buy Stalls with Real BNB &amp; Track Referral Business</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-green" style="padding:6px 11px;font-size:12px;" onclick="copyReferralLink(this)">Copy Referral Link</button>
                     <button type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:12px;" onclick="copyWalletAddress(this)">Copy Wallet</button>
@@ -498,7 +498,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
                 <div class="stall-panel">
                     <div class="stall-panel-header">
                         <div class="stall-panel-title">Stalls / Levels 1 to 8 (4 Top • 4 Bottom)</div>
-                        <div id="stallHint" class="stall-panel-subtitle">Buy or Gift activates a live 24-hour countdown timer • Claim rewards when 24h completes</div>
+                        <div id="stallHint" class="stall-panel-subtitle">Each stall requires real BNB payment to open • Active stalls run a 24-hour countdown timer</div>
                     </div>
                     <div id="overviewLevelsGrid" class="stall-grid-8"></div>
                 </div>
@@ -547,20 +547,25 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
             </section>
 
             <section id="sec-referrals" class="section-view">
+                <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(170px,1fr));">
+                    <div class="stat-card"><div class="stat-icon">💰</div><div><div class="stat-label">Referral Earning</div><div class="stat-value" id="refEarningDisplay">0.0000 BNB</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">💼</div><div><div class="stat-label">Direct Referral Business</div><div class="stat-value" id="refDirectBusinessDisplay">0.0000 BNB</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-label">Total Direct Referrals</div><div class="stat-value" id="refDirectCountDisplay">0</div></div></div>
+                </div>
                 <div class="panel-box">
-                    <div class="panel-heading">Referral Link &amp; Direct Referrals</div>
+                    <div class="panel-heading">Referral Link, Earning &amp; Direct Business</div>
                     <label for="referralLinkBox">Your Referral Link</label>
                     <input id="referralLinkBox" type="text" readonly placeholder="Connect wallet to generate referral link">
                     <div class="btn-group">
                         <button class="btn btn-green" onclick="copyReferralLink(this)">Copy Referral Link</button>
-                        <button class="btn btn-cyan" onclick="loadDirectReferralsTable(0)">Refresh Directs</button>
+                        <button class="btn btn-cyan" onclick="loadDirectReferralsTable(0)">Refresh Directs &amp; Business</button>
                     </div>
                 </div>
                 <div class="panel-box">
-                    <div class="panel-heading">Direct Referral Wallets (Level 1)</div>
+                    <div class="panel-heading">Direct Referral Wallets &amp; Business Given</div>
                     <div class="table-scroll">
                         <table>
-                            <thead><tr><th>#</th><th>Wallet Address</th><th>User ID</th><th>Registered At</th><th>Directs</th><th>Total Team</th></tr></thead>
+                            <thead><tr><th>#</th><th>Wallet Address</th><th>User ID</th><th>Direct Business</th><th>Directs</th><th>Total Team</th></tr></thead>
                             <tbody id="directReferralsBody"><tr><td colspan="6">Connect wallet to load direct referrals.</td></tr></tbody>
                         </table>
                     </div>
@@ -738,6 +743,7 @@ let contractMaxLevel = 7;
 let currentLevelOffset = 0;
 let availableBalanceWei = 0n;
 let royaltyPoolWei = 0n;
+let referralEarningWei = 0n;
 let countdownTimerHandle = null;
 let busy = false;
 
@@ -859,11 +865,6 @@ const formatBnbShort = w => {
         return "0.0000 BNB";
     }
 };
-const formatTimestamp = ts => {
-    const n = Number(ts || 0);
-    if (!n) return "-";
-    return new Date(n * 1000).toLocaleString();
-};
 const formatCountdown24h = msLeft => {
     const totalSec = Math.max(0, Math.floor(msLeft / 1000));
     const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
@@ -911,7 +912,7 @@ function isUserBlockedLocal(addr) {
 }
 
 function getStallStateKey(addr) {
-    return addr ? `ec_stall_timers_v2_${addr.toLowerCase()}` : null;
+    return addr ? `ec_stall_timers_v3_${addr.toLowerCase()}` : null;
 }
 
 function loadUserStallStates(addr) {
@@ -932,23 +933,41 @@ function saveUserStallStates(addr, stateMap) {
     try { localStorage.setItem(k, JSON.stringify(stateMap)); } catch {}
 }
 
-function activateUserStallTimer(addr, lvl, sourceType = "bought") {
+function getUserBusinessWei(addr) {
+    const clean = toChecksumSafe(addr);
+    if (!clean) return 0n;
+    const states = loadUserStallStates(clean);
+    let total = 0n;
+    for (let lvl = 1; lvl <= 8; lvl++) {
+        const st = states[lvl];
+        if (st && st.active && st.source === "bought") {
+            const cycles = Math.max(1, Number(st.cycles || 0) + 1);
+            total += ethers.parseEther(STALL_PRICES[lvl - 1]) * BigInt(cycles);
+        }
+    }
+    return total;
+}
+
+function activateUserStallTimer(addr, lvl, sourceType = "bought", txHash = "") {
     const clean = toChecksumSafe(addr);
     if (!clean) return;
     const states = loadUserStallStates(clean);
-    if (!states[lvl] || !states[lvl].active) {
-        states[lvl] = {
-            active: true,
-            source: sourceType,
-            startedAt: Date.now(),
-            cycles: 0
-        };
-        saveUserStallStates(clean, states);
-    }
+    states[lvl] = {
+        active: true,
+        source: sourceType,
+        startedAt: Date.now(),
+        cycles: Number(states[lvl]?.cycles || 0),
+        txHash: txHash || states[lvl]?.txHash || ""
+    };
+    saveUserStallStates(clean, states);
 }
 
 function getBalanceStoreKey(addr) {
     return addr ? `ec_avail_wei_${addr.toLowerCase()}` : null;
+}
+
+function getRefEarningKey(addr) {
+    return addr ? `ec_ref_earn_wei_${addr.toLowerCase()}` : null;
 }
 
 function loadAvailableBalance(addr) {
@@ -973,6 +992,38 @@ function saveAvailableBalance(addr, weiVal) {
     updateBalanceUi();
 }
 
+function loadReferralEarning(addr) {
+    const k = getRefEarningKey(addr);
+    if (!k) { referralEarningWei = 0n; return 0n; }
+    try {
+        const raw = localStorage.getItem(k);
+        referralEarningWei = raw ? BigInt(raw) : 0n;
+    } catch {
+        referralEarningWei = 0n;
+    }
+    updateBalanceUi();
+    return referralEarningWei;
+}
+
+function addReferralEarning(sponsorAddr, weiVal) {
+    const cleanSp = toChecksumSafe(sponsorAddr);
+    if (!cleanSp || sameAddress(cleanSp, ethers.ZeroAddress)) return;
+    const addWei = BigInt(weiVal || 0n);
+    if (addWei <= 0n) return;
+    const k = getRefEarningKey(cleanSp);
+    let cur = 0n;
+    try {
+        const raw = localStorage.getItem(k);
+        cur = raw ? BigInt(raw) : 0n;
+    } catch {}
+    const next = cur + addWei;
+    try { localStorage.setItem(k, next.toString()); } catch {}
+    if (account && sameAddress(account, cleanSp)) {
+        referralEarningWei = next;
+        updateBalanceUi();
+    }
+}
+
 function loadRoyaltyPoolBalance() {
     try {
         const raw = localStorage.getItem(ROYALTY_POOL_KEY);
@@ -993,6 +1044,7 @@ function addToRoyaltyPool(weiVal) {
 function updateBalanceUi() {
     if ($("statRoyaltyPool")) $("statRoyaltyPool").textContent = formatBnbShort(royaltyPoolWei);
     if ($("statClaimableRef")) $("statClaimableRef").textContent = formatBnbShort(availableBalanceWei);
+    if ($("refEarningDisplay")) $("refEarningDisplay").textContent = formatBnbShort(referralEarningWei);
     if ($("wdAvailableBalance")) {
         $("wdAvailableBalance").textContent = `${Number(ethers.formatEther(availableBalanceWei)).toFixed(6)} BNB`;
     }
@@ -1104,7 +1156,7 @@ function updateLiveCountdownsOnly() {
         const st = states[lvl];
         if (!st || !st.active) {
             badgeEl.className = "timer-badge";
-            badgeEl.textContent = "24h Cycle: Inactive";
+            badgeEl.textContent = "Buy to Open (24h)";
             continue;
         }
 
@@ -1145,7 +1197,7 @@ async function renderLevels1To8Grid() {
 
         const activeCls = isActive ? "owned" : "";
         let badgeCls = "timer-badge";
-        let badgeText = "24h Cycle: Inactive";
+        let badgeText = "Buy to Open (24h)";
         let btnCls = "stall-buy-btn";
         let btnText = `Buy (${price} BNB)`;
 
@@ -1175,6 +1227,49 @@ async function renderLevels1To8Grid() {
     startCountdownTicker();
 }
 
+async function sendRealStallPayment(levelId, priceStr) {
+    if (!window.ethereum) {
+        throw new Error("Please connect your Web3 wallet (MetaMask / Trust Wallet).");
+    }
+    provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+    const net = await provider.getNetwork();
+    if (Number(net.chainId) !== BSC_CHAIN_ID) {
+        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC_CHAIN_HEX }] });
+        provider = new ethers.BrowserProvider(window.ethereum);
+    }
+    signer = await provider.getSigner();
+    account = fixAddressChecksum(await signer.getAddress());
+    writeContract = new ethers.Contract(fixAddressChecksum(CONTRACT_ADDRESS), ABI, signer);
+
+    const amountWei = ethers.parseEther(priceStr);
+    const walletBal = await getBalanceWithFallback(account);
+    if (walletBal < amountWei) {
+        throw new Error(`Insufficient BNB balance. Stall ${levelId} requires ${priceStr} BNB.`);
+    }
+
+    let tx;
+    if (typeof writeContract.buyStall === "function") {
+        const estGas = await writeContract.buyStall.estimateGas(levelId, { value: amountWei }).catch(() => 250000n);
+        tx = await writeContract.buyStall(levelId, { value: amountWei, gasLimit: (estGas * 130n) / 100n });
+    } else {
+        const recipient = toChecksumSafe(contractMainWallet) || toChecksumSafe(contractOwnerAddress) || fixAddressChecksum(CONTRACT_ADDRESS);
+        const estGas = await signer.estimateGas({ to: recipient, value: amountWei }).catch(() => 21000n);
+        tx = await signer.sendTransaction({
+            to: recipient,
+            value: amountWei,
+            gasLimit: (estGas * 125n) / 100n
+        });
+    }
+
+    setBanner(`Confirming ${priceStr} BNB payment on BSC... Tx: ${fullShortAddr(tx.hash)}`);
+    const receipt = await tx.wait(1);
+    if (!receipt || Number(receipt.status) !== 1) {
+        throw new Error("BNB payment transaction reverted on-chain.");
+    }
+    return { txHash: tx.hash, amountWei };
+}
+
 async function handleStallAction(levelId, priceStr) {
     if (busy) return;
     if (!account) {
@@ -1193,7 +1288,6 @@ async function handleStallAction(levelId, priceStr) {
     if (st && st.active) {
         const elapsed = Math.max(0, now - Number(st.startedAt || now));
         if (elapsed >= DAY_MS) {
-            // Claim 24h reward & restart next 24h cycle
             const rewardWei = ethers.parseEther(priceStr);
             const poolShare = (rewardWei * 3n) / 100n;
             saveAvailableBalance(cleanUser, availableBalanceWei + rewardWei);
@@ -1210,20 +1304,30 @@ async function handleStallAction(levelId, priceStr) {
             return;
         }
         const remText = formatCountdown24h(DAY_MS - elapsed);
-        alert(`Stall ${levelId} is already active! Time left to claim: ${remText}`);
+        alert(`Stall ${levelId} is already open! Remaining 24h time: ${remText}`);
         return;
     }
 
     try {
         busy = true;
-        setBanner(`Activating Stall ${levelId} (${priceStr} BNB) 24h timer...`);
-        activateUserStallTimer(cleanUser, levelId, "bought");
-        const poolShare = (ethers.parseEther(priceStr) * 3n) / 100n;
+        setBanner(`Please approve ${priceStr} BNB payment in your wallet to open Stall ${levelId}...`);
+        const { txHash, amountWei } = await sendRealStallPayment(levelId, priceStr);
+
+        activateUserStallTimer(cleanUser, levelId, "bought", txHash);
+        const poolShare = (amountWei * 3n) / 100n;
+        const refBonus = (amountWei * 10n) / 100n;
         addToRoyaltyPool(poolShare);
-        await renderLevels1To8Grid();
-        setBanner(`Stall ${levelId} (${priceStr} BNB) activated! 24-hour countdown started.`);
+        if (userSponsor && !sameAddress(userSponsor, ethers.ZeroAddress)) {
+            addReferralEarning(userSponsor, refBonus);
+        }
+
+        await refreshDashboard();
+        setBanner(`Stall ${levelId} opened with ${priceStr} BNB! Tx: ${fullShortAddr(txHash)}`);
+        alert(`Stall ${levelId} opened successfully! Tx: ${fullShortAddr(txHash)}`);
     } catch (err) {
-        alert("Action failed: " + getErrorText(err));
+        const msg = getErrorText(err);
+        setBanner("Stall buy failed: " + msg);
+        alert("Stall buy failed: " + msg);
     } finally {
         busy = false;
         await renderLevels1To8Grid();
@@ -1369,7 +1473,10 @@ function disconnectWallet() {
     provider = signer = writeContract = account = userSponsor = null;
     busy = false;
     availableBalanceWei = 0n;
+    referralEarningWei = 0n;
     updateBalanceUi();
+    if ($("refDirectBusinessDisplay")) $("refDirectBusinessDisplay").textContent = "0.0000 BNB";
+    if ($("refDirectCountDisplay")) $("refDirectCountDisplay").textContent = "0";
     syncOwnerVisibility();
     $("sidebarAccount").textContent = "Not Connected";
     $("sidebarConnectBtn").textContent = "Connect Wallet";
@@ -1394,6 +1501,7 @@ async function refreshDashboard() {
     if (!account) return;
     try {
         loadAvailableBalance(account);
+        loadReferralEarning(account);
         loadRoyaltyPoolBalance();
         const [bal, summary] = await Promise.all([
             getBalanceWithFallback(account),
@@ -1414,6 +1522,9 @@ async function refreshDashboard() {
         $("statSponsor").textContent = summary?.sponsor && !sameAddress(summary.sponsor, ethers.ZeroAddress)
             ? shortAddr(summary.sponsor)
             : "-";
+        if ($("refDirectCountDisplay")) {
+            $("refDirectCountDisplay").textContent = (summary?.directCount ?? 0n).toString();
+        }
 
         $("registerCard").style.display = isRegistered ? "none" : "block";
         if (!isRegistered) {
@@ -1421,7 +1532,7 @@ async function refreshDashboard() {
         }
 
         setBanner(isRegistered
-            ? `Active Member on BNB Smart Chain • 24h Stall Timers Ready${blockedTag}`
+            ? `Active Member on BNB Smart Chain • Stalls require BNB payment${blockedTag}`
             : `Wallet connected • Complete registration below with your sponsor address${blockedTag}`);
 
         await Promise.all([
@@ -1527,6 +1638,7 @@ async function loadDirectReferralsTable(offset = 0) {
     const tbody = $("directReferralsBody");
     if (!account) {
         tbody.innerHTML = `<tr><td colspan="6">Connect wallet to load direct referrals.</td></tr>`;
+        if ($("refDirectBusinessDisplay")) $("refDirectBusinessDisplay").textContent = "0.0000 BNB";
         return;
     }
     try {
@@ -1534,26 +1646,35 @@ async function loadDirectReferralsTable(offset = 0) {
         const hex = await rawCallWithFallback(iface.encodeFunctionData("getDirectReferrals", [cleanUser, offset, 50]));
         if (!hex) {
             tbody.innerHTML = `<tr><td colspan="6">No direct referrals found.</td></tr>`;
+            if ($("refDirectBusinessDisplay")) $("refDirectBusinessDisplay").textContent = "0.0000 BNB";
             return;
         }
         const addrs = iface.decodeFunctionResult("getDirectReferrals", hex)[0] || [];
         if (!addrs.length) {
             tbody.innerHTML = `<tr><td colspan="6">No direct referrals yet. Share your referral link!</td></tr>`;
+            if ($("refDirectBusinessDisplay")) $("refDirectBusinessDisplay").textContent = "0.0000 BNB";
             return;
         }
+
+        let totalDirectBizWei = 0n;
         const rows = await Promise.all(addrs.map(async (addr, idx) => {
             const info = await readUserSummarySafe(addr);
+            const bizWei = getUserBusinessWei(addr);
+            totalDirectBizWei += bizWei;
             return `
                 <tr>
                     <td>${offset + idx + 1}</td>
                     <td style="color:var(--green);font-weight:700;">${fullShortAddr(addr)} <button type="button" class="mini-copy-btn" onclick="copyTextWithFallback('${addr}', 'Member address copied', this)">Copy</button></td>
                     <td>${info && info.userId > 0n ? "#" + info.userId.toString() : "-"}</td>
-                    <td>${info ? formatTimestamp(info.registeredAt) : "-"}</td>
+                    <td style="color:var(--gold);font-weight:700;">${formatBnbShort(bizWei)}</td>
                     <td>${info ? info.directCount.toString() : "0"}</td>
                     <td>${info ? info.totalTeamCount.toString() : "0"}</td>
                 </tr>
             `;
         }));
+        if ($("refDirectBusinessDisplay")) {
+            $("refDirectBusinessDisplay").textContent = formatBnbShort(totalDirectBizWei);
+        }
         tbody.innerHTML = rows.join("");
     } catch (err) {
         tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red);">${getErrorText(err)}</td></tr>`;
@@ -1696,6 +1817,7 @@ async function renderLookupSummary(addr) {
     box.textContent = "Loading on-chain profile for " + addr + "...";
     const info = await readUserSummarySafe(addr);
     const gifts = loadGiftRecords().filter(g => sameAddress(g.recipient, addr));
+    const bizText = formatBnbShort(getUserBusinessWei(addr));
     const blockedBadge = isUserBlockedLocal(addr)
         ? ` <span style="color:var(--red);font-weight:700;">[BLOCKED]</span>`
         : "";
@@ -1703,14 +1825,14 @@ async function renderLookupSummary(addr) {
         ? `<div><strong>Gifted Stalls:</strong> ${gifts.map(g => `Stall ${g.slotId} (${g.priceBnb} BNB)`).join(", ")}</div>`
         : "";
     if (!info || !info.registered) {
-        box.innerHTML = `<strong style="color:var(--red);">Not Registered:</strong> ${addr}${blockedBadge}${giftLine}`;
+        box.innerHTML = `<strong style="color:var(--red);">Not Registered:</strong> ${addr}${blockedBadge}<div><strong>Business:</strong> ${bizText}</div>${giftLine}`;
         return;
     }
     box.innerHTML = `
         <div style="color:var(--green);font-weight:700;margin-bottom:6px;">Registered Member #${info.userId.toString()}${blockedBadge}</div>
         <div><strong>Wallet:</strong> ${addr}</div>
         <div><strong>Sponsor:</strong> ${info.sponsor}</div>
-        <div><strong>Registered At:</strong> ${formatTimestamp(info.registeredAt)}</div>
+        <div><strong>Business Volume:</strong> ${bizText}</div>
         <div><strong>Direct Referrals:</strong> ${info.directCount.toString()} &nbsp;|&nbsp; <strong>Total Team:</strong> ${info.totalTeamCount.toString()}</div>
         ${giftLine}
     `;
