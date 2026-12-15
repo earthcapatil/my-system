@@ -632,7 +632,7 @@ th { color: var(--cyan); background: rgba(11, 35, 65, 0.85); }
 </div>
 
 <script>
-const CONTRACT_ADDRESS = "0xf24A98e21C14917386b9187c699Ce5491A9b656c";
+const CONTRACT_ADDRESS = "0xc3915cc5809c736664AA0946eC345966d41DB729";
 const BSC_CHAIN_ID = 56;
 const BSC_CHAIN_HEX = "0x38";
 const RPC_URLS = [
@@ -947,6 +947,37 @@ const ABI = [
 		"outputs": [],
 		"stateMutability": "nonpayable",
 		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "buyer",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "upline",
+				"type": "address"
+			},
+			{
+				"indexed": true,
+				"internalType": "uint8",
+				"name": "level",
+				"type": "uint8"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amount",
+				"type": "uint256"
+			}
+		],
+		"name": "ReferralBonusPaid",
+		"type": "event"
 	},
 	{
 		"anonymous": false,
@@ -1563,6 +1594,25 @@ const ABI = [
 	{
 		"inputs": [
 			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "levelBonusBps",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
 				"internalType": "address",
 				"name": "",
 				"type": "address"
@@ -2155,7 +2205,7 @@ async function handleBuyStall(levelId, priceStr) {
 
         const sponsorAddr = fixAddressChecksum(getSponsorAddress());
         const amountWei = ethers.parseEther(priceStr);
-        setBanner(`Confirm ${priceStr} BNB payment for Stall ${levelId} (Auto 24h ROI starts immediately)...`);
+        setBanner(`Confirm ${priceStr} BNB payment for Stall ${levelId} (Auto 24h ROI & 7-Level Referral start immediately)...`);
         const tx = await writeContract.buyStall(levelId, sponsorAddr, { value: amountWei });
         setBanner("Waiting for confirmation... Tx: " + fullShortAddr(tx.hash));
         await tx.wait(1);
@@ -2319,7 +2369,7 @@ async function refreshDashboard() {
         if (!isRegistered) applyReferralFromUrl();
 
         setBanner(isRegistered
-            ? "Active Member on BNB Smart Chain • Auto 24h ROI & Anytime Withdrawal Active"
+            ? "Active Member on BNB Smart Chain • Auto 24h ROI & 7-Level Referral Active"
             : "Wallet connected • Complete registration or buy a stall to start");
 
         renderLevels1To8Grid();
@@ -2575,7 +2625,7 @@ async function loadRecentEvents() {
     const tbody = $("eventsBody");
     tbody.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
     try {
-        const names = ["UserRegistered", "RegistrationPaused", "RegistrationUnpaused", "OwnershipTransferred"];
+        const names = ["UserRegistered", "ReferralBonusPaid", "RegistrationPaused", "RegistrationUnpaused", "OwnershipTransferred"];
         const logs = [];
         for (const n of names) {
             const topic0 = iface.getEvent(n).topicHash;
@@ -2586,6 +2636,8 @@ async function loadRecentEvents() {
                     const parsed = iface.parseLog(ev);
                     if (n === "UserRegistered" && parsed?.args) {
                         detail = `ID #${parsed.args.userId} • ${fullShortAddr(parsed.args.user)} (Sponsor: ${fullShortAddr(parsed.args.sponsor)})`;
+                    } else if (n === "ReferralBonusPaid" && parsed?.args) {
+                        detail = `L${parsed.args.level} • ${fullShortAddr(parsed.args.upline)} (+${ethers.formatEther(parsed.args.amount)} BNB from ${fullShortAddr(parsed.args.buyer)})`;
                     } else if (n === "OwnershipTransferred" && parsed?.args) {
                         detail = `${fullShortAddr(parsed.args.previousOwner)} → ${fullShortAddr(parsed.args.newOwner)}`;
                     } else if (parsed?.args?.admin) {
